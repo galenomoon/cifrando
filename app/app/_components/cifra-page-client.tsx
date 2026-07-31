@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { CifraEditor } from './cifra-editor'
 import { EditorToolbar } from './editor-toolbar'
+import { CifraViewClient } from '@/app/app/[id]/_components/cifra-view-client'
 import { useScrollDirection } from '@/hooks/use-scroll-direction'
 import type { EditorView } from '@codemirror/view'
 
@@ -38,6 +39,7 @@ export function CifraPageClient(props: Props) {
   const [isSaving, setIsSaving] = useState(false)
   const [toolbarVisible, setToolbarVisible] = useState(true)
   const [fontSize, setFontSize] = useState(15)
+  const [isPreviewMode, setIsPreviewMode] = useState(false)
 
   const scrollDirection = useScrollDirection()
   const headerRef = useRef<HTMLDivElement>(null)
@@ -115,6 +117,36 @@ export function CifraPageClient(props: Props) {
     view.focus()
   }, [])
 
+  if (isPreviewMode) {
+    return (
+      <>
+        <div className="fixed top-0 left-0 right-0 z-50 flex items-center gap-3 px-5 py-2 bg-[#0f1117] border-b border-[#2a2e3d]">
+          <span className="text-[#e8b84a] text-xs font-semibold">Preview</span>
+          <span className="text-[#545870] text-xs">— alterações não salvas</span>
+          <button
+            onClick={() => setIsPreviewMode(false)}
+            className="ml-auto text-xs text-[#545870] hover:text-[#c8cdd6] transition-colors"
+          >
+            ← Editar
+          </button>
+        </div>
+        <div style={{ paddingTop: '40px' }}>
+          <CifraViewClient
+            id={props.mode === 'edit' ? props.initialData.id : 'preview'}
+            title={title || 'Sem título'}
+            artist={artist}
+            keyName={key}
+            capo={capo}
+            content={content}
+            isOwner={false}
+            authorUsername=""
+            isPreview
+          />
+        </div>
+      </>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-[#0f1117]">
       <div style={{ height: `${headerHeight}px` }} />
@@ -161,6 +193,12 @@ export function CifraPageClient(props: Props) {
             className="text-[#545870] text-[10px] tracking-wide hover:text-[#c8cdd6] transition-colors"
           >
             {isPublic ? 'público' : 'privado'}
+          </button>
+          <button
+            onClick={() => setIsPreviewMode(true)}
+            className="text-[#545870] text-[10px] tracking-wide hover:text-[#c8cdd6] transition-colors"
+          >
+            Visualizar
           </button>
           <button
             onClick={handleSave}

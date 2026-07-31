@@ -45,10 +45,11 @@ type Props = {
   content: string
   isOwner: boolean
   authorUsername: string
+  isPreview?: boolean
 }
 
 export function CifraViewClient({
-  id, title, artist, keyName, capo, content, isOwner, authorUsername,
+  id, title, artist, keyName, capo, content, isOwner, authorUsername, isPreview = false,
 }: Props) {
   const [isDark, setIsDark] = useState(true)
   const [fontSize, setFontSize] = useState(15)
@@ -155,7 +156,7 @@ export function CifraViewClient({
             </button>
           </div>
 
-          {isOwner && (
+          {isOwner && !isPreview && (
             <Link
               href={`/app/${id}/edit`}
               className="text-xs px-3 py-1.5 rounded-sm border transition-colors shrink-0"
@@ -181,7 +182,9 @@ export function CifraViewClient({
         <h1 className="text-base font-semibold" style={{ color: t.textPrimary }}>{title || 'Sem título'}</h1>
         <div className="flex items-center gap-4 mt-1 flex-wrap">
           {artist && <span className="text-xs" style={{ color: t.textSub }}>{artist}</span>}
-          {!isOwner && <span className="text-xs" style={{ color: t.textDim }}>@{authorUsername}</span>}
+          {!isOwner && !isPreview && authorUsername && (
+            <span className="text-xs" style={{ color: t.textDim }}>@{authorUsername}</span>
+          )}
           {capo > 0 && <span className="text-xs" style={{ color: t.textSub }}>Capo {capo}</span>}
         </div>
       </div>
