@@ -35,7 +35,7 @@ export function AppClient({ user, cifras }: Props) {
     <div className="min-h-screen bg-[#0f1117] flex flex-col pb-16 md:pb-0">
       <header className="border-b border-[#2a2e3d] px-5 py-3.5 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <span className="text-[#e8b84a] text-sm leading-none">◆</span>
+          <span className="text-[#2DDBFE] text-sm leading-none">◆</span>
           <span className="text-[#c8cdd6] text-xs font-semibold tracking-[0.2em] uppercase">
             cifrando
           </span>
@@ -44,7 +44,7 @@ export function AppClient({ user, cifras }: Props) {
           <span className="text-[#545870] text-xs hidden md:block">@{user.username}</span>
           <Link
             href="/app/new"
-            className="flex items-center gap-1.5 bg-[#e8b84a] text-[#0f1117] px-3 py-1.5 text-xs font-semibold rounded-sm hover:bg-[#d4a53e] transition-colors"
+            className="flex items-center gap-1.5 bg-[#2DDBFE] text-[#0f1117] px-3 py-1.5 text-xs font-semibold rounded-sm hover:bg-[#1BC5E5] transition-colors"
           >
             <span className="text-base leading-none -mt-px">+</span>
             Nova cifra
@@ -57,7 +57,7 @@ export function AppClient({ user, cifras }: Props) {
           onClick={() => setActiveTab('cifras')}
           className={`px-1 py-3 text-xs tracking-wide mr-6 border-b-2 transition-colors ${
             activeTab === 'cifras'
-              ? 'border-[#e8b84a] text-[#c8cdd6]'
+              ? 'border-[#2DDBFE] text-[#c8cdd6]'
               : 'border-transparent text-[#545870] hover:text-[#c8cdd6]'
           }`}
         >
@@ -67,7 +67,7 @@ export function AppClient({ user, cifras }: Props) {
           onClick={() => setActiveTab('explorar')}
           className={`px-1 py-3 text-xs tracking-wide border-b-2 transition-colors ${
             activeTab === 'explorar'
-              ? 'border-[#e8b84a] text-[#c8cdd6]'
+              ? 'border-[#2DDBFE] text-[#c8cdd6]'
               : 'border-transparent text-[#545870] hover:text-[#c8cdd6]'
           }`}
         >
@@ -85,7 +85,7 @@ export function AppClient({ user, cifras }: Props) {
         <button
           onClick={() => setActiveTab('cifras')}
           className={`flex-1 py-4 text-xs tracking-wide transition-colors ${
-            activeTab === 'cifras' ? 'text-[#e8b84a]' : 'text-[#545870]'
+            activeTab === 'cifras' ? 'text-[#2DDBFE]' : 'text-[#545870]'
           }`}
         >
           Minhas Cifras
@@ -93,7 +93,7 @@ export function AppClient({ user, cifras }: Props) {
         <button
           onClick={() => setActiveTab('explorar')}
           className={`flex-1 py-4 text-xs tracking-wide transition-colors ${
-            activeTab === 'explorar' ? 'text-[#e8b84a]' : 'text-[#545870]'
+            activeTab === 'explorar' ? 'text-[#2DDBFE]' : 'text-[#545870]'
           }`}
         >
           Explorar

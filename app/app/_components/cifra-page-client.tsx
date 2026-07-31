@@ -3,12 +3,33 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { FiChevronLeft } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { CifraEditor } from './cifra-editor'
 import { EditorToolbar } from './editor-toolbar'
+import { EditorFabGroup } from './editor-fab-group'
 import { CifraViewClient } from '@/app/app/[id]/_components/cifra-view-client'
 import { useScrollDirection } from '@/hooks/use-scroll-direction'
+import { useColorScheme } from '@/hooks/use-color-scheme'
 import type { EditorView } from '@codemirror/view'
+
+const DARK = {
+  bg:          '#0f1117',
+  border:      '#2a2e3d',
+  textPrimary: '#c8cdd6',
+  textSub:     '#545870',
+  textDim:     '#3a3f52',
+  chord:       '#2DDBFE',
+}
+
+const LIGHT = {
+  bg:          '#f9fafb',
+  border:      '#e5e7eb',
+  textPrimary: '#111827',
+  textSub:     '#6b7280',
+  textDim:     '#d1d5db',
+  chord:       '#1AAFEA',
+}
 
 type CifraData = {
   id: string
@@ -30,16 +51,19 @@ export function CifraPageClient(props: Props) {
 
   const initial = props.mode === 'edit' ? props.initialData : null
 
+  const [isDark, setIsDark] = useColorScheme()
   const [title, setTitle] = useState(initial?.title ?? '')
   const [artist, setArtist] = useState(initial?.artist ?? '')
   const [key, setKey] = useState(initial?.key ?? '')
-  const [capo, setCapo] = useState(initial?.capo ?? 0)
+  const [capo] = useState(initial?.capo ?? 0)
   const [isPublic, setIsPublic] = useState(initial?.isPublic ?? false)
   const [content, setContent] = useState(initial?.content ?? '')
   const [isSaving, setIsSaving] = useState(false)
-  const [toolbarVisible, setToolbarVisible] = useState(true)
+  const [toolbarVisible, setToolbarVisible] = useState(false)
   const [fontSize, setFontSize] = useState(15)
   const [isPreviewMode, setIsPreviewMode] = useState(false)
+
+  const theme = isDark ? DARK : LIGHT
 
   const scrollDirection = useScrollDirection()
   const headerRef = useRef<HTMLDivElement>(null)
@@ -120,15 +144,17 @@ export function CifraPageClient(props: Props) {
   if (isPreviewMode) {
     return (
       <>
-        <div className="fixed top-0 left-0 right-0 z-50 flex items-center gap-3 px-5 py-2 bg-[#0f1117] border-b border-[#2a2e3d]">
-          <span className="text-[#e8b84a] text-xs font-semibold">Preview</span>
-          <span className="text-[#545870] text-xs">— alterações não salvas</span>
-          <button
-            onClick={() => setIsPreviewMode(false)}
-            className="ml-auto text-xs text-[#545870] hover:text-[#c8cdd6] transition-colors"
+        <div
+          className="fixed top-0 left-0 right-0 z-50 flex items-center px-5 py-2 border-b"
+          style={{ backgroundColor: theme.bg, borderColor: theme.border }}
+        >
+          <span className="text-xs font-semibold shrink-0" style={{ color: theme.chord }}>Preview</span>
+          <span
+            className="absolute inset-x-0 text-center text-xs font-medium pointer-events-none"
+            style={{ color: '#f97316' }}
           >
-            ← Editar
-          </button>
+            alterações não salvas
+          </span>
         </div>
         <CifraViewClient
           id={props.mode === 'edit' ? props.initialData.id : 'preview'}
@@ -141,119 +167,70 @@ export function CifraPageClient(props: Props) {
           authorUsername=""
           isPreview
           topOffset={40}
+          onExitPreview={() => setIsPreviewMode(false)}
+          onSave={handleSave}
+          isSaving={isSaving}
         />
       </>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#0f1117]">
+    <div className="min-h-screen transition-colors duration-150" style={{ backgroundColor: theme.bg }}>
       <div style={{ height: `${headerHeight}px` }} />
+
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-10 border-b border-[#2a2e3d] px-5 py-3.5 flex items-center justify-between bg-[#0f1117] transition-transform duration-200"
-        style={{ transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)' }}
+        className="fixed top-0 left-0 right-0 z-10 flex items-center justify-between transition-transform duration-200"
+        style={{
+          padding: '10px 32px',
+          borderBottom: `1px solid ${theme.border}`,
+          backgroundColor: theme.bg,
+          transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)',
+        }}
       >
         <Link
           href="/app"
-          className="text-[#545870] text-xs hover:text-[#c8cdd6] transition-colors"
+          aria-label="Voltar"
+          className="transition-colors active:scale-95"
+          style={{ color: theme.textSub }}
         >
-          ← Voltar
+          <FiChevronLeft size={22} />
         </Link>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-0.5">
-            <button
-              onClick={() => setFontSize(s => Math.max(11, s - 1))}
-              className="text-[#545870] hover:text-[#c8cdd6] transition-colors px-1.5 py-1 text-[10px]"
-              title="Diminuir fonte"
-            >
-              A−
-            </button>
-            <button
-              onClick={() => setFontSize(s => Math.min(24, s + 1))}
-              className="text-[#545870] hover:text-[#c8cdd6] transition-colors px-1.5 py-1 text-xs"
-              title="Aumentar fonte"
-            >
-              A+
-            </button>
-          </div>
-          <button
-            onClick={() => setToolbarVisible(v => !v)}
-            className={`text-[10px] tracking-widest uppercase px-2 py-1 rounded-sm border transition-colors ${
-              toolbarVisible
-                ? 'border-[#e8b84a] text-[#e8b84a]'
-                : 'border-[#2a2e3d] text-[#545870] hover:border-[#3a3f52]'
-            }`}
-          >
-            Acorde
-          </button>
-          <button
-            onClick={() => setIsPublic(p => !p)}
-            className="text-[#545870] text-[10px] tracking-wide hover:text-[#c8cdd6] transition-colors"
-          >
-            {isPublic ? 'público' : 'privado'}
-          </button>
-          <button
-            onClick={() => setIsPreviewMode(true)}
-            className="text-[#545870] text-[10px] tracking-wide hover:text-[#c8cdd6] transition-colors"
-          >
-            Visualizar
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="bg-[#e8b84a] text-[#0f1117] px-4 py-1.5 text-xs font-semibold rounded-sm hover:bg-[#d4a53e] transition-colors disabled:opacity-50"
-          >
-            {isSaving ? '...' : 'Salvar'}
-          </button>
-        </div>
+        {isSaving && (
+          <span className="text-[10px]" style={{ color: theme.textDim }}>salvando…</span>
+        )}
       </header>
 
       <div className="max-w-4xl mx-auto w-full">
-        <div className="border-b border-[#2a2e3d] px-5 py-3 space-y-2 shrink-0">
+        <div style={{ padding: '32px 32px 24px' }}>
           <input
             value={title}
             onChange={e => setTitle(e.target.value)}
             placeholder="Título da música"
-            className="w-full bg-transparent text-[#c8cdd6] text-sm placeholder-[#545870] focus:outline-none"
+            className="w-full bg-transparent text-2xl font-bold leading-tight focus:outline-none placeholder-[#3a3f52]"
+            style={{ color: theme.textPrimary }}
           />
-          <div className="flex items-center gap-4">
-            <input
-              value={artist}
-              onChange={e => setArtist(e.target.value)}
-              placeholder="Artista"
-              className="flex-1 bg-transparent text-[#545870] text-xs placeholder-[#3a3f52] focus:outline-none"
-            />
-            <div className="flex items-center gap-3 shrink-0">
-              <input
-                value={key}
-                onChange={e => setKey(e.target.value)}
-                placeholder="Tom"
-                className="w-10 bg-transparent text-[#e8b84a] text-xs text-center placeholder-[#3a3f52] focus:outline-none border-b border-[#2a2e3d] pb-0.5 focus:border-[#e8b84a] transition-colors"
-              />
-              <div className="flex items-center gap-1">
-                <span className="text-[#3a3f52] text-[10px]">capo</span>
-                <button
-                  onClick={() => setCapo(c => Math.max(0, c - 1))}
-                  className="text-[#545870] text-xs w-5 text-center hover:text-[#c8cdd6] transition-colors"
-                >
-                  −
-                </button>
-                <span className="text-[#c8cdd6] text-xs w-4 text-center">{capo}</span>
-                <button
-                  onClick={() => setCapo(c => Math.min(12, c + 1))}
-                  className="text-[#545870] text-xs w-5 text-center hover:text-[#c8cdd6] transition-colors"
-                >
-                  +
-                </button>
-              </div>
+
+          <input
+            value={artist}
+            onChange={e => setArtist(e.target.value)}
+            placeholder="Artista"
+            className="mt-1.5 w-full bg-transparent text-base font-semibold focus:outline-none"
+            style={{ color: artist ? theme.chord : theme.textDim }}
+          />
+
+          {key && (
+            <div className="mt-3 text-sm" style={{ color: theme.textSub }}>
+              Tom: <span style={{ color: theme.chord, fontWeight: 700 }}>{key}</span>
             </div>
-          </div>
+          )}
         </div>
 
-        <div style={{ paddingBottom: toolbarVisible ? '160px' : '24px' }}>
+        <div style={{ paddingBottom: toolbarVisible ? '160px' : '80px' }}>
           <CifraEditor
             value={content}
+            isDark={isDark}
             fontSize={fontSize}
             onChange={setContent}
             onViewReady={view => { editorViewRef.current = view }}
@@ -262,6 +239,20 @@ export function CifraPageClient(props: Props) {
       </div>
 
       <EditorToolbar onInsert={handleInsert} visible={toolbarVisible} />
+
+      <EditorFabGroup
+        isSaving={isSaving}
+        isPublic={isPublic}
+        toolbarVisible={toolbarVisible}
+        fontSize={fontSize}
+        keyName={key}
+        onSave={handleSave}
+        onTogglePreview={() => setIsPreviewMode(true)}
+        onTogglePublic={() => setIsPublic(p => !p)}
+        onToggleChordMode={() => setToolbarVisible(v => !v)}
+        onFontSizeChange={setFontSize}
+        onKeyChange={setKey}
+      />
     </div>
   )
 }

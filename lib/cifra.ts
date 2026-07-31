@@ -24,12 +24,12 @@ export function classifyLine(text: string): LineType {
 
 export const THEME_COLORS = {
   dark: {
-    chord:   '#e8b84a',
+    chord:   '#2DDBFE',
     tab:     '#7a9ec2',
     comment: '#3a3f52',
   },
   light: {
-    chord:   '#92650a',
+    chord:   '#1AAFEA',
     tab:     '#3a6ea5',
     comment: '#b0b7c3',
   },

@@ -75,7 +75,7 @@ export function AutoScrollFab({ onClose }: Props) {
           <button
             onClick={toggleScroll}
             className="w-9 h-9 rounded-full bg-[#1e2130] border border-[#2a2e3d] text-sm flex items-center justify-center transition-colors"
-            style={{ color: isScrolling ? '#e8b84a' : '#c8cdd6' }}
+            style={{ color: isScrolling ? '#2DDBFE' : '#c8cdd6' }}
           >
             {isScrolling ? '⏸' : '▶'}
           </button>
@@ -102,9 +102,9 @@ export function AutoScrollFab({ onClose }: Props) {
         onClick={() => setIsMenuOpen(open => !open)}
         className="w-14 h-14 rounded-full flex items-center justify-center text-lg transition-all shadow-lg border"
         style={{
-          backgroundColor: isScrolling ? '#e8b84a' : '#1e2130',
+          backgroundColor: isScrolling ? '#2DDBFE' : '#1e2130',
           color: isScrolling ? '#0f1117' : '#c8cdd6',
-          borderColor: isScrolling ? '#e8b84a' : '#2a2e3d',
+          borderColor: isScrolling ? '#2DDBFE' : '#2a2e3d',
         }}
       >
         {isScrolling ? '⏸' : '⏩'}

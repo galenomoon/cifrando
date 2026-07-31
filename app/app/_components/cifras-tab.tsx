@@ -28,7 +28,7 @@ export function CifrasTab({ cifras }: { cifras: Cifra[] }) {
           </p>
           <Link
             href="/app/new"
-            className="inline-flex items-center gap-2 bg-[#e8b84a] text-[#0f1117] px-5 py-2.5 text-sm font-semibold rounded-sm hover:bg-[#d4a53e] transition-colors"
+            className="inline-flex items-center gap-2 bg-[#2DDBFE] text-[#0f1117] px-5 py-2.5 text-sm font-semibold rounded-sm hover:bg-[#1BC5E5] transition-colors"
           >
             <span className="text-lg leading-none -mt-px">+</span>
             Criar cifra
@@ -56,7 +56,7 @@ export function CifrasTab({ cifras }: { cifras: Cifra[] }) {
           </div>
           <div className="flex items-center gap-3 ml-4 shrink-0">
             {cifra.key && (
-              <span className="text-[#e8b84a] text-xs">{cifra.key}</span>
+              <span className="text-[#2DDBFE] text-xs">{cifra.key}</span>
             )}
             <span className="text-[#545870] text-[10px]">
               {cifra.isPublic ? 'público' : 'privado'}

@@ -5,7 +5,7 @@ import { EditorView, Decoration, ViewPlugin, keymap, type DecorationSet } from '
 import { EditorState, Compartment, type Range } from '@codemirror/state'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import type { ViewUpdate } from '@codemirror/view'
-import { classifyLine, CM_LINE_CLASS, CM_LINE_THEME_RULES } from '@/lib/cifra'
+import { classifyLine, CM_LINE_CLASS, THEME_COLORS } from '@/lib/cifra'
 
 const chordLineDeco   = Decoration.line({ class: CM_LINE_CLASS.chord! })
 const sectionLineDeco = Decoration.line({ class: CM_LINE_CLASS.section! })
@@ -51,7 +51,11 @@ const lineHighlightPlugin = ViewPlugin.fromClass(
   { decorations: v => v.decorations }
 )
 
-function buildStaticTheme() {
+function buildColorTheme(isDark: boolean) {
+  const colors = isDark ? THEME_COLORS.dark : THEME_COLORS.light
+  const textColor = isDark ? '#c8cdd6' : '#111827'
+  const caretColor = colors.chord
+
   return EditorView.theme({
     '&': { backgroundColor: 'transparent' },
     '.cm-scroller': {
@@ -60,15 +64,15 @@ function buildStaticTheme() {
       overflow: 'visible',
     },
     '.cm-content': {
-      caretColor: '#e8b84a',
-      padding: '20px 28px',
+      caretColor,
+      padding: '0 32px',
     },
     '.cm-cursor': {
-      borderLeftColor: '#e8b84a',
+      borderLeftColor: caretColor,
       borderLeftWidth: '2px',
     },
     '&.cm-focused': { outline: 'none' },
-    '.cm-line': { color: '#c8cdd6', padding: '0' },
+    '.cm-line': { color: textColor, padding: '0' },
     '.cm-selectionBackground': {
       backgroundColor: 'rgba(232, 184, 74, 0.15) !important',
     },
@@ -76,7 +80,10 @@ function buildStaticTheme() {
       backgroundColor: 'rgba(232, 184, 74, 0.2) !important',
     },
     '.cm-gutters': { display: 'none' },
-    ...CM_LINE_THEME_RULES,
+    '.cm-chord-line':   { color: colors.chord,   fontWeight: '900' },
+    '.cm-section-line': { fontWeight: '700' },
+    '.cm-tab-line':     { color: colors.tab,     fontSize: '0.85em' },
+    '.cm-comment-line': { color: colors.comment, fontStyle: 'italic' },
   })
 }
 
@@ -86,16 +93,18 @@ function buildFontSizeTheme(fontSize: number) {
 
 type Props = {
   value: string
+  isDark?: boolean
   fontSize?: number
   onChange: (value: string) => void
   onViewReady: (view: EditorView) => void
 }
 
-export function CifraEditor({ value, fontSize = 15, onChange, onViewReady }: Props) {
+export function CifraEditor({ value, isDark = true, fontSize = 15, onChange, onViewReady }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const onChangeRef = useRef(onChange)
   const fontSizeCompartment = useRef(new Compartment())
+  const colorThemeCompartment = useRef(new Compartment())
   onChangeRef.current = onChange
 
   useEffect(() => {
@@ -113,7 +122,7 @@ export function CifraEditor({ value, fontSize = 15, onChange, onViewReady }: Pro
             }
           }),
           lineHighlightPlugin,
-          buildStaticTheme(),
+          colorThemeCompartment.current.of(buildColorTheme(isDark)),
           fontSizeCompartment.current.of(buildFontSizeTheme(fontSize)),
           EditorView.lineWrapping,
         ],
@@ -138,6 +147,14 @@ export function CifraEditor({ value, fontSize = 15, onChange, onViewReady }: Pro
       effects: fontSizeCompartment.current.reconfigure(buildFontSizeTheme(fontSize)),
     })
   }, [fontSize])
+
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view) return
+    view.dispatch({
+      effects: colorThemeCompartment.current.reconfigure(buildColorTheme(isDark)),
+    })
+  }, [isDark])
 
   return <div ref={containerRef} className="min-h-[50vh]" />
 }
