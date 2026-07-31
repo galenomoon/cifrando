@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { CifraEditor } from './cifra-editor'
 import { EditorToolbar } from './editor-toolbar'
+import { useScrollDirection } from '@/hooks/use-scroll-direction'
 import type { EditorView } from '@codemirror/view'
 
 type CifraData = {
@@ -37,6 +38,20 @@ export function CifraPageClient(props: Props) {
   const [isSaving, setIsSaving] = useState(false)
   const [toolbarVisible, setToolbarVisible] = useState(true)
   const [fontSize, setFontSize] = useState(15)
+
+  const scrollDirection = useScrollDirection()
+  const headerRef = useRef<HTMLDivElement>(null)
+  const [headerHeight, setHeaderHeight] = useState(50)
+
+  useEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    const observer = new ResizeObserver(([entry]) => {
+      setHeaderHeight(entry.contentRect.height)
+    })
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [])
 
   const handleSave = async () => {
     if (!content.trim()) {
@@ -101,8 +116,13 @@ export function CifraPageClient(props: Props) {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[#0f1117] flex flex-col">
-      <header className="border-b border-[#2a2e3d] px-5 py-3.5 flex items-center justify-between shrink-0">
+    <div className="min-h-screen bg-[#0f1117]">
+      <div style={{ height: `${headerHeight}px` }} />
+      <header
+        ref={headerRef}
+        className="fixed top-0 left-0 right-0 z-10 border-b border-[#2a2e3d] px-5 py-3.5 flex items-center justify-between bg-[#0f1117] transition-transform duration-200"
+        style={{ transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)' }}
+      >
         <Link
           href="/app"
           className="text-[#545870] text-xs hover:text-[#c8cdd6] transition-colors"
