@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const SPEED_VALUES = [0.3, 0.6, 1.0, 1.5, 2.2]
-const SPEED_LABELS = ['0.5×', '1×', '1.5×', '2×', '2.5×']
+const SPEED_LABELS = ['0.5×', '0.6×', '1×', '1.5×', '2×']
 
 type Props = {
   onClose: () => void
@@ -12,7 +12,7 @@ type Props = {
 export function AutoScrollFab({ onClose }: Props) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolling, setIsScrolling] = useState(false)
-  const [speedLevel, setSpeedLevel] = useState(1)
+  const [speedLevel, setSpeedLevel] = useState(2)
   const animationFrameRef = useRef<number | null>(null)
 
   const stopScroll = useCallback(() => {

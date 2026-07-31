@@ -130,19 +130,18 @@ export function CifraPageClient(props: Props) {
             ← Editar
           </button>
         </div>
-        <div style={{ paddingTop: '40px' }}>
-          <CifraViewClient
-            id={props.mode === 'edit' ? props.initialData.id : 'preview'}
-            title={title || 'Sem título'}
-            artist={artist}
-            keyName={key}
-            capo={capo}
-            content={content}
-            isOwner={false}
-            authorUsername=""
-            isPreview
-          />
-        </div>
+        <CifraViewClient
+          id={props.mode === 'edit' ? props.initialData.id : 'preview'}
+          title={title || 'Sem título'}
+          artist={artist}
+          keyName={key}
+          capo={capo}
+          content={content}
+          isOwner={false}
+          authorUsername=""
+          isPreview
+          topOffset={40}
+        />
       </>
     )
   }

@@ -14,9 +14,10 @@ type Props = {
   textSubColor: string
   chordColor: string
   borderColor: string
+  headerHeight: number
 }
 
-export function SectionCheckpoints({ content, textSubColor, chordColor, borderColor }: Props) {
+export function SectionCheckpoints({ content, textSubColor, chordColor, borderColor, headerHeight }: Props) {
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null)
 
   const sections = useMemo<Section[]>(() =>
@@ -49,8 +50,11 @@ export function SectionCheckpoints({ content, textSubColor, chordColor, borderCo
   }, [sections])
 
   const scrollToSection = useCallback((sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [])
+    const element = document.getElementById(sectionId)
+    if (!element) return
+    const elementTop = element.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: elementTop - headerHeight - 8, behavior: 'smooth' })
+  }, [headerHeight])
 
   if (sections.length === 0) return null
 
