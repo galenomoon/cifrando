@@ -11,6 +11,7 @@ import {
   transposeChordLine,
 } from '@/lib/cifra'
 import { useScrollDirection } from '@/hooks/use-scroll-direction'
+import { SectionCheckpoints } from './section-checkpoints'
 
 const DARK = {
   bg:         '#0f1117',
@@ -151,6 +152,12 @@ export function CifraViewClient({
             </Link>
           )}
         </div>
+        <SectionCheckpoints
+          content={content}
+          textSubColor={t.textSub}
+          chordColor={t.chord}
+          borderColor={t.border}
+        />
       </header>
 
       <div className="max-w-4xl mx-auto w-full px-5 py-4 shrink-0" style={{ borderBottom: `1px solid ${t.border}` }}>
@@ -190,7 +197,11 @@ export function CifraViewClient({
               : line.type === 'comment' ? t.comment
               : t.textPrimary
             return (
-              <span key={i} style={{ color, ...style }}>
+              <span
+                key={i}
+                id={line.type === 'section' ? `section-${i}` : undefined}
+                style={{ color, ...style }}
+              >
                 {line.text || '\u00A0'}
                 {'\n'}
               </span>
