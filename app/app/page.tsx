@@ -2,6 +2,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { verifyToken } from '@/lib/jwt'
 import { prisma } from '@/lib/prisma'
+import { AppClient } from './_components/app-client'
 
 export default async function AppPage() {
   const cookieStore = await cookies()
@@ -14,35 +15,24 @@ export default async function AppPage() {
 
   const user = await prisma.user.findUnique({
     where: { id: payload.userId },
-    select: { username: true, artistName: true },
+    select: { id: true, username: true, artistName: true },
   })
 
   if (!user) redirect('/')
 
-  return (
-    <div className="min-h-screen bg-[#0f1117] flex flex-col">
-      <header className="border-b border-[#2a2e3d] px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="text-[#e8b84a] text-base leading-none">◆</span>
-          <span className="text-[#c8cdd6] text-sm font-semibold tracking-[0.22em] uppercase">
-            cifrando
-          </span>
-        </div>
-        <span className="text-[#545870] text-xs">
-          @{user.username}
-        </span>
-      </header>
+  const cifras = await prisma.cifra.findMany({
+    where: { userId: payload.userId },
+    orderBy: { updatedAt: 'desc' },
+    select: {
+      id: true, title: true, artist: true, key: true,
+      capo: true, isPublic: true, updatedAt: true,
+    },
+  })
 
-      <main className="flex-1 flex items-center justify-center">
-        <div className="text-center space-y-3">
-          <p className="text-[#c8cdd6] text-sm">
-            Bem-vindo, <span className="text-[#e8b84a]">{user.artistName}</span>
-          </p>
-          <p className="text-[#545870] text-xs">
-            Dashboard em construção...
-          </p>
-        </div>
-      </main>
-    </div>
-  )
+  const serializedCifras = cifras.map(cifra => ({
+    ...cifra,
+    updatedAt: cifra.updatedAt.toISOString(),
+  }))
+
+  return <AppClient user={user} cifras={serializedCifras} />
 }
