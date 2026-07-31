@@ -12,6 +12,7 @@ import {
 } from '@/lib/cifra'
 import { useScrollDirection } from '@/hooks/use-scroll-direction'
 import { SectionCheckpoints } from './section-checkpoints'
+import { AutoScrollFab } from './auto-scroll-fab'
 
 const DARK = {
   bg:         '#0f1117',
@@ -52,6 +53,7 @@ export function CifraViewClient({
   const [isDark, setIsDark] = useState(true)
   const [fontSize, setFontSize] = useState(15)
   const [transposeOffset, setTransposeOffset] = useState(0)
+  const [isAutoScrollActive, setIsAutoScrollActive] = useState(false)
 
   useEffect(() => {
     setIsDark(window.matchMedia('(prefers-color-scheme: dark)').matches)
@@ -132,6 +134,17 @@ export function CifraViewClient({
               )}
             </div>
 
+            {!isAutoScrollActive && (
+              <button
+                onClick={() => setIsAutoScrollActive(true)}
+                className="text-[10px] px-2 py-1 rounded-sm border transition-colors shrink-0"
+                style={{ color: t.textSub, borderColor: t.border }}
+                title="Auto-scroll"
+              >
+                ⏩
+              </button>
+            )}
+
             <button
               onClick={() => setIsDark(d => !d)}
               className="text-[10px] px-2 py-1 rounded-sm border transition-colors"
@@ -159,6 +172,10 @@ export function CifraViewClient({
           borderColor={t.border}
         />
       </header>
+
+      {isAutoScrollActive && (
+        <AutoScrollFab onClose={() => setIsAutoScrollActive(false)} />
+      )}
 
       <div className="max-w-4xl mx-auto w-full px-5 py-4 shrink-0" style={{ borderBottom: `1px solid ${t.border}` }}>
         <h1 className="text-base font-semibold" style={{ color: t.textPrimary }}>{title || 'Sem título'}</h1>
