@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String       @id @default(cuid())
+  email       String       @unique
+  username    String       @unique
+  artistName  String
+  password    String
+  createdAt   DateTime     @default(now())
+  cifras      Cifra[]
+  savedCifras SavedCifra[]
+}
+
+model Cifra {
+  id        String       @id @default(cuid())
+  title     String
+  artist    String?
+  key       String?
+  capo      Int          @default(0)
+  content   String
+  isPublic  Boolean      @default(false)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  savedBy   SavedCifra[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model SavedCifra {
+  id              String   @id @default(cuid())
+  userId          String
+  cifraId         String
+  transposeOffset Int      @default(0)
+  capo            Int      @default(0)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cifra           Cifra    @relation(fields: [cifraId], references: [id], onDelete: Cascade)
+  savedAt         DateTime @default(now())
+
+  @@unique([userId, cifraId])
+}
