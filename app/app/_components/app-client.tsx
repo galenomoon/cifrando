@@ -6,6 +6,7 @@ import { FiPlus, FiUser } from 'react-icons/fi'
 import { RiHomeFill, RiSearch2Line, RiSettingsFill } from 'react-icons/ri'
 import { HiFolder } from 'react-icons/hi'
 import { CifrasTab } from './cifras-tab'
+import { ListasTab } from './listas-tab'
 
 type Tab = 'home' | 'lists' | 'search' | 'settings'
 
@@ -20,6 +21,12 @@ type Cifra = {
   updatedAt: string
 }
 
+type Lista = {
+  id: string
+  name: string
+  _count: { items: number }
+}
+
 type User = {
   id: string
   username: string
@@ -29,6 +36,7 @@ type User = {
 type Props = {
   user: User
   cifras: Cifra[]
+  listas: Lista[]
 }
 
 function ComingSoon({ title, description }: { title: string; description: string }) {
@@ -52,9 +60,10 @@ const NAV_ITEMS: { id: Tab; icon: React.ElementType }[] = [
   { id: 'settings', icon: RiSettingsFill },
 ]
 
-export function AppClient({ user, cifras: initialCifras }: Props) {
+export function AppClient({ user, cifras: initialCifras, listas: initialListas }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>('home')
   const [cifras, setCifras] = useState<Cifra[]>(initialCifras)
+  const [listas, setListas] = useState<Lista[]>(initialListas)
 
   async function deleteCifra(id: string) {
     setCifras(prev => prev.filter(c => c.id !== id))
@@ -73,12 +82,38 @@ export function AppClient({ user, cifras: initialCifras }: Props) {
     })
   }
 
+  async function createLista(name: string) {
+    const tempId = `temp-${Date.now()}`
+    setListas(prev => [...prev, { id: tempId, name, _count: { items: 0 } }])
+    const response = await fetch('/api/listas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    })
+    const { lista } = await response.json()
+    setListas(prev => prev.map(l => (l.id === tempId ? lista : l)))
+  }
+
+  async function renameLista(id: string, name: string) {
+    setListas(prev => prev.map(l => (l.id === id ? { ...l, name } : l)))
+    await fetch(`/api/listas/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    })
+  }
+
+  async function deleteLista(id: string) {
+    setListas(prev => prev.filter(l => l.id !== id))
+    await fetch(`/api/listas/${id}`, { method: 'DELETE' })
+  }
+
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#1F1F1F' }}>
       <header className="px-5 pt-12 pb-5 flex items-center justify-between shrink-0">
         <Link
           href="/app/new"
-          className="flex items-center gap-3 pl-1.5 pr-5 py-1.5 rounded-full font-bold text- transition-all active:scale-95 touch-manipulation"
+          className="flex items-center gap-3 pl-1.5 pr-5 py-1.5 rounded-full font-bold transition-all active:scale-95 touch-manipulation"
           style={{ backgroundColor: '#2DDBFE' }}
         >
           <span
@@ -108,9 +143,11 @@ export function AppClient({ user, cifras: initialCifras }: Props) {
           />
         )}
         {activeTab === 'lists' && (
-          <ComingSoon
-            title="Listas"
-            description="Organize suas cifras em coleções temáticas — sets de show, repertório por estilo, favoritas do momento."
+          <ListasTab
+            listas={listas}
+            onCreate={createLista}
+            onRename={renameLista}
+            onDelete={deleteLista}
           />
         )}
         {activeTab === 'search' && (

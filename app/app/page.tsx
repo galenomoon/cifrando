@@ -29,10 +29,16 @@ export default async function AppPage() {
     },
   })
 
+  const listas = await prisma.lista.findMany({
+    where: { userId: payload.userId },
+    orderBy: { createdAt: 'asc' },
+    select: { id: true, name: true, _count: { select: { items: true } } },
+  })
+
   const serializedCifras = cifras.map(cifra => ({
     ...cifra,
     updatedAt: cifra.updatedAt.toISOString(),
   }))
 
-  return <AppClient user={user} cifras={serializedCifras} />
+  return <AppClient user={user} cifras={serializedCifras} listas={listas} />
 }
