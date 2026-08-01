@@ -47,6 +47,7 @@ type Props = {
   isOwner: boolean
   authorUsername: string
   isPreview?: boolean
+  hideHeader?: boolean
   topOffset?: number
   onExitPreview?: () => void
   onSave?: () => void
@@ -54,11 +55,11 @@ type Props = {
 }
 
 export function CifraViewClient({
-  id, title, artist, keyName, capo, content, isOwner, authorUsername, isPreview = false, topOffset = 0,
+  id, title, artist, keyName, capo, content, isOwner, authorUsername, isPreview = false, hideHeader = false, topOffset = 0,
   onExitPreview, onSave, isSaving,
 }: Props) {
   const [isDark, setIsDark] = useColorScheme()
-  const [fontSize, setFontSize] = useState(15)
+  const [fontSize, setFontSize] = useState(13)
   const [transposeOffset, setTransposeOffset] = useState(0)
 
   const scrollDirection = useScrollDirection()
@@ -66,6 +67,7 @@ export function CifraViewClient({
   const [headerHeight, setHeaderHeight] = useState(50)
 
   useEffect(() => {
+    if (hideHeader) return
     const header = headerRef.current
     if (!header) return
     const observer = new ResizeObserver(([entry]) => {
@@ -73,7 +75,7 @@ export function CifraViewClient({
     })
     observer.observe(header)
     return () => observer.disconnect()
-  }, [])
+  }, [hideHeader])
 
   const theme = isDark ? DARK : LIGHT
   const useFlats = detectUseFlats(keyName)
@@ -99,28 +101,30 @@ export function CifraViewClient({
 
   return (
     <div className="min-h-screen transition-colors duration-150" style={{ backgroundColor: theme.bg }}>
-      <div style={{ height: `${headerHeight + topOffset}px` }} />
+      <div style={{ height: `${hideHeader ? topOffset : headerHeight + topOffset}px` }} />
 
-      <header
-        ref={headerRef}
-        className="fixed left-0 right-0 z-10 flex items-center transition-transform duration-200"
-        style={{
-          top: topOffset,
-          padding: '10px 32px',
-          borderBottom: `1px solid ${theme.border}`,
-          backgroundColor: theme.bg,
-          transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)',
-        }}
-      >
-        <Link
-          href="/app"
-          aria-label="Voltar"
-          className="transition-colors active:scale-95"
-          style={{ color: theme.textSub }}
+      {!hideHeader && (
+        <header
+          ref={headerRef}
+          className="fixed left-0 right-0 z-10 flex items-center transition-transform duration-200"
+          style={{
+            top: topOffset,
+            padding: '10px 32px',
+            borderBottom: `1px solid ${theme.border}`,
+            backgroundColor: theme.bg,
+            transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)',
+          }}
         >
-          <FiChevronLeft size={22} />
-        </Link>
-      </header>
+          <Link
+            href="/app"
+            aria-label="Voltar"
+            className="transition-colors active:scale-95"
+            style={{ color: theme.textSub }}
+          >
+            <FiChevronLeft size={22} />
+          </Link>
+        </header>
+      )}
 
       <ViewerFabGroup
         fontSize={fontSize}

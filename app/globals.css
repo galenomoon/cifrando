@@ -2,33 +2,38 @@
 
 @theme inline {
   --font-mono: var(--font-roboto-mono), 'Courier New', monospace;
+  --font-sans: var(--font-satoshi), system-ui, sans-serif;
+  --font-display: var(--font-anton);
+  --font-handwriting: var(--font-caveat), cursive;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-html, body {
-  height: 100%;
-}
+  html, body {
+    height: 100%;
+  }
 
-body {
-  background-color: #0f1117;
-  color: #c8cdd6;
-  font-family: var(--font-roboto-mono), 'Courier New', monospace;
-  -webkit-font-smoothing: antialiased;
-}
+  body {
+    background-color: #1F1F1F;
+    color: #FFFFFF;
+    font-family: var(--font-satoshi), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
 
-::selection {
-  background-color: rgba(232, 184, 74, 0.2);
-}
+  ::selection {
+    background-color: rgba(45, 219, 254, 0.2);
+  }
 
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0px 1000px #0f1117 inset;
-  -webkit-text-fill-color: #c8cdd6;
-  transition: background-color 5000s ease-in-out 0s;
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0px 1000px #2A2A2A inset;
+    -webkit-text-fill-color: #FFFFFF;
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }

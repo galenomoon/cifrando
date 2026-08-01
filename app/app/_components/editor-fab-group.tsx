@@ -172,10 +172,11 @@ export function EditorFabGroup({
               <button
                 key={k}
                 onClick={() => { onKeyChange(k); closeSheet() }}
-                className="py-2.5 rounded-md text-xs font-medium transition-colors active:scale-95"
+                className="py-3 rounded-xl text-xs font-bold transition-all duration-150 active:scale-95 border"
                 style={{
                   backgroundColor: keyName === k ? '#2DDBFE' : '#1e2130',
                   color: keyName === k ? '#0f1117' : '#c8cdd6',
+                  borderColor: keyName === k ? '#2DDBFE' : '#2a2e3d',
                 }}
               >
                 {k}
@@ -188,10 +189,11 @@ export function EditorFabGroup({
               <button
                 key={k}
                 onClick={() => { onKeyChange(k); closeSheet() }}
-                className="py-2.5 rounded-md text-xs font-medium transition-colors active:scale-95"
+                className="py-3 rounded-xl text-xs font-bold transition-all duration-150 active:scale-95 border"
                 style={{
                   backgroundColor: keyName === k ? '#2DDBFE' : '#1e2130',
                   color: keyName === k ? '#0f1117' : '#c8cdd6',
+                  borderColor: keyName === k ? '#2DDBFE' : '#2a2e3d',
                 }}
               >
                 {k}
@@ -201,7 +203,8 @@ export function EditorFabGroup({
           {keyName && (
             <button
               onClick={() => { onKeyChange(''); closeSheet() }}
-              className="w-full py-2.5 text-xs text-[#545870] hover:text-[#c8cdd6] transition-colors border border-[#2a2e3d] rounded-md mt-1"
+              className="w-full py-3 rounded-xl text-xs font-medium transition-all duration-150 active:scale-[0.98] border"
+              style={{ color: '#545870', borderColor: '#2a2e3d', backgroundColor: '#1e2130' }}
             >
               Limpar tom
             </button>

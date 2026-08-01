@@ -273,21 +273,33 @@ export function ViewerFabGroup({
       </BottomSheet>
 
       <BottomSheet open={activeSheet === 'sections'} onClose={closeSheet} title="Seções">
-        <div className="flex flex-col gap-1.5 pb-2">
-          {sections.map(section => (
-            <button
-              key={section.sectionId}
-              onClick={() => scrollToSection(section.sectionId)}
-              className="w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 active:scale-[0.98] border"
-              style={{
-                backgroundColor: activeSectionId === section.sectionId ? 'rgba(45,219,254,0.1)' : '#1e2130',
-                color: activeSectionId === section.sectionId ? '#2DDBFE' : '#c8cdd6',
-                borderColor: activeSectionId === section.sectionId ? 'rgba(45,219,254,0.3)' : '#2a2e3d',
-              }}
-            >
-              {section.label}
-            </button>
-          ))}
+        <div className="flex flex-col gap-1.5 pb-2 max-h-64 overflow-y-auto">
+          {sections.map((section, index) => {
+            const isActive = activeSectionId === section.sectionId
+            return (
+              <button
+                key={section.sectionId}
+                onClick={() => scrollToSection(section.sectionId)}
+                className="w-full text-left px-3 py-3 rounded-xl text-sm font-medium transition-all duration-150 active:scale-[0.98] border flex items-center gap-3"
+                style={{
+                  backgroundColor: isActive ? 'rgba(45,219,254,0.08)' : '#1e2130',
+                  color: isActive ? '#2DDBFE' : '#c8cdd6',
+                  borderColor: isActive ? 'rgba(45,219,254,0.4)' : '#2a2e3d',
+                }}
+              >
+                <span
+                  className="w-6 h-6 rounded-lg text-[10px] font-bold flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: isActive ? 'rgba(45,219,254,0.15)' : '#252838',
+                    color: isActive ? '#2DDBFE' : '#3a3f52',
+                  }}
+                >
+                  {index + 1}
+                </span>
+                <span className="flex-1">{section.label}</span>
+              </button>
+            )
+          })}
         </div>
       </BottomSheet>
 

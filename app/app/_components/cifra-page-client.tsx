@@ -60,7 +60,7 @@ export function CifraPageClient(props: Props) {
   const [content, setContent] = useState(initial?.content ?? '')
   const [isSaving, setIsSaving] = useState(false)
   const [toolbarVisible, setToolbarVisible] = useState(false)
-  const [fontSize, setFontSize] = useState(15)
+  const [fontSize, setFontSize] = useState(13)
   const [isPreviewMode, setIsPreviewMode] = useState(false)
 
   const theme = isDark ? DARK : LIGHT
@@ -68,6 +68,21 @@ export function CifraPageClient(props: Props) {
   const scrollDirection = useScrollDirection()
   const headerRef = useRef<HTMLDivElement>(null)
   const [headerHeight, setHeaderHeight] = useState(50)
+
+  const savedStateRef = useRef({
+    title: initial?.title ?? '',
+    artist: initial?.artist ?? '',
+    key: initial?.key ?? '',
+    isPublic: initial?.isPublic ?? false,
+    content: initial?.content ?? '',
+  })
+
+  const hasUnsavedChanges =
+    title !== savedStateRef.current.title ||
+    artist !== savedStateRef.current.artist ||
+    key !== savedStateRef.current.key ||
+    isPublic !== savedStateRef.current.isPublic ||
+    content !== savedStateRef.current.content
 
   useEffect(() => {
     const header = headerRef.current
@@ -112,6 +127,7 @@ export function CifraPageClient(props: Props) {
         toast.error(data.error ?? 'Erro ao salvar')
         return
       }
+      savedStateRef.current = { title, artist, key, isPublic, content }
       toast.success('Salvo')
     } finally {
       setIsSaving(false)
@@ -141,44 +157,8 @@ export function CifraPageClient(props: Props) {
     view.focus()
   }, [])
 
-  if (isPreviewMode) {
-    return (
-      <>
-        <div
-          className="fixed top-0 left-0 right-0 z-50 flex items-center px-5 py-2 border-b"
-          style={{ backgroundColor: theme.bg, borderColor: theme.border }}
-        >
-          <span className="text-xs font-semibold shrink-0" style={{ color: theme.chord }}>Preview</span>
-          <span
-            className="absolute inset-x-0 text-center text-xs font-medium pointer-events-none"
-            style={{ color: '#f97316' }}
-          >
-            alterações não salvas
-          </span>
-        </div>
-        <CifraViewClient
-          id={props.mode === 'edit' ? props.initialData.id : 'preview'}
-          title={title || 'Sem título'}
-          artist={artist}
-          keyName={key}
-          capo={capo}
-          content={content}
-          isOwner={false}
-          authorUsername=""
-          isPreview
-          topOffset={40}
-          onExitPreview={() => setIsPreviewMode(false)}
-          onSave={handleSave}
-          isSaving={isSaving}
-        />
-      </>
-    )
-  }
-
   return (
-    <div className="min-h-screen transition-colors duration-150" style={{ backgroundColor: theme.bg }}>
-      <div style={{ height: `${headerHeight}px` }} />
-
+    <>
       <header
         ref={headerRef}
         className="fixed top-0 left-0 right-0 z-10 flex items-center justify-between transition-transform duration-200"
@@ -197,62 +177,98 @@ export function CifraPageClient(props: Props) {
         >
           <FiChevronLeft size={22} />
         </Link>
-        {isSaving && (
-          <span className="text-[10px]" style={{ color: theme.textDim }}>salvando…</span>
-        )}
-      </header>
 
-      <div className="max-w-4xl mx-auto w-full">
-        <div style={{ padding: '32px 32px 24px' }}>
-          <input
-            value={title}
-            onChange={e => setTitle(e.target.value)}
-            placeholder="Título da música"
-            className="w-full bg-transparent text-2xl font-bold leading-tight focus:outline-none placeholder-[#3a3f52]"
-            style={{ color: theme.textPrimary }}
-          />
+        <span
+          className="absolute inset-x-0 text-center text-xs font-semibold pointer-events-none"
+          style={{ color: isPreviewMode ? theme.chord : theme.textSub }}
+        >
+          {isPreviewMode ? 'Preview' : 'MODO EDIÇÃO'}
+        </span>
 
-          <input
-            value={artist}
-            onChange={e => setArtist(e.target.value)}
-            placeholder="Artista"
-            className="mt-1.5 w-full bg-transparent text-base font-semibold focus:outline-none"
-            style={{ color: artist ? theme.chord : theme.textDim }}
-          />
-
-          {key && (
-            <div className="mt-3 text-sm" style={{ color: theme.textSub }}>
-              Tom: <span style={{ color: theme.chord, fontWeight: 700 }}>{key}</span>
-            </div>
+        <div className="text-[10px]">
+          {isSaving && (
+            <span style={{ color: theme.textDim }}>salvando…</span>
+          )}
+          {!isSaving && hasUnsavedChanges && (
+            <span style={{ color: '#f97316' }}>alterações não salvas</span>
           )}
         </div>
+      </header>
 
-        <div style={{ paddingBottom: toolbarVisible ? '160px' : '80px' }}>
-          <CifraEditor
-            value={content}
-            isDark={isDark}
+      {isPreviewMode ? (
+        <CifraViewClient
+          id={props.mode === 'edit' ? props.initialData.id : 'preview'}
+          title={title || 'Sem título'}
+          artist={artist}
+          keyName={key}
+          capo={capo}
+          content={content}
+          isOwner={false}
+          authorUsername=""
+          isPreview
+          hideHeader
+          topOffset={headerHeight}
+          onExitPreview={() => setIsPreviewMode(false)}
+          onSave={handleSave}
+          isSaving={isSaving}
+        />
+      ) : (
+        <div className="min-h-screen transition-colors duration-150" style={{ backgroundColor: theme.bg }}>
+          <div style={{ height: `${headerHeight}px` }} />
+
+          <div className="max-w-4xl mx-auto w-full">
+            <div style={{ padding: '32px 32px 24px' }}>
+              <input
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                placeholder="Título da música"
+                className="w-full bg-transparent text-2xl font-bold leading-tight focus:outline-none placeholder-[#3a3f52]"
+                style={{ color: theme.textPrimary }}
+              />
+
+              <input
+                value={artist}
+                onChange={e => setArtist(e.target.value)}
+                placeholder="Artista"
+                className="mt-1.5 w-full bg-transparent text-base font-semibold focus:outline-none"
+                style={{ color: artist ? theme.chord : theme.textDim }}
+              />
+
+              {key && (
+                <div className="mt-3 text-sm" style={{ color: theme.textSub }}>
+                  Tom: <span style={{ color: theme.chord, fontWeight: 700 }}>{key}</span>
+                </div>
+              )}
+            </div>
+
+            <div style={{ paddingBottom: toolbarVisible ? '160px' : '80px' }}>
+              <CifraEditor
+                value={content}
+                isDark={isDark}
+                fontSize={fontSize}
+                onChange={setContent}
+                onViewReady={view => { editorViewRef.current = view }}
+              />
+            </div>
+          </div>
+
+          <EditorToolbar onInsert={handleInsert} visible={toolbarVisible} />
+
+          <EditorFabGroup
+            isSaving={isSaving}
+            isPublic={isPublic}
+            toolbarVisible={toolbarVisible}
             fontSize={fontSize}
-            onChange={setContent}
-            onViewReady={view => { editorViewRef.current = view }}
+            keyName={key}
+            onSave={handleSave}
+            onTogglePreview={() => setIsPreviewMode(true)}
+            onTogglePublic={() => setIsPublic(p => !p)}
+            onToggleChordMode={() => setToolbarVisible(v => !v)}
+            onFontSizeChange={setFontSize}
+            onKeyChange={setKey}
           />
         </div>
-      </div>
-
-      <EditorToolbar onInsert={handleInsert} visible={toolbarVisible} />
-
-      <EditorFabGroup
-        isSaving={isSaving}
-        isPublic={isPublic}
-        toolbarVisible={toolbarVisible}
-        fontSize={fontSize}
-        keyName={key}
-        onSave={handleSave}
-        onTogglePreview={() => setIsPreviewMode(true)}
-        onTogglePublic={() => setIsPublic(p => !p)}
-        onToggleChordMode={() => setToolbarVisible(v => !v)}
-        onFontSizeChange={setFontSize}
-        onKeyChange={setKey}
-      />
-    </div>
+      )}
+    </>
   )
 }
