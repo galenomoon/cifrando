@@ -11,10 +11,12 @@ import {
   FiSearch,
 } from "react-icons/fi";
 import { FaLock } from "react-icons/fa6";
+import { HiFolder } from "react-icons/hi";
 import { toast } from "sonner";
 
 import { IoMdMusicalNote } from "react-icons/io";
 import { PiMicrophoneStageFill } from "react-icons/pi";
+import { AddToListaSheet } from "./add-to-lista-sheet";
 
 type Filter = "all" | "private" | "public";
 
@@ -41,6 +43,7 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
   const [search, setSearch] = useState("");
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [addToListaCifraId, setAddToListaCifraId] = useState<string | null>(null);
 
   function handleFilterChange(newFilter: Filter) {
     setFilter(newFilter);
@@ -76,6 +79,13 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
     e.stopPropagation();
     setMenuOpenId(null);
     onTogglePublic(id);
+  }
+
+  function handleAddToLista(e: React.MouseEvent, id: string) {
+    e.preventDefault()
+    e.stopPropagation()
+    setMenuOpenId(null)
+    setAddToListaCifraId(id)
   }
 
   async function handleShare(e: React.MouseEvent, cifra: Cifra) {
@@ -115,6 +125,13 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
         <div
           className="fixed inset-0 z-10"
           onClick={() => setMenuOpenId(null)}
+        />
+      )}
+
+      {addToListaCifraId && (
+        <AddToListaSheet
+          cifraId={addToListaCifraId}
+          onClose={() => setAddToListaCifraId(null)}
         />
       )}
 
@@ -352,6 +369,14 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
                           Compartilhar
                         </button>
                       )}
+                      <button
+                        onClick={(e) => handleAddToLista(e, cifra.id)}
+                        className="flex items-center gap-3 w-full px-4 py-3.5 text-sm transition-colors"
+                        style={{ color: "#E1E1E1" }}
+                      >
+                        <HiFolder size={14} />
+                        Adicionar a lista
+                      </button>
                       <button
                         onClick={(e) => handleConfirmDelete(e, cifra.id)}
                         className="flex items-center gap-3 w-full px-4 py-3.5 text-sm transition-colors"
