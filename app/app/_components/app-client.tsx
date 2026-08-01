@@ -140,6 +140,7 @@ export function AppClient({ user, cifras: initialCifras, listas: initialListas }
             username={user.username}
             onDelete={deleteCifra}
             onTogglePublic={toggleCifraPublic}
+            onCreateLista={createLista}
           />
         )}
         {activeTab === 'lists' && (

@@ -13,9 +13,10 @@ type ListaOption = {
 type Props = {
   cifraId: string
   onClose: () => void
+  onCreateLista?: (name: string) => void
 }
 
-export function AddToListaSheet({ cifraId, onClose }: Props) {
+export function AddToListaSheet({ cifraId, onClose, onCreateLista }: Props) {
   const [listas, setListas] = useState<ListaOption[]>([])
   const [loading, setLoading] = useState(true)
   const [newListaName, setNewListaName] = useState('')
@@ -63,7 +64,8 @@ export function AddToListaSheet({ cifraId, onClose }: Props) {
       body: JSON.stringify({ cifraId }),
     })
 
-    setListas(prev => [...prev, { ...lista, containsCifra: true }])
+    setListas(prev => [...prev, { ...lista, _count: { items: 1 }, containsCifra: true }])
+    onCreateLista?.(name)
   }
 
   return (
