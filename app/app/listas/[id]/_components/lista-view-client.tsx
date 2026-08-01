@@ -111,7 +111,7 @@ export function ListaViewClient({ lista, userCifras }: Props) {
       <header className="px-5 pt-12 pb-5 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
-            onClick={() => router.back()}
+            onClick={() => router.push('/app/listas')}
             className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 active:scale-95 touch-manipulation"
             style={{ backgroundColor: '#2A2A2A' }}
             aria-label="Voltar"

@@ -36,10 +36,9 @@ type Props = {
   username: string;
   onDelete: (id: string) => void;
   onTogglePublic: (id: string) => void;
-  onCreateLista?: (name: string) => void;
 };
 
-export function CifrasTab({ cifras, username, onDelete, onTogglePublic, onCreateLista }: Props) {
+export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
@@ -133,7 +132,6 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic, onCreate
         <AddToListaSheet
           cifraId={addToListaCifraId}
           onClose={() => setAddToListaCifraId(null)}
-          onCreateLista={onCreateLista}
         />
       )}
 

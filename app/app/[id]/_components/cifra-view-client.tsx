@@ -116,7 +116,7 @@ export function CifraViewClient({
           }}
         >
           <Link
-            href="/app"
+            href="/app/cifras"
             aria-label="Voltar"
             className="transition-colors active:scale-95"
             style={{ color: theme.textSub }}
