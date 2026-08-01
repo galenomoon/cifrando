@@ -61,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="pt-BR"
       className={`${robotoMono.variable} ${satoshi.variable} ${anton.variable} ${caveat.variable} h-full`}
     >
-      <body className="h-full antialiased">
+      <body className="h-full antialiased" suppressHydrationWarning>
         {children}
         <Toaster theme="dark" richColors position="top-right" />
         <PWAInstallBanner />

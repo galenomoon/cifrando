@@ -21,7 +21,7 @@ export default async function EditCifraPage({ params }: PageProps) {
     where: { id },
     select: {
       id: true, title: true, artist: true, key: true,
-      capo: true, isPublic: true, content: true, userId: true,
+      capo: true, isPublic: true, slug: true, content: true, userId: true,
     },
   })
 
@@ -38,6 +38,7 @@ export default async function EditCifraPage({ params }: PageProps) {
         key: cifra.key ?? '',
         capo: cifra.capo,
         isPublic: cifra.isPublic,
+        slug: cifra.slug ?? '',
         content: cifra.content,
       }}
     />

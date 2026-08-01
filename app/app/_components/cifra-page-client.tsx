@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
+import type { ChangeEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { FiChevronLeft } from 'react-icons/fi'
@@ -31,6 +32,8 @@ const LIGHT = {
   chord:       '#1AAFEA',
 }
 
+type SlugStatus = 'idle' | 'checking' | 'available' | 'taken'
+
 type CifraData = {
   id: string
   title: string
@@ -38,12 +41,24 @@ type CifraData = {
   key: string
   capo: number
   isPublic: boolean
+  slug: string
   content: string
 }
 
 type Props =
   | { mode: 'new' }
   | { mode: 'edit'; initialData: CifraData }
+
+function slugifyTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+}
 
 export function CifraPageClient(props: Props) {
   const router = useRouter()
@@ -57,11 +72,16 @@ export function CifraPageClient(props: Props) {
   const [key, setKey] = useState(initial?.key ?? '')
   const [capo] = useState(initial?.capo ?? 0)
   const [isPublic, setIsPublic] = useState(initial?.isPublic ?? false)
+  const [slug, setSlug] = useState(initial?.slug ?? '')
+  const [slugStatus, setSlugStatus] = useState<SlugStatus>('idle')
   const [content, setContent] = useState(initial?.content ?? '')
   const [isSaving, setIsSaving] = useState(false)
   const [toolbarVisible, setToolbarVisible] = useState(false)
   const [fontSize, setFontSize] = useState(13)
   const [isPreviewMode, setIsPreviewMode] = useState(false)
+
+  const slugTouched = useRef(false)
+  const slugCheckTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const theme = isDark ? DARK : LIGHT
 
@@ -74,6 +94,7 @@ export function CifraPageClient(props: Props) {
     artist: initial?.artist ?? '',
     key: initial?.key ?? '',
     isPublic: initial?.isPublic ?? false,
+    slug: initial?.slug ?? '',
     content: initial?.content ?? '',
   })
 
@@ -82,7 +103,41 @@ export function CifraPageClient(props: Props) {
     artist !== savedStateRef.current.artist ||
     key !== savedStateRef.current.key ||
     isPublic !== savedStateRef.current.isPublic ||
+    slug !== savedStateRef.current.slug ||
     content !== savedStateRef.current.content
+
+  function scheduleSlugCheck(value: string) {
+    if (slugCheckTimeout.current) clearTimeout(slugCheckTimeout.current)
+    if (!value) { setSlugStatus('idle'); return }
+    setSlugStatus('checking')
+    slugCheckTimeout.current = setTimeout(async () => {
+      try {
+        const excludeId = props.mode === 'edit' ? props.initialData.id : undefined
+        const params = new URLSearchParams({ slug: value })
+        if (excludeId) params.set('excludeId', excludeId)
+        const res = await fetch(`/api/cifras/check-slug?${params}`)
+        const data = await res.json()
+        setSlugStatus(data.available ? 'available' : 'taken')
+      } catch {
+        setSlugStatus('idle')
+      }
+    }, 500)
+  }
+
+  function handleSlugChange(e: ChangeEvent<HTMLInputElement>) {
+    const sanitized = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-')
+    slugTouched.current = true
+    setSlug(sanitized)
+    scheduleSlugCheck(sanitized)
+  }
+
+  useEffect(() => {
+    if (slugTouched.current || !title) return
+    const generated = slugifyTitle(title)
+    setSlug(generated)
+    scheduleSlugCheck(generated)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title])
 
   useEffect(() => {
     const header = headerRef.current
@@ -105,7 +160,7 @@ export function CifraPageClient(props: Props) {
         const res = await fetch('/api/cifras', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: title || 'Sem título', content, artist, key, capo, isPublic }),
+          body: JSON.stringify({ title: title || 'Sem título', content, artist, key, capo, isPublic, slug: slug || undefined }),
         })
         if (!res.ok) {
           const data = await res.json()
@@ -120,14 +175,14 @@ export function CifraPageClient(props: Props) {
       const res = await fetch(`/api/cifras/${props.initialData.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, content, artist, key, capo, isPublic }),
+        body: JSON.stringify({ title, content, artist, key, capo, isPublic, slug }),
       })
       if (!res.ok) {
         const data = await res.json()
         toast.error(data.error ?? 'Erro ao salvar')
         return
       }
-      savedStateRef.current = { title, artist, key, isPublic, content }
+      savedStateRef.current = { title, artist, key, isPublic, slug, content }
       toast.success('Salvo')
     } finally {
       setIsSaving(false)
@@ -233,6 +288,26 @@ export function CifraPageClient(props: Props) {
                 className="mt-1.5 w-full bg-transparent text-base font-semibold focus:outline-none"
                 style={{ color: artist ? theme.chord : theme.textDim }}
               />
+
+              <div className="mt-3 flex items-center gap-1.5">
+                <span className="text-xs shrink-0" style={{ color: theme.textSub }}>cifrando.app/</span>
+                <input
+                  value={slug}
+                  onChange={handleSlugChange}
+                  placeholder="meu-slug"
+                  className="flex-1 bg-transparent text-xs focus:outline-none"
+                  style={{ color: slugStatus === 'taken' ? '#e06c75' : theme.textSub }}
+                />
+                {slugStatus === 'available' && (
+                  <span className="text-xs shrink-0" style={{ color: '#4ade80' }}>✓</span>
+                )}
+                {slugStatus === 'taken' && (
+                  <span className="text-xs shrink-0" style={{ color: '#e06c75' }}>já existe</span>
+                )}
+                {slugStatus === 'checking' && (
+                  <span className="text-xs shrink-0" style={{ color: theme.textSub }}>…</span>
+                )}
+              </div>
 
               {key && (
                 <div className="mt-3 text-sm" style={{ color: theme.textSub }}>

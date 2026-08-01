@@ -40,7 +40,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 
   const body = await request.json()
-  const { title, content, artist, key, capo, isPublic } = body
+  const { title, content, artist, key, capo, isPublic, slug } = body
 
   const updatedCifra = await prisma.cifra.update({
     where: { id },
@@ -51,6 +51,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       ...(key !== undefined && { key }),
       ...(capo !== undefined && { capo }),
       ...(isPublic !== undefined && { isPublic }),
+      ...(slug !== undefined && { slug: slug?.trim() || null }),
     },
   })
 

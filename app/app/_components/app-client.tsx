@@ -16,6 +16,7 @@ type Cifra = {
   key: string | null
   capo: number
   isPublic: boolean
+  slug: string | null
   updatedAt: string
 }
 
@@ -101,6 +102,7 @@ export function AppClient({ user, cifras: initialCifras }: Props) {
         {activeTab === 'home' && (
           <CifrasTab
             cifras={cifras}
+            username={user.username}
             onDelete={deleteCifra}
             onTogglePublic={toggleCifraPublic}
           />

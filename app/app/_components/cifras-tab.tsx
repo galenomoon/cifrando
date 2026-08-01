@@ -7,14 +7,16 @@ import {
   FiTrash2,
   FiEdit2,
   FiGlobe,
-  FiFeather,
+  FiShare2,
+  FiSearch,
 } from "react-icons/fi";
 import { FaLock } from "react-icons/fa6";
+import { toast } from "sonner";
 
 import { IoMdMusicalNote } from "react-icons/io";
 import { PiMicrophoneStageFill } from "react-icons/pi";
 
-type Filter = "private" | "public";
+type Filter = "all" | "private" | "public";
 
 type Cifra = {
   id: string;
@@ -23,19 +25,27 @@ type Cifra = {
   key: string | null;
   capo: number;
   isPublic: boolean;
+  slug: string | null;
   updatedAt: string;
 };
 
 type Props = {
   cifras: Cifra[];
+  username: string;
   onDelete: (id: string) => void;
   onTogglePublic: (id: string) => void;
 };
 
-export function CifrasTab({ cifras, onDelete, onTogglePublic }: Props) {
-  const [filter, setFilter] = useState<Filter>("private");
+export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [search, setSearch] = useState("");
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+
+  function handleFilterChange(newFilter: Filter) {
+    setFilter(newFilter);
+    setSearch("");
+  }
 
   function handleMenuToggle(e: React.MouseEvent, id: string) {
     e.preventDefault();
@@ -68,9 +78,36 @@ export function CifrasTab({ cifras, onDelete, onTogglePublic }: Props) {
     onTogglePublic(id);
   }
 
-  const filteredCifras = cifras.filter((c) =>
-    filter === "public" ? c.isPublic : !c.isPublic,
-  );
+  async function handleShare(e: React.MouseEvent, cifra: Cifra) {
+    e.preventDefault();
+    e.stopPropagation();
+    setMenuOpenId(null);
+
+    const url = cifra.slug
+      ? `${window.location.origin}/${username}/${cifra.slug}`
+      : `${window.location.origin}/app/${cifra.id}`;
+
+    if (navigator.share) {
+      await navigator.share({ title: cifra.title, url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    toast.success("Link copiado!");
+  }
+
+  const byFilter =
+    filter === "all"
+      ? cifras
+      : cifras.filter((c) => (filter === "public" ? c.isPublic : !c.isPublic));
+
+  const needle = search.trim().toLowerCase();
+  const filteredCifras = needle
+    ? byFilter.filter(
+        (c) =>
+          c.title.toLowerCase().includes(needle) ||
+          (c.artist ?? "").toLowerCase().includes(needle),
+      )
+    : byFilter;
 
   return (
     <div className="px-5 pt-2">
@@ -81,19 +118,23 @@ export function CifrasTab({ cifras, onDelete, onTogglePublic }: Props) {
         />
       )}
 
-      <div className="flex items-center justify-between mb-5">
+      <div className="mb-5">
         <h1 className="text-2xl font-bold text-white">Minhas Cifras</h1>
-        <button
-          className="text-sm flex items-center gap-0.5"
-          style={{ color: "#585757" }}
-        >
-          Ver todas <span className="text-base leading-none mt-px">›</span>
-        </button>
       </div>
 
-      <div className="flex gap-2 mb-6">
+      <div className="flex gap-2 mb-4">
         <button
-          onClick={() => setFilter("private")}
+          onClick={() => handleFilterChange("all")}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold transition-all duration-200 active:scale-95 touch-manipulation"
+          style={{
+            backgroundColor: filter === "all" ? "#2DDBFE" : "#2A2A2A",
+            color: filter === "all" ? "#1F1F1F" : "#585757",
+          }}
+        >
+          Todos
+        </button>
+        <button
+          onClick={() => handleFilterChange("private")}
           className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold transition-all duration-200 active:scale-95 touch-manipulation"
           style={{
             backgroundColor: filter === "private" ? "#2DDBFE" : "#2A2A2A",
@@ -104,7 +145,7 @@ export function CifrasTab({ cifras, onDelete, onTogglePublic }: Props) {
           Privadas
         </button>
         <button
-          onClick={() => setFilter("public")}
+          onClick={() => handleFilterChange("public")}
           className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold transition-all duration-200 active:scale-95 touch-manipulation"
           style={{
             backgroundColor: filter === "public" ? "#2DDBFE" : "#2A2A2A",
@@ -116,15 +157,37 @@ export function CifrasTab({ cifras, onDelete, onTogglePublic }: Props) {
         </button>
       </div>
 
+      <div
+        className="flex items-center gap-2 px-4 py-2.5 rounded-2xl mb-6"
+        style={{ backgroundColor: "#2A2A2A" }}
+      >
+        <FiSearch size={15} style={{ color: "#585757", flexShrink: 0 }} />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar por título ou artista…"
+          className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-[#585757]"
+        />
+      </div>
+
       {filteredCifras.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <p className="text-sm font-bold mb-2" style={{ color: "#585757" }}>
-            Nenhuma cifra {filter === "public" ? "pública" : "privada"}
+            {needle
+              ? "Nenhum resultado"
+              : filter === "all"
+                ? "Nenhuma cifra ainda"
+                : `Nenhuma cifra ${filter === "public" ? "pública" : "privada"}`}
           </p>
           <p className="text-xs leading-relaxed" style={{ color: "#3a3a3a" }}>
-            {filter === "public"
-              ? "Torne uma cifra pública para ela aparecer aqui."
-              : "Escreva sua primeira música e ela aparece aqui."}
+            {needle
+              ? `Nenhuma cifra encontrada para "${search.trim()}".`
+              : filter === "public"
+                ? "Torne uma cifra pública para ela aparecer aqui."
+                : filter === "private"
+                  ? "Escreva sua primeira música e ela aparece aqui."
+                  : "Crie sua primeira cifra e ela aparece aqui."}
           </p>
         </div>
       ) : (
@@ -179,19 +242,30 @@ export function CifrasTab({ cifras, onDelete, onTogglePublic }: Props) {
                 );
               }
 
+              const cifraHref = cifra.slug
+                ? `/${username}/${cifra.slug}`
+                : `/app/${cifra.id}`;
+
               return (
                 <div key={cifra.id} className="relative">
                   <Link
-                    href={`/app/${cifra.id}`}
+                    href={cifraHref}
                     className="block px-6 py-4 rounded-3xl active:scale-[0.99] transition-transform"
                     style={{ backgroundColor: "#2DDBFE" }}
                   >
-                    <p
-                      className="text-lg font-bold pr-8 leading-snug mb-1"
-                      style={{ color: "#111111" }}
-                    >
-                      {cifra.title || "Sem título"}
-                    </p>
+                    <div className="flex items-center gap-2 pr-8 mb-1">
+                      {cifra.isPublic ? (
+                        <FiGlobe size={14} className="shrink-0" style={{ color: "#111111", opacity: 0.5 }} />
+                      ) : (
+                        <FaLock size={12} className="shrink-0" style={{ color: "#111111", opacity: 0.5 }} />
+                      )}
+                      <p
+                        className="text-lg font-bold leading-snug"
+                        style={{ color: "#111111" }}
+                      >
+                        {cifra.title || "Sem título"}
+                      </p>
+                    </div>
                     <div className="flex items-center gap-4 flex-wrap">
                       {cifra.artist && (
                         <span className="flex items-center gap-1.5">
@@ -268,6 +342,16 @@ export function CifrasTab({ cifras, onDelete, onTogglePublic }: Props) {
                         )}
                         {cifra.isPublic ? "Tornar privado" : "Tornar público"}
                       </button>
+                      {cifra.isPublic && (
+                        <button
+                          onClick={(e) => handleShare(e, cifra)}
+                          className="flex items-center gap-3 w-full px-4 py-3.5 text-sm transition-colors"
+                          style={{ color: "#E1E1E1" }}
+                        >
+                          <FiShare2 size={14} />
+                          Compartilhar
+                        </button>
+                      )}
                       <button
                         onClick={(e) => handleConfirmDelete(e, cifra.id)}
                         className="flex items-center gap-3 w-full px-4 py-3.5 text-sm transition-colors"

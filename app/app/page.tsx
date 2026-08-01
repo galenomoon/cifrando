@@ -25,7 +25,7 @@ export default async function AppPage() {
     orderBy: { updatedAt: 'desc' },
     select: {
       id: true, title: true, artist: true, key: true,
-      capo: true, isPublic: true, updatedAt: true,
+      capo: true, isPublic: true, slug: true, updatedAt: true,
     },
   })
 

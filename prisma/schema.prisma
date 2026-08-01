@@ -21,6 +21,7 @@ model User {
 model Cifra {
   id        String       @id @default(cuid())
   title     String
+  slug      String?
   artist    String?
   key       String?
   capo      Int          @default(0)
@@ -31,6 +32,8 @@ model Cifra {
   savedBy   SavedCifra[]
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
+
+  @@unique([userId, slug])
 }
 
 model SavedCifra {
