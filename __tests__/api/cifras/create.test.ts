@@ -4,13 +4,14 @@ import { signToken } from '@/lib/jwt'
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    cifra: { create: jest.fn() },
+    cifra: { create: jest.fn(), findFirst: jest.fn() },
   },
 }))
 
 import { prisma } from '@/lib/prisma'
 
 const mockCreate = prisma.cifra.create as jest.Mock
+const mockFindFirst = prisma.cifra.findFirst as jest.Mock
 
 function makeRequest(body: object, token?: string) {
   const request = new NextRequest('http://localhost/api/cifras', {
@@ -44,6 +45,7 @@ describe('POST /api/cifras', () => {
   })
 
   it('returns 201 with created cifra on success', async () => {
+    mockFindFirst.mockResolvedValue(null)
     mockCreate.mockResolvedValue(fakeCifra)
     const response = await POST(makeRequest(
       { title: 'Aquarela', content: 'G\nAqua', artist: 'Toquinho', key: 'G', capo: 0 },
