@@ -16,22 +16,24 @@ model User {
   createdAt   DateTime     @default(now())
   cifras      Cifra[]
   savedCifras SavedCifra[]
+  listas      Lista[]
 }
 
 model Cifra {
-  id        String       @id @default(cuid())
-  title     String
-  slug      String?
-  artist    String?
-  key       String?
-  capo      Int          @default(0)
-  content   String
-  isPublic  Boolean      @default(false)
-  userId    String
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  savedBy   SavedCifra[]
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id         String       @id @default(cuid())
+  title      String
+  slug       String?
+  artist     String?
+  key        String?
+  capo       Int          @default(0)
+  content    String
+  isPublic   Boolean      @default(false)
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  savedBy    SavedCifra[]
+  listaItems ListaItem[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
   @@unique([userId, slug])
 }
@@ -47,4 +49,25 @@ model SavedCifra {
   savedAt         DateTime @default(now())
 
   @@unique([userId, cifraId])
+}
+
+model Lista {
+  id        String      @id @default(cuid())
+  name      String
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     ListaItem[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model ListaItem {
+  id       String @id @default(cuid())
+  listaId  String
+  cifraId  String
+  position Int
+  lista    Lista  @relation(fields: [listaId], references: [id], onDelete: Cascade)
+  cifra    Cifra  @relation(fields: [cifraId], references: [id], onDelete: Cascade)
+
+  @@unique([listaId, cifraId])
 }
