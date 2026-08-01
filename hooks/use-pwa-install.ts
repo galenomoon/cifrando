@@ -15,7 +15,7 @@ export function usePWAInstall() {
     useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || /CriOS/.test(navigator.userAgent);
     const isInStandaloneMode =
       window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -56,7 +56,11 @@ export function usePWAInstall() {
     if (!deferredPrompt) return;
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") setStatus("installed");
+    if (outcome === "accepted") {
+      setStatus("installed");
+    } else {
+      setStatus("idle");
+    }
     setDeferredPrompt(null);
   }
 
