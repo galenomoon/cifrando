@@ -18,7 +18,7 @@ export function NovaListaModal({ onClose, onCreate }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
       <div
         className="w-full max-w-sm rounded-3xl p-6"
         style={{ backgroundColor: '#242424' }}
