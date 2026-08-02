@@ -1,22 +1,62 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { FiX } from 'react-icons/fi'
 import { ApoiarArtista } from './apoiar-artista'
 
+const TOOLTIP_KEY = 'cifrando:apoiar-tooltip-seen'
+
 export function LogoButton() {
   const [isOpen, setIsOpen] = useState(false)
+  const [showTooltip, setShowTooltip] = useState(false)
+
+  useEffect(() => {
+    if (localStorage.getItem(TOOLTIP_KEY)) return
+    setShowTooltip(true)
+  }, [])
+
+  function handleOpen() {
+    localStorage.setItem(TOOLTIP_KEY, '1')
+    setShowTooltip(false)
+    setIsOpen(true)
+  }
+
+  function dismissTooltip() {
+    localStorage.setItem(TOOLTIP_KEY, '1')
+    setShowTooltip(false)
+  }
 
   return (
     <>
-      <button
-        onClick={() => setIsOpen(true)}
-        className="w-11 h-11 flex items-center justify-center touch-manipulation active:scale-95 transition-transform duration-150"
-        aria-label="Sobre o Cifrando"
-      >
-        <Image src="/icon-button.svg" alt="Cifrando" width={44} height={44} priority />
-      </button>
+      <div className="relative">
+        <button
+          onClick={handleOpen}
+          className="w-11 h-11 flex items-center justify-center touch-manipulation active:scale-95 transition-transform duration-150"
+          aria-label="Sobre o Cifrando"
+        >
+          <Image src="/icon-button.svg" alt="Cifrando" width={44} height={44} priority />
+        </button>
+
+        {showTooltip && (
+          <div
+            className="absolute right-0 top-full mt-2 z-[70] flex items-start gap-2 rounded-2xl px-3 py-2.5 shadow-xl"
+            style={{ backgroundColor: '#2DDBFE', width: 200 }}
+          >
+            <p className="text-xs font-bold leading-snug flex-1" style={{ color: '#0f1117' }}>
+              Clique aqui para apoiar o ARTISTA desenvolvedor 🫀
+            </p>
+            <button
+              onClick={dismissTooltip}
+              className="mt-0.5 shrink-0 active:scale-90"
+              aria-label="Fechar dica"
+              style={{ color: '#0f1117', opacity: 0.6 }}
+            >
+              <FiX size={13} />
+            </button>
+          </div>
+        )}
+      </div>
 
       {isOpen && (
         <div

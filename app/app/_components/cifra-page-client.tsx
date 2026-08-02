@@ -272,7 +272,7 @@ export function CifraPageClient(props: Props) {
 
       {showUnsavedDialog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center px-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center px-4"
           style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
           onClick={() => setShowUnsavedDialog(false)}
         >

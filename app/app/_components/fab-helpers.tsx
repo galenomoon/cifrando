@@ -59,7 +59,7 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-50"
+      className="fixed inset-x-0 bottom-0 z-[60]"
       style={{
         transform: open ? 'translateY(0)' : 'translateY(110%)',
         transition: 'transform 0.34s cubic-bezier(0.32, 0.72, 0, 1)',

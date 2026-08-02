@@ -67,7 +67,7 @@ export function AddToListaSheet({ cifraId, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
+    <div className="fixed inset-0 z-[60] flex items-end" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
       <div
         className="w-full rounded-t-3xl pt-5 pb-8 max-h-[70vh] flex flex-col"
         style={{ backgroundColor: '#242424' }}
