@@ -47,6 +47,7 @@ export function EditorFabGroup({
 
   const startScroll = useCallback((level: number) => {
     const speed = SPEED_VALUES[level]
+    let accumulated = 0
     function step() {
       const maxScrollY = document.documentElement.scrollHeight - window.innerHeight
       if (window.scrollY >= maxScrollY) {
@@ -54,7 +55,12 @@ export function EditorFabGroup({
         animationFrameRef.current = null
         return
       }
-      window.scrollBy(0, speed)
+      accumulated += speed
+      const pixels = Math.floor(accumulated)
+      if (pixels > 0) {
+        window.scrollBy(0, pixels)
+        accumulated -= pixels
+      }
       animationFrameRef.current = requestAnimationFrame(step)
     }
     animationFrameRef.current = requestAnimationFrame(step)

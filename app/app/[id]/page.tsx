@@ -39,6 +39,7 @@ export default async function CifraViewPage({ params }: PageProps) {
   if (!cifra) notFound()
   if (!cifra.isPublic && cifra.userId !== payload?.userId) notFound()
 
+  const isLoggedIn = !!payload
   const isOwner = cifra.userId === payload?.userId
   const defaultIsDark = (viewer?.viewerTheme ?? 'dark') !== 'light'
 
@@ -51,6 +52,7 @@ export default async function CifraViewPage({ params }: PageProps) {
       capo={cifra.capo}
       content={cifra.content}
       isOwner={isOwner}
+      isLoggedIn={isLoggedIn}
       authorUsername={cifra.user.username}
       defaultIsDark={defaultIsDark}
     />

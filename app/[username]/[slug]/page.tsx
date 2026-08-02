@@ -72,6 +72,7 @@ export default async function PublicCifraPage({ params }: PageProps) {
   if (!cifra) notFound()
   if (!cifra.isPublic && cifra.userId !== payload?.userId) notFound()
 
+  const isLoggedIn = !!payload
   const isOwner = cifra.userId === payload?.userId
 
   return (
@@ -83,6 +84,7 @@ export default async function PublicCifraPage({ params }: PageProps) {
       capo={cifra.capo}
       content={cifra.content}
       isOwner={isOwner}
+      isLoggedIn={isLoggedIn}
       authorUsername={cifra.user.username}
     />
   )

@@ -11,6 +11,7 @@ import { CifraEditor } from './cifra-editor'
 import { EditorToolbar } from './editor-toolbar'
 import { EditorFabGroup } from './editor-fab-group'
 import { useScrollDirection } from '@/hooks/use-scroll-direction'
+import { useViewerTheme } from '@/hooks/use-viewer-theme'
 import type { EditorView } from '@codemirror/view'
 
 const DARK = {
@@ -65,7 +66,7 @@ export function CifraPageClient(props: Props) {
 
   const initial = props.mode === 'edit' ? props.initialData : null
 
-  const isDark = props.defaultIsDark ?? true
+  const [isDark] = useViewerTheme(props.defaultIsDark ?? true)
   const [title, setTitle] = useState(initial?.title ?? '')
   const [artist, setArtist] = useState(initial?.artist ?? '')
   const [key, setKey] = useState(initial?.key ?? '')
@@ -200,8 +201,39 @@ export function CifraPageClient(props: Props) {
   }
 
   const handleSaveAndExit = async () => {
-    setShowUnsavedDialog(false)
-    await handleSave()
+    if (!content.trim()) {
+      toast.error('Conteúdo não pode ser vazio')
+      return
+    }
+    setIsSaving(true)
+    try {
+      if (props.mode === 'new') {
+        const res = await fetch('/api/cifras', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: title || 'Sem título', content, artist, key, capo, isPublic, slug: slug || undefined }),
+        })
+        if (!res.ok) {
+          const data = await res.json()
+          toast.error(data.error ?? 'Erro ao salvar')
+          return
+        }
+      } else {
+        const res = await fetch(`/api/cifras/${props.initialData.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, content, artist, key, capo, isPublic, slug }),
+        })
+        if (!res.ok) {
+          const data = await res.json()
+          toast.error(data.error ?? 'Erro ao salvar')
+          return
+        }
+      }
+      router.push('/app/cifras')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   const handleInsert = useCallback((text: string) => {
@@ -277,7 +309,7 @@ export function CifraPageClient(props: Props) {
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center px-4"
           style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
-          onClick={() => setShowUnsavedDialog(false)}
+          onClick={() => { if (!isSaving) setShowUnsavedDialog(false) }}
         >
           <div
             className="w-full max-w-sm rounded-2xl p-6 space-y-3"
@@ -291,21 +323,29 @@ export function CifraPageClient(props: Props) {
             <button
               onClick={handleSaveAndExit}
               disabled={isSaving}
-              className="w-full py-3.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.98] disabled:opacity-70"
+              className="w-full py-3.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.98] disabled:opacity-70 flex items-center justify-center gap-2"
               style={{ backgroundColor: '#2DDBFE', color: '#111111' }}
             >
+              {isSaving && (
+                <div
+                  className="w-4 h-4 rounded-full border-2 animate-spin shrink-0"
+                  style={{ borderColor: '#11111130', borderTopColor: '#111111' }}
+                />
+              )}
               {isSaving ? 'Salvando…' : 'Salvar e sair'}
             </button>
             <button
-              onClick={() => { setShowUnsavedDialog(false); router.push(backHref) }}
-              className="w-full py-3.5 rounded-2xl text-sm font-medium transition-all active:scale-[0.98] border"
+              onClick={() => router.push('/app/cifras')}
+              disabled={isSaving}
+              className="w-full py-3.5 rounded-2xl text-sm font-medium transition-all active:scale-[0.98] border disabled:opacity-30 disabled:cursor-not-allowed"
               style={{ backgroundColor: 'transparent', color: '#c8cdd6', borderColor: '#2a2e3d' }}
             >
               Sair sem salvar
             </button>
             <button
               onClick={() => setShowUnsavedDialog(false)}
-              className="w-full py-2 text-sm"
+              disabled={isSaving}
+              className="w-full py-2 text-sm disabled:opacity-30 disabled:cursor-not-allowed"
               style={{ color: '#545870' }}
             >
               Cancelar

@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
+import { useViewerTheme } from '@/hooks/use-viewer-theme'
 import Link from 'next/link'
+import Image from 'next/image'
 import { FiChevronLeft, FiEdit2 } from 'react-icons/fi'
 import {
   classifyLine,
@@ -44,14 +46,15 @@ type Props = {
   capo: number
   content: string
   isOwner: boolean
+  isLoggedIn: boolean
   authorUsername: string
   defaultIsDark?: boolean
 }
 
 export function CifraViewClient({
-  id, title, artist, keyName, capo, content, isOwner, authorUsername, defaultIsDark = true,
+  id, title, artist, keyName, capo, content, isOwner, isLoggedIn, authorUsername, defaultIsDark = true,
 }: Props) {
-  const [isDark, setIsDark] = useState(defaultIsDark)
+  const [isDark, toggleDark] = useViewerTheme(defaultIsDark)
   const [fontSize, setFontSize] = useState(13)
   const [transposeOffset, setTransposeOffset] = useState(0)
 
@@ -106,14 +109,34 @@ export function CifraViewClient({
           transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)',
         }}
       >
-        <Link
-          href="/app/cifras"
-          aria-label="Voltar"
-          className="transition-colors active:scale-95"
-          style={{ color: theme.textSub }}
-        >
-          <FiChevronLeft size={22} />
-        </Link>
+        {isLoggedIn ? (
+          <Link
+            href="/app/cifras"
+            aria-label="Voltar"
+            className="transition-colors active:scale-95"
+            style={{ color: theme.textSub }}
+          >
+            <FiChevronLeft size={22} />
+          </Link>
+        ) : (
+          <Link
+            href="/"
+            aria-label="Ir para login"
+            className="w-11 h-11 flex items-center justify-center active:scale-95 transition-transform duration-150"
+          >
+            <Image src="/icon-button.svg" alt="Cifrando" width={32} height={32} priority />
+          </Link>
+        )}
+
+        {!isLoggedIn && (
+          <Link
+            href="/"
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all active:scale-95 touch-manipulation"
+            style={{ backgroundColor: '#2DDBFE', color: '#111111' }}
+          >
+            Criar conta
+          </Link>
+        )}
 
         {isOwner && (
           <Link
@@ -141,7 +164,7 @@ export function CifraViewClient({
         content={content}
         headerHeight={headerHeight}
         onFontSizeChange={setFontSize}
-        onToggleDark={() => setIsDark(d => !d)}
+        onToggleDark={toggleDark}
         onTransposeChange={setTransposeOffset}
       />
 
