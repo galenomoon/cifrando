@@ -5,6 +5,7 @@ import { EditorView, Decoration, ViewPlugin, keymap, type DecorationSet } from '
 import { EditorState, Compartment, type Range } from '@codemirror/state'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import type { ViewUpdate } from '@codemirror/view'
+import { autocompletion, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete'
 import { classifyLine, CM_LINE_CLASS, THEME_COLORS } from '@/lib/cifra'
 
 const chordLineDeco   = Decoration.line({ class: CM_LINE_CLASS.chord! })
@@ -50,6 +51,83 @@ const lineHighlightPlugin = ViewPlugin.fromClass(
   },
   { decorations: v => v.decorations }
 )
+
+function parseSectionBlocks(state: CompletionContext['state']): Map<string, string> {
+  const blocks = new Map<string, string>()
+  let currentHeader: string | null = null
+  let currentLines: string[] = []
+
+  function saveBlock() {
+    if (currentHeader === null) return
+    if (blocks.has(currentHeader)) return
+    const trimmedBlock = currentLines.join('\n').trimEnd()
+    blocks.set(currentHeader, currentHeader + '\n' + trimmedBlock)
+  }
+
+  for (let i = 1; i <= state.doc.lines; i++) {
+    const text = state.doc.line(i).text
+    const trimmed = text.trim()
+    const isSection = trimmed.startsWith('[') && trimmed.endsWith(']') && trimmed.length > 2
+    if (isSection) {
+      saveBlock()
+      currentHeader = trimmed
+      currentLines = []
+    } else if (currentHeader !== null) {
+      currentLines.push(text)
+    }
+  }
+  saveBlock()
+
+  return blocks
+}
+
+function sectionCompletionSource(context: CompletionContext): CompletionResult | null {
+  const { state, pos } = context
+  const line = state.doc.lineAt(pos)
+  const textBefore = state.sliceDoc(line.from, pos)
+  if (!textBefore.match(/^\[([^\]]*)$/)) return null
+
+  const from = line.from + textBefore.lastIndexOf('[')
+  const blocks = parseSectionBlocks(state)
+  if (blocks.size === 0) return null
+
+  return {
+    from,
+    options: Array.from(blocks.entries()).map(([label, block]) => ({
+      label,
+      apply: block,
+    })),
+  }
+}
+
+const sectionAutocomplete = autocompletion({
+  override: [sectionCompletionSource],
+  activateOnTyping: true,
+  defaultKeymap: true,
+})
+
+const autocompleteTheme = EditorView.theme({
+  '.cm-tooltip.cm-tooltip-autocomplete': {
+    backgroundColor: '#1a1e2b',
+    border: '1px solid #2a2e3d',
+    borderRadius: '12px',
+    overflow: 'hidden',
+    boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+  },
+  '.cm-tooltip-autocomplete > ul': {
+    fontFamily: 'var(--font-mono), monospace',
+    maxHeight: '200px',
+  },
+  '.cm-tooltip-autocomplete > ul > li': {
+    padding: '8px 14px',
+    color: '#c8cdd6',
+    fontSize: '13px',
+  },
+  '.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+    backgroundColor: 'rgba(45,219,254,0.15)',
+    color: '#2DDBFE',
+  },
+})
 
 function buildColorTheme(isDark: boolean) {
   const colors = isDark ? THEME_COLORS.dark : THEME_COLORS.light
@@ -122,6 +200,8 @@ export function CifraEditor({ value, isDark = true, fontSize = 15, onChange, onV
             }
           }),
           lineHighlightPlugin,
+          sectionAutocomplete,
+          autocompleteTheme,
           colorThemeCompartment.current.of(buildColorTheme(isDark)),
           fontSizeCompartment.current.of(buildFontSizeTheme(fontSize)),
           EditorView.lineWrapping,
