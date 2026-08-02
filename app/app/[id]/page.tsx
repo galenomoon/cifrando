@@ -13,25 +13,34 @@ export default async function CifraViewPage({ params }: PageProps) {
   const token = cookieStore.get('token')?.value
   const payload = token ? verifyToken(token) : null
 
-  const cifra = await prisma.cifra.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      title: true,
-      artist: true,
-      key: true,
-      capo: true,
-      isPublic: true,
-      content: true,
-      userId: true,
-      user: { select: { username: true, artistName: true } },
-    },
-  })
+  const [cifra, viewer] = await Promise.all([
+    prisma.cifra.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        title: true,
+        artist: true,
+        key: true,
+        capo: true,
+        isPublic: true,
+        content: true,
+        userId: true,
+        user: { select: { username: true, artistName: true } },
+      },
+    }),
+    payload?.userId
+      ? prisma.user.findUnique({
+          where: { id: payload.userId },
+          select: { viewerTheme: true },
+        })
+      : null,
+  ])
 
   if (!cifra) notFound()
   if (!cifra.isPublic && cifra.userId !== payload?.userId) notFound()
 
   const isOwner = cifra.userId === payload?.userId
+  const defaultIsDark = (viewer?.viewerTheme ?? 'dark') !== 'light'
 
   return (
     <CifraViewClient
@@ -43,6 +52,7 @@ export default async function CifraViewPage({ params }: PageProps) {
       content={cifra.content}
       isOwner={isOwner}
       authorUsername={cifra.user.username}
+      defaultIsDark={defaultIsDark}
     />
   )
 }

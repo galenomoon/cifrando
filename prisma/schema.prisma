@@ -12,8 +12,9 @@ model User {
   email       String       @unique
   username    String       @unique
   artistName  String
-  password    String
-  createdAt   DateTime     @default(now())
+  password     String
+  viewerTheme  String       @default("dark")
+  createdAt    DateTime     @default(now())
   cifras      Cifra[]
   savedCifras SavedCifra[]
   listas      Lista[]

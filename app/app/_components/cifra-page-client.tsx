@@ -3,15 +3,12 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import type { ChangeEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { FiChevronLeft } from 'react-icons/fi'
+import { FiChevronLeft, FiSave } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { CifraEditor } from './cifra-editor'
 import { EditorToolbar } from './editor-toolbar'
 import { EditorFabGroup } from './editor-fab-group'
-import { CifraViewClient } from '@/app/app/[id]/_components/cifra-view-client'
 import { useScrollDirection } from '@/hooks/use-scroll-direction'
-import { useColorScheme } from '@/hooks/use-color-scheme'
 import type { EditorView } from '@codemirror/view'
 
 const DARK = {
@@ -46,8 +43,8 @@ type CifraData = {
 }
 
 type Props =
-  | { mode: 'new' }
-  | { mode: 'edit'; initialData: CifraData }
+  | { mode: 'new'; defaultIsDark?: boolean }
+  | { mode: 'edit'; initialData: CifraData; defaultIsDark?: boolean }
 
 function slugifyTitle(title: string): string {
   return title
@@ -66,7 +63,7 @@ export function CifraPageClient(props: Props) {
 
   const initial = props.mode === 'edit' ? props.initialData : null
 
-  const [isDark, setIsDark] = useColorScheme()
+  const isDark = props.defaultIsDark ?? true
   const [title, setTitle] = useState(initial?.title ?? '')
   const [artist, setArtist] = useState(initial?.artist ?? '')
   const [key, setKey] = useState(initial?.key ?? '')
@@ -78,7 +75,7 @@ export function CifraPageClient(props: Props) {
   const [isSaving, setIsSaving] = useState(false)
   const [toolbarVisible, setToolbarVisible] = useState(false)
   const [fontSize, setFontSize] = useState(13)
-  const [isPreviewMode, setIsPreviewMode] = useState(false)
+  const [showUnsavedDialog, setShowUnsavedDialog] = useState(false)
 
   const slugTouched = useRef(false)
   const slugCheckTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -88,6 +85,8 @@ export function CifraPageClient(props: Props) {
   const scrollDirection = useScrollDirection()
   const headerRef = useRef<HTMLDivElement>(null)
   const [headerHeight, setHeaderHeight] = useState(50)
+
+  const backHref = props.mode === 'edit' ? `/app/${props.initialData.id}` : '/app/cifras'
 
   const savedStateRef = useRef({
     title: initial?.title ?? '',
@@ -168,7 +167,7 @@ export function CifraPageClient(props: Props) {
           return
         }
         const { cifra } = await res.json()
-        router.push(`/app/${cifra.id}/edit`)
+        router.push(`/app/${cifra.id}`)
         return
       }
 
@@ -183,10 +182,23 @@ export function CifraPageClient(props: Props) {
         return
       }
       savedStateRef.current = { title, artist, key, isPublic, slug, content }
-      toast.success('Salvo')
+      router.push(`/app/${props.initialData.id}`)
     } finally {
       setIsSaving(false)
     }
+  }
+
+  const handleBack = () => {
+    if (!hasUnsavedChanges) {
+      router.push(backHref)
+      return
+    }
+    setShowUnsavedDialog(true)
+  }
+
+  const handleSaveAndExit = async () => {
+    setShowUnsavedDialog(false)
+    await handleSave()
   }
 
   const handleInsert = useCallback((text: string) => {
@@ -218,132 +230,159 @@ export function CifraPageClient(props: Props) {
         ref={headerRef}
         className="fixed top-0 left-0 right-0 z-10 flex items-center justify-between transition-transform duration-200"
         style={{
-          padding: '10px 32px',
+          padding: '10px 16px',
           borderBottom: `1px solid ${theme.border}`,
           backgroundColor: theme.bg,
           transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)',
         }}
       >
-        <Link
-          href="/app/cifras"
+        <button
+          onClick={handleBack}
           aria-label="Voltar"
           className="transition-colors active:scale-95"
           style={{ color: theme.textSub }}
         >
           <FiChevronLeft size={22} />
-        </Link>
+        </button>
 
-        <span
-          className="absolute inset-x-0 text-center text-xs font-semibold pointer-events-none"
-          style={{ color: isPreviewMode ? theme.chord : theme.textSub }}
+        <button
+          onClick={handleSave}
+          disabled={isSaving}
+          className="flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full font-bold transition-all active:scale-95 touch-manipulation disabled:opacity-70"
+          style={{ backgroundColor: '#2DDBFE' }}
         >
-          {isPreviewMode ? 'Preview' : 'MODO EDIÇÃO'}
-        </span>
-
-        <div className="text-[10px]">
-          {isSaving && (
-            <span style={{ color: theme.textDim }}>salvando…</span>
-          )}
-          {!isSaving && hasUnsavedChanges && (
-            <span style={{ color: '#f97316' }}>alterações não salvas</span>
-          )}
-        </div>
+          <span
+            className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            style={{ backgroundColor: '#111111' }}
+          >
+            {isSaving ? (
+              <div
+                className="w-3.5 h-3.5 rounded-full border-2 animate-spin"
+                style={{ borderColor: '#2DDBFE30', borderTopColor: '#2DDBFE' }}
+              />
+            ) : (
+              <FiSave size={14} strokeWidth={2.5} style={{ color: '#2DDBFE' }} />
+            )}
+          </span>
+          <span className="text-sm" style={{ color: '#111111' }}>
+            {isSaving ? 'Salvando…' : 'Salvar'}
+          </span>
+        </button>
       </header>
 
-      {isPreviewMode ? (
-        <CifraViewClient
-          id={props.mode === 'edit' ? props.initialData.id : 'preview'}
-          title={title || 'Sem título'}
-          artist={artist}
-          keyName={key}
-          capo={capo}
-          content={content}
-          isOwner={false}
-          authorUsername=""
-          isPreview
-          hideHeader
-          topOffset={headerHeight}
-          onExitPreview={() => setIsPreviewMode(false)}
-          onSave={handleSave}
-          isSaving={isSaving}
-        />
-      ) : (
-        <div className="min-h-screen transition-colors duration-150" style={{ backgroundColor: theme.bg }}>
-          <div style={{ height: `${headerHeight}px` }} />
+      {showUnsavedDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center px-4"
+          style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
+          onClick={() => setShowUnsavedDialog(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl p-6 space-y-3"
+            style={{ backgroundColor: '#1a1e2b' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="pb-1">
+              <h3 className="font-bold text-base" style={{ color: '#c8cdd6' }}>Alterações não salvas</h3>
+              <p className="mt-1 text-sm" style={{ color: '#545870' }}>Se sair agora, suas alterações serão perdidas.</p>
+            </div>
+            <button
+              onClick={handleSaveAndExit}
+              disabled={isSaving}
+              className="w-full py-3.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.98] disabled:opacity-70"
+              style={{ backgroundColor: '#2DDBFE', color: '#111111' }}
+            >
+              {isSaving ? 'Salvando…' : 'Salvar e sair'}
+            </button>
+            <button
+              onClick={() => { setShowUnsavedDialog(false); router.push(backHref) }}
+              className="w-full py-3.5 rounded-2xl text-sm font-medium transition-all active:scale-[0.98] border"
+              style={{ backgroundColor: 'transparent', color: '#c8cdd6', borderColor: '#2a2e3d' }}
+            >
+              Sair sem salvar
+            </button>
+            <button
+              onClick={() => setShowUnsavedDialog(false)}
+              className="w-full py-2 text-sm"
+              style={{ color: '#545870' }}
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
 
-          <div className="max-w-4xl mx-auto w-full">
-            <div style={{ padding: '32px 32px 24px' }}>
+      <div className="min-h-screen transition-colors duration-150" style={{ backgroundColor: theme.bg }}>
+        <div style={{ height: `${headerHeight}px` }} />
+
+        <div className="max-w-4xl mx-auto w-full">
+          <div style={{ padding: '32px 32px 24px' }}>
+            <input
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              placeholder="Título da música"
+              className="w-full bg-transparent text-2xl font-bold leading-tight focus:outline-none placeholder-[#3a3f52]"
+              style={{ color: theme.textPrimary }}
+            />
+
+            <input
+              value={artist}
+              onChange={e => setArtist(e.target.value)}
+              placeholder="Artista"
+              className="mt-1.5 w-full bg-transparent text-base font-semibold focus:outline-none"
+              style={{ color: artist ? theme.chord : theme.textDim }}
+            />
+
+            <div className="mt-3 flex items-center gap-1.5">
+              <span className="text-xs shrink-0" style={{ color: theme.textSub }}>cifrando.app/</span>
               <input
-                value={title}
-                onChange={e => setTitle(e.target.value)}
-                placeholder="Título da música"
-                className="w-full bg-transparent text-2xl font-bold leading-tight focus:outline-none placeholder-[#3a3f52]"
-                style={{ color: theme.textPrimary }}
+                value={slug}
+                onChange={handleSlugChange}
+                placeholder="meu-slug"
+                className="flex-1 bg-transparent text-xs focus:outline-none"
+                style={{ color: slugStatus === 'taken' ? '#e06c75' : theme.textSub }}
               />
-
-              <input
-                value={artist}
-                onChange={e => setArtist(e.target.value)}
-                placeholder="Artista"
-                className="mt-1.5 w-full bg-transparent text-base font-semibold focus:outline-none"
-                style={{ color: artist ? theme.chord : theme.textDim }}
-              />
-
-              <div className="mt-3 flex items-center gap-1.5">
-                <span className="text-xs shrink-0" style={{ color: theme.textSub }}>cifrando.app/</span>
-                <input
-                  value={slug}
-                  onChange={handleSlugChange}
-                  placeholder="meu-slug"
-                  className="flex-1 bg-transparent text-xs focus:outline-none"
-                  style={{ color: slugStatus === 'taken' ? '#e06c75' : theme.textSub }}
-                />
-                {slugStatus === 'available' && (
-                  <span className="text-xs shrink-0" style={{ color: '#4ade80' }}>✓</span>
-                )}
-                {slugStatus === 'taken' && (
-                  <span className="text-xs shrink-0" style={{ color: '#e06c75' }}>já existe</span>
-                )}
-                {slugStatus === 'checking' && (
-                  <span className="text-xs shrink-0" style={{ color: theme.textSub }}>…</span>
-                )}
-              </div>
-
-              {key && (
-                <div className="mt-3 text-sm" style={{ color: theme.textSub }}>
-                  Tom: <span style={{ color: theme.chord, fontWeight: 700 }}>{key}</span>
-                </div>
+              {slugStatus === 'available' && (
+                <span className="text-xs shrink-0" style={{ color: '#4ade80' }}>✓</span>
+              )}
+              {slugStatus === 'taken' && (
+                <span className="text-xs shrink-0" style={{ color: '#e06c75' }}>já existe</span>
+              )}
+              {slugStatus === 'checking' && (
+                <span className="text-xs shrink-0" style={{ color: theme.textSub }}>…</span>
               )}
             </div>
 
-            <div style={{ paddingBottom: toolbarVisible ? '160px' : '80px' }}>
-              <CifraEditor
-                value={content}
-                isDark={isDark}
-                fontSize={fontSize}
-                onChange={setContent}
-                onViewReady={view => { editorViewRef.current = view }}
-              />
-            </div>
+            {key && (
+              <div className="mt-3 text-sm" style={{ color: theme.textSub }}>
+                Tom: <span style={{ color: theme.chord, fontWeight: 700 }}>{key}</span>
+              </div>
+            )}
           </div>
 
-          <EditorToolbar onInsert={handleInsert} visible={toolbarVisible} />
-
-          <EditorFabGroup
-            isSaving={isSaving}
-            isPublic={isPublic}
-            toolbarVisible={toolbarVisible}
-            fontSize={fontSize}
-            keyName={key}
-            onSave={handleSave}
-            onTogglePreview={() => setIsPreviewMode(true)}
-            onTogglePublic={() => setIsPublic(p => !p)}
-            onToggleChordMode={() => setToolbarVisible(v => !v)}
-            onFontSizeChange={setFontSize}
-            onKeyChange={setKey}
-          />
+          <div style={{ paddingBottom: toolbarVisible ? '160px' : '80px' }}>
+            <CifraEditor
+              value={content}
+              isDark={isDark}
+              fontSize={fontSize}
+              onChange={setContent}
+              onViewReady={view => { editorViewRef.current = view }}
+            />
+          </div>
         </div>
-      )}
+
+        <EditorToolbar onInsert={handleInsert} visible={toolbarVisible} />
+
+        <EditorFabGroup
+          isPublic={isPublic}
+          toolbarVisible={toolbarVisible}
+          fontSize={fontSize}
+          keyName={key}
+          onTogglePublic={() => setIsPublic(p => !p)}
+          onToggleChordMode={() => setToolbarVisible(v => !v)}
+          onFontSizeChange={setFontSize}
+          onKeyChange={setKey}
+        />
+      </div>
     </>
   )
 }

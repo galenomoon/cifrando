@@ -1,10 +1,8 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
-import Link from 'next/link'
-import { FiType, FiChevronsDown, FiSun, FiMoon, FiEdit2, FiList } from 'react-icons/fi'
+import { FiType, FiChevronsDown, FiSun, FiMoon, FiList } from 'react-icons/fi'
 import { MdTune } from 'react-icons/md'
-import { FiSave } from 'react-icons/fi'
 import { FabButton, BottomSheet } from '@/app/app/_components/fab-helpers'
 import { shiftNote, detectUseFlats, classifyLine } from '@/lib/cifra'
 
@@ -27,15 +25,9 @@ type Props = {
   originalKey: string
   content: string
   headerHeight: number
-  isOwner: boolean
-  isPreview: boolean
-  editHref: string
   onFontSizeChange: (size: number) => void
   onToggleDark: () => void
   onTransposeChange: (offset: number) => void
-  onExitPreview?: () => void
-  onSave?: () => void
-  isSaving?: boolean
 }
 
 export function ViewerFabGroup({
@@ -46,15 +38,9 @@ export function ViewerFabGroup({
   originalKey,
   content,
   headerHeight,
-  isOwner,
-  isPreview,
-  editHref,
   onFontSizeChange,
   onToggleDark,
   onTransposeChange,
-  onExitPreview,
-  onSave,
-  isSaving,
 }: Props) {
   const [activeSheet, setActiveSheet] = useState<Sheet>(null)
   const [isScrolling, setIsScrolling] = useState(false)
@@ -187,37 +173,6 @@ export function ViewerFabGroup({
             onClick={() => toggleSheet('sections')}
             title="Seções"
           />
-        )}
-        {onSave && (
-          <FabButton
-            icon={<FiSave size={17} />}
-            primary
-            loading={isSaving}
-            onClick={onSave}
-            title="Salvar"
-          />
-        )}
-        {onExitPreview && (
-          <FabButton
-            icon={<FiEdit2 size={17} />}
-            onClick={onExitPreview}
-            title="Voltar ao editor"
-          />
-        )}
-        {isOwner && !isPreview && (
-          <Link
-            href={editHref}
-            aria-label="Editar"
-            className="w-11 h-11 rounded-full flex items-center justify-center border transition-all duration-200 active:scale-95"
-            style={{
-              backgroundColor: '#1a1e2b',
-              borderColor: '#252838',
-              color: '#c8cdd6',
-              boxShadow: '0 2px 12px rgba(0,0,0,0.4)',
-            }}
-          >
-            <FiEdit2 size={17} />
-          </Link>
         )}
       </div>
 

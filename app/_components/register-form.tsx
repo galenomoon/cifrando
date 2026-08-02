@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import { FormInput } from '@/components/form-input'
+import { FormButton } from '@/components/form-button'
 
 const schema = z.object({
   email: z.string().email('Informe um e-mail válido (ex: usuario@dominio.com)'),
@@ -20,9 +22,6 @@ const schema = z.object({
 })
 
 type FormData = z.infer<typeof schema>
-
-const inputClass =
-  'w-full bg-transparent border-b border-[#2a2e3d] text-[#c8cdd6] px-0 py-3.5 text-sm placeholder-[#3a3f52] focus:outline-none font-mono transition-colors duration-200 focus:border-b-[#2DDBFE]'
 
 export function RegisterForm() {
   const router = useRouter()
@@ -71,12 +70,11 @@ export function RegisterForm() {
           <label className="block text-[10px] tracking-[0.15em] uppercase text-[#545870] mb-0.5 font-mono">
             Email
           </label>
-          <input
+          <FormInput
             {...register('email')}
             type="email"
             placeholder="seu@email.com"
             autoComplete="email"
-            className={inputClass}
           />
           {errors.email && (
             <p className="text-[#e06c75] text-xs mt-2 font-mono">{errors.email.message}</p>
@@ -87,12 +85,11 @@ export function RegisterForm() {
           <label className="block text-[10px] tracking-[0.15em] uppercase text-[#545870] mb-0.5 font-mono">
             Senha
           </label>
-          <input
+          <FormInput
             {...register('password')}
             type="password"
             placeholder="••••••••"
             autoComplete="new-password"
-            className={inputClass}
           />
           {errors.password && (
             <p className="text-[#e06c75] text-xs mt-2 font-mono">{errors.password.message}</p>
@@ -103,12 +100,11 @@ export function RegisterForm() {
           <label className="block text-[10px] tracking-[0.15em] uppercase text-[#545870] mb-0.5 font-mono">
             Username
           </label>
-          <input
+          <FormInput
             {...register('username')}
             type="text"
             placeholder="seunome"
             autoComplete="username"
-            className={inputClass}
           />
           {errors.username && (
             <p className="text-[#e06c75] text-xs mt-2 font-mono">{errors.username.message}</p>
@@ -119,11 +115,10 @@ export function RegisterForm() {
           <label className="block text-[10px] tracking-[0.15em] uppercase text-[#545870] mb-0.5 font-mono">
             Nome artístico
           </label>
-          <input
+          <FormInput
             {...register('artistName')}
             type="text"
             placeholder="Como você quer ser encontrado"
-            className={inputClass}
           />
           {errors.artistName && (
             <p className="text-[#e06c75] text-xs mt-2 font-mono">{errors.artistName.message}</p>
@@ -137,21 +132,18 @@ export function RegisterForm() {
         )}
       </form>
 
-      <button
+      <FormButton
         type="submit"
         disabled={isSubmitting}
         onClick={handleSubmit(onSubmit)}
-        className="w-full py-3.5 bg-[#2DDBFE] text-[#0f1117] text-xs font-bold tracking-[0.15em] uppercase rounded-md mt-8 hover:bg-[#1BC5E5] hover:shadow-[0_0_24px_rgba(45,219,254,0.35)] active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150 font-mono"
+        className="mt-8"
       >
         {isSubmitting ? 'Criando conta...' : 'Criar conta'}
-      </button>
+      </FormButton>
 
       <p className="text-[#3a3f52] text-xs mt-8 text-center font-mono">
         Já tem uma conta?{' '}
-        <Link
-          href="/"
-          className="text-[#2DDBFE] hover:text-[#1BC5E5] transition-colors duration-150"
-        >
+        <Link href="/" className="text-[#2DDBFE] hover:text-[#1BC5E5] transition-colors duration-150">
           Entrar
         </Link>
       </p>

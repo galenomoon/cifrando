@@ -1,9 +1,8 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { useColorScheme } from '@/hooks/use-color-scheme'
 import Link from 'next/link'
-import { FiChevronLeft } from 'react-icons/fi'
+import { FiChevronLeft, FiEdit2 } from 'react-icons/fi'
 import {
   classifyLine,
   getLineStyle,
@@ -46,19 +45,13 @@ type Props = {
   content: string
   isOwner: boolean
   authorUsername: string
-  isPreview?: boolean
-  hideHeader?: boolean
-  topOffset?: number
-  onExitPreview?: () => void
-  onSave?: () => void
-  isSaving?: boolean
+  defaultIsDark?: boolean
 }
 
 export function CifraViewClient({
-  id, title, artist, keyName, capo, content, isOwner, authorUsername, isPreview = false, hideHeader = false, topOffset = 0,
-  onExitPreview, onSave, isSaving,
+  id, title, artist, keyName, capo, content, isOwner, authorUsername, defaultIsDark = true,
 }: Props) {
-  const [isDark, setIsDark] = useColorScheme()
+  const [isDark, setIsDark] = useState(defaultIsDark)
   const [fontSize, setFontSize] = useState(13)
   const [transposeOffset, setTransposeOffset] = useState(0)
 
@@ -67,7 +60,6 @@ export function CifraViewClient({
   const [headerHeight, setHeaderHeight] = useState(50)
 
   useEffect(() => {
-    if (hideHeader) return
     const header = headerRef.current
     if (!header) return
     const observer = new ResizeObserver(([entry]) => {
@@ -75,7 +67,7 @@ export function CifraViewClient({
     })
     observer.observe(header)
     return () => observer.disconnect()
-  }, [hideHeader])
+  }, [])
 
   const theme = isDark ? DARK : LIGHT
   const useFlats = detectUseFlats(keyName)
@@ -101,30 +93,44 @@ export function CifraViewClient({
 
   return (
     <div className="min-h-screen transition-colors duration-150" style={{ backgroundColor: theme.bg }}>
-      <div style={{ height: `${hideHeader ? topOffset : headerHeight + topOffset}px` }} />
+      <div style={{ height: `${headerHeight}px` }} />
 
-      {!hideHeader && (
-        <header
-          ref={headerRef}
-          className="fixed left-0 right-0 z-10 flex items-center transition-transform duration-200"
-          style={{
-            top: topOffset,
-            padding: '10px 32px',
-            borderBottom: `1px solid ${theme.border}`,
-            backgroundColor: theme.bg,
-            transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)',
-          }}
+      <header
+        ref={headerRef}
+        className="fixed left-0 right-0 z-10 flex justify-between items-center transition-transform duration-200"
+        style={{
+          top: 0,
+          padding: '10px 16px',
+          borderBottom: `1px solid ${theme.border}`,
+          backgroundColor: theme.bg,
+          transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)',
+        }}
+      >
+        <Link
+          href="/app/cifras"
+          aria-label="Voltar"
+          className="transition-colors active:scale-95"
+          style={{ color: theme.textSub }}
         >
+          <FiChevronLeft size={22} />
+        </Link>
+
+        {isOwner && (
           <Link
-            href="/app/cifras"
-            aria-label="Voltar"
-            className="transition-colors active:scale-95"
-            style={{ color: theme.textSub }}
+            href={`/app/${id}/edit`}
+            className="flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full font-bold transition-all active:scale-95 touch-manipulation"
+            style={{ backgroundColor: '#2DDBFE' }}
           >
-            <FiChevronLeft size={22} />
+            <span
+              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+              style={{ backgroundColor: '#111111' }}
+            >
+              <FiEdit2 size={14} strokeWidth={2.5} style={{ color: '#2DDBFE' }} />
+            </span>
+            <span className="text-sm" style={{ color: '#111111' }}>Editar</span>
           </Link>
-        </header>
-      )}
+        )}
+      </header>
 
       <ViewerFabGroup
         fontSize={fontSize}
@@ -134,15 +140,9 @@ export function CifraViewClient({
         originalKey={keyName}
         content={content}
         headerHeight={headerHeight}
-        isOwner={isOwner}
-        isPreview={isPreview}
-        editHref={`/app/${id}/edit`}
         onFontSizeChange={setFontSize}
         onToggleDark={() => setIsDark(d => !d)}
         onTransposeChange={setTransposeOffset}
-        onExitPreview={onExitPreview}
-        onSave={onSave}
-        isSaving={isSaving}
       />
 
       <div className="max-w-4xl mx-auto w-full flex-1">
@@ -154,14 +154,14 @@ export function CifraViewClient({
             {title || 'Sem título'}
           </h1>
 
-          {(artist || (!isOwner && !isPreview && authorUsername)) && (
+          {(artist || (!isOwner && authorUsername)) && (
             <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
               {artist && (
                 <span className="text-base font-semibold" style={{ color: theme.chord }}>
                   {artist}
                 </span>
               )}
-              {!isOwner && !isPreview && authorUsername && (
+              {!isOwner && authorUsername && (
                 <span className="text-xs" style={{ color: theme.textDim }}>@{authorUsername}</span>
               )}
             </div>

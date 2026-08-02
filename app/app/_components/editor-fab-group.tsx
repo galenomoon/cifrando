@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { FiSave, FiEye, FiUsers, FiUserX, FiType, FiChevronsDown } from 'react-icons/fi'
+import { FiUsers, FiUserX, FiType, FiChevronsDown } from 'react-icons/fi'
 import { MdMusicNote, MdTune } from 'react-icons/md'
 import { FabButton, BottomSheet } from './fab-helpers'
 
@@ -14,13 +14,10 @@ const MINOR_KEYS = ['Cm', 'Dm', 'Em', 'Fm', 'Gm', 'Am', 'Bm', 'C#m', 'Dbm', 'Ebm
 type Sheet = 'fontSize' | 'key' | 'autoscroll' | null
 
 type Props = {
-  isSaving: boolean
   isPublic: boolean
   toolbarVisible: boolean
   fontSize: number
   keyName: string
-  onSave: () => void
-  onTogglePreview: () => void
   onTogglePublic: () => void
   onToggleChordMode: () => void
   onFontSizeChange: (size: number) => void
@@ -28,13 +25,10 @@ type Props = {
 }
 
 export function EditorFabGroup({
-  isSaving,
   isPublic,
   toolbarVisible,
   fontSize,
   keyName,
-  onSave,
-  onTogglePreview,
   onTogglePublic,
   onToggleChordMode,
   onFontSizeChange,
@@ -128,18 +122,6 @@ export function EditorFabGroup({
           active={isPublic}
           onClick={onTogglePublic}
           title={isPublic ? 'Público' : 'Privado'}
-        />
-        <FabButton
-          icon={<FiEye size={17} />}
-          onClick={onTogglePreview}
-          title="Visualizar"
-        />
-        <FabButton
-          icon={<FiSave size={17} />}
-          primary
-          loading={isSaving}
-          onClick={onSave}
-          title="Salvar"
         />
       </div>
 

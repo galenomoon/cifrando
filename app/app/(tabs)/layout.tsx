@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { FiPlus, FiUser } from 'react-icons/fi'
+import { FiPlus } from 'react-icons/fi'
 import { BottomNav } from '../_components/bottom-nav'
+import { LogoButton } from '@/components/logo-button'
 
 export default function TabsLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -19,13 +20,7 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
           </span>
           <span style={{ color: '#111111' }}>Nova Cifra</span>
         </Link>
-        <button
-          className="w-11 h-11 rounded-full flex items-center justify-center touch-manipulation"
-          style={{ backgroundColor: '#2A2A2A' }}
-          aria-label="Perfil do usuário"
-        >
-          <FiUser size={20} style={{ color: '#585757' }} />
-        </button>
+        <LogoButton />
       </header>
       <main className="flex-1 overflow-auto pb-28">
         {children}

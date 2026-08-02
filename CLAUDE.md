@@ -184,3 +184,10 @@ Todas as mutations usam optimistic update. Sem loading screens.
 - Arquivos: `kebab-case` | Frontend: `camelCase`
 - Nenhum request encadeado no frontend — orquestrar no backend
 - Toda filtragem e regra de negócio no backend
+
+## Componentes de UI Reutilizáveis
+
+Os componentes abaixo estão em `components/` e **devem ser usados sempre** que o elemento correspondente for necessário — nunca recriar os estilos inline ou em string local:
+
+- **`FormInput`** (`components/form-input.tsx`) — input de texto padrão da plataforma (borda inferior, fonte mono, foco ciano). Usar em todos os formulários: auth, configurações e qualquer novo form.
+- **`FormButton`** (`components/form-button.tsx`) — botão primário (`variant="primary"`, padrão) ou secundário/outline (`variant="outline"`). Usar em todos os formulários no lugar de `<button>` estilizado manualmente.
