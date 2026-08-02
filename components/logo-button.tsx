@@ -84,7 +84,7 @@ export function LogoButton() {
               </p>
             </div>
             <iframe
-              src="https://open.spotify.com/embed/artist/3mXZnWfNuGU6kjyU0NF62f?utm_source=generator&theme=0"
+              src="https://open.spotify.com/embed/artist/3mXZnWfNuGU6kjyU0NF62f?utm_source=generator&theme=1"
               width="100%"
               height="352"
               allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
