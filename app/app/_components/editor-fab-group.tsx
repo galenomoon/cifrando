@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { FiUsers, FiUserX, FiType, FiChevronsDown } from 'react-icons/fi'
+import { FiType, FiChevronsDown, FiLink } from 'react-icons/fi'
 import { MdMusicNote, MdTune } from 'react-icons/md'
 import { FabButton, BottomSheet } from './fab-helpers'
 
@@ -14,25 +14,23 @@ const MINOR_KEYS = ['Cm', 'Dm', 'Em', 'Fm', 'Gm', 'Am', 'Bm', 'C#m', 'Dbm', 'Ebm
 type Sheet = 'fontSize' | 'key' | 'autoscroll' | null
 
 type Props = {
-  isPublic: boolean
   toolbarVisible: boolean
   fontSize: number
   keyName: string
-  onTogglePublic: () => void
   onToggleChordMode: () => void
   onFontSizeChange: (size: number) => void
   onKeyChange: (key: string) => void
+  onOpenSlugModal: () => void
 }
 
 export function EditorFabGroup({
-  isPublic,
   toolbarVisible,
   fontSize,
   keyName,
-  onTogglePublic,
   onToggleChordMode,
   onFontSizeChange,
   onKeyChange,
+  onOpenSlugModal,
 }: Props) {
   const [activeSheet, setActiveSheet] = useState<Sheet>(null)
   const [isScrolling, setIsScrolling] = useState(false)
@@ -118,10 +116,9 @@ export function EditorFabGroup({
           title="Teclado de acordes"
         />
         <FabButton
-          icon={isPublic ? <FiUsers size={17} /> : <FiUserX size={17} />}
-          active={isPublic}
-          onClick={onTogglePublic}
-          title={isPublic ? 'Público' : 'Privado'}
+          icon={<FiLink size={17} />}
+          onClick={onOpenSlugModal}
+          title="Link da cifra"
         />
       </div>
 

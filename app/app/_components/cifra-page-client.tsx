@@ -3,7 +3,9 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import type { ChangeEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { FiChevronLeft, FiSave } from 'react-icons/fi'
+import { FiChevronLeft, FiSave, FiLink } from 'react-icons/fi'
+import { FormInput } from '@/components/form-input'
+import { FormButton } from '@/components/form-button'
 import { toast } from 'sonner'
 import { CifraEditor } from './cifra-editor'
 import { EditorToolbar } from './editor-toolbar'
@@ -76,6 +78,7 @@ export function CifraPageClient(props: Props) {
   const [toolbarVisible, setToolbarVisible] = useState(false)
   const [fontSize, setFontSize] = useState(13)
   const [showUnsavedDialog, setShowUnsavedDialog] = useState(false)
+  const [showSlugModal, setShowSlugModal] = useState(false)
 
   const slugTouched = useRef(false)
   const slugCheckTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -311,6 +314,49 @@ export function CifraPageClient(props: Props) {
         </div>
       )}
 
+      {showSlugModal && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center px-4"
+          style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
+          onClick={() => setShowSlugModal(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl p-6 space-y-4"
+            style={{ backgroundColor: '#1a1e2b' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <h3 className="font-bold text-base" style={{ color: '#c8cdd6' }}>Link da cifra</h3>
+            <div className="space-y-1">
+              <FormInput
+                icon={<FiLink size={16} />}
+                value={slug}
+                onChange={handleSlugChange}
+                placeholder="meu-slug"
+                autoFocus
+              />
+              {slugStatus === 'available' && (
+                <p className="text-xs px-2" style={{ color: '#4ade80' }}>cifrando.app/{slug} ✓</p>
+              )}
+              {slugStatus === 'taken' && (
+                <p className="text-xs px-2" style={{ color: '#e06c75' }}>cifrando.app/{slug} — já existe</p>
+              )}
+              {slugStatus === 'checking' && (
+                <p className="text-xs px-2" style={{ color: '#545870' }}>Verificando…</p>
+              )}
+              {!slug && (
+                <p className="text-xs px-2" style={{ color: '#545870' }}>cifrando.app/seu-slug-aqui</p>
+              )}
+            </div>
+            <FormButton
+              onClick={() => setShowSlugModal(false)}
+              disabled={slugStatus === 'taken'}
+            >
+              Salvar
+            </FormButton>
+          </div>
+        </div>
+      )}
+
       <div className="min-h-screen transition-colors duration-150" style={{ backgroundColor: theme.bg }}>
         <div style={{ height: `${headerHeight}px` }} />
 
@@ -331,26 +377,6 @@ export function CifraPageClient(props: Props) {
               className="mt-1.5 w-full bg-transparent text-base font-semibold focus:outline-none"
               style={{ color: artist ? theme.chord : theme.textDim }}
             />
-
-            <div className="mt-3 flex items-center gap-1.5">
-              <span className="text-xs shrink-0" style={{ color: theme.textSub }}>cifrando.app/</span>
-              <input
-                value={slug}
-                onChange={handleSlugChange}
-                placeholder="meu-slug"
-                className="flex-1 bg-transparent text-xs focus:outline-none"
-                style={{ color: slugStatus === 'taken' ? '#e06c75' : theme.textSub }}
-              />
-              {slugStatus === 'available' && (
-                <span className="text-xs shrink-0" style={{ color: '#4ade80' }}>✓</span>
-              )}
-              {slugStatus === 'taken' && (
-                <span className="text-xs shrink-0" style={{ color: '#e06c75' }}>já existe</span>
-              )}
-              {slugStatus === 'checking' && (
-                <span className="text-xs shrink-0" style={{ color: theme.textSub }}>…</span>
-              )}
-            </div>
 
             {key && (
               <div className="mt-3 text-sm" style={{ color: theme.textSub }}>
@@ -373,14 +399,13 @@ export function CifraPageClient(props: Props) {
         <EditorToolbar onInsert={handleInsert} visible={toolbarVisible} />
 
         <EditorFabGroup
-          isPublic={isPublic}
           toolbarVisible={toolbarVisible}
           fontSize={fontSize}
           keyName={key}
-          onTogglePublic={() => setIsPublic(p => !p)}
           onToggleChordMode={() => setToolbarVisible(v => !v)}
           onFontSizeChange={setFontSize}
           onKeyChange={setKey}
+          onOpenSlugModal={() => setShowSlugModal(true)}
         />
       </div>
     </>
