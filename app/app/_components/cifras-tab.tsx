@@ -9,7 +9,9 @@ import {
   FiGlobe,
   FiShare2,
   FiSearch,
+  FiDownload,
 } from "react-icons/fi";
+import { downloadCifraPDF } from "@/lib/pdf/export-pdf";
 import { FaLock } from "react-icons/fa6";
 import { HiFolder } from "react-icons/hi";
 import { toast } from "sonner";
@@ -45,6 +47,7 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [addToListaCifraId, setAddToListaCifraId] = useState<string | null>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
 
   function handleFilterChange(newFilter: Filter) {
     setFilter(newFilter);
@@ -87,6 +90,24 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
     e.stopPropagation()
     setMenuOpenId(null)
     setAddToListaCifraId(id)
+  }
+
+  async function handleExportPDF(e: React.MouseEvent, cifra: Cifra) {
+    e.preventDefault()
+    e.stopPropagation()
+    setMenuOpenId(null)
+    setExportingId(cifra.id)
+    try {
+      await downloadCifraPDF({
+        title: cifra.title,
+        artist: cifra.artist,
+        key: cifra.key,
+        capo: cifra.capo,
+        content: cifra.content,
+      })
+    } finally {
+      setExportingId(null)
+    }
   }
 
   async function handleShare(e: React.MouseEvent, cifra: Cifra) {
@@ -377,6 +398,15 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
                       >
                         <HiFolder size={14} />
                         Adicionar a lista
+                      </button>
+                      <button
+                        onClick={(e) => handleExportPDF(e, cifra)}
+                        disabled={exportingId === cifra.id}
+                        className="flex items-center gap-3 w-full px-4 py-3.5 text-sm transition-colors disabled:opacity-50"
+                        style={{ color: "#E1E1E1" }}
+                      >
+                        <FiDownload size={14} />
+                        {exportingId === cifra.id ? "Gerando PDF…" : "Exportar PDF"}
                       </button>
                       <button
                         onClick={(e) => handleConfirmDelete(e, cifra.id)}
