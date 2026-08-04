@@ -18,7 +18,8 @@ import { toast } from "sonner";
 
 import { IoMdMusicalNote } from "react-icons/io";
 import { PiMicrophoneStageFill } from "react-icons/pi";
-import { AddToListaSheet } from "./add-to-lista-sheet";
+import { AddToListaSheet } from "./add-to-lista-sheet"
+import { ExportListModal } from "./export-list-modal";
 
 type Filter = "all" | "private" | "public";
 
@@ -48,6 +49,7 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [addToListaCifraId, setAddToListaCifraId] = useState<string | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
+  const [showExportModal, setShowExportModal] = useState(false);
 
   function handleFilterChange(newFilter: Filter) {
     setFilter(newFilter);
@@ -157,8 +159,16 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
         />
       )}
 
-      <div className="mb-5">
+      <div className="mb-5 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-white">Minhas Cifras</h1>
+        <button
+          onClick={() => setShowExportModal(true)}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold active:scale-95 touch-manipulation"
+          style={{ backgroundColor: '#1e2130', color: '#545870', border: '1px solid #2a2e3d' }}
+        >
+          <FiDownload size={12} />
+          Exportar
+        </button>
       </div>
 
       <div className="flex gap-2 mb-4">
@@ -423,6 +433,13 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
             })}
           </div>
         </>
+      )}
+
+      {showExportModal && (
+        <ExportListModal
+          cifras={cifras}
+          onClose={() => setShowExportModal(false)}
+        />
       )}
     </div>
   );
