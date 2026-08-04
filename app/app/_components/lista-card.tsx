@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { FiMoreVertical, FiEdit2, FiTrash2, FiDownload } from 'react-icons/fi'
-import { downloadListPDF } from '@/lib/pdf/export-pdf'
+import { ListaExportSheet } from './lista-export-sheet'
+import { ListaExportProgress } from './lista-export-progress'
 
 type Lista = {
   id: string
@@ -22,7 +23,8 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
   const [renaming, setRenaming] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [nameInput, setNameInput] = useState(lista.name)
-  const [exportingPDF, setExportingPDF] = useState(false)
+  type ExportState = null | 'sheet' | { columns: 1 | 2 }
+  const [exportState, setExportState] = useState<ExportState>(null)
 
   function handleMenuToggle(e: React.MouseEvent) {
     e.preventDefault()
@@ -44,18 +46,10 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
     setRenaming(false)
   }
 
-  async function handleExportPDF(e: React.MouseEvent) {
+  function handleExportPDFStart(e: React.MouseEvent) {
     e.preventDefault()
     setMenuOpen(false)
-    setExportingPDF(true)
-    try {
-      const res = await fetch(`/api/listas/${lista.id}`)
-      const data = await res.json()
-      const cifras = data.lista.items.map((item: { cifra: { title: string; artist: string | null; key: string | null; capo: number; content: string } }) => item.cifra)
-      await downloadListPDF({ cifras, listName: lista.name, columns: 1 })
-    } finally {
-      setExportingPDF(false)
-    }
+    setExportState('sheet')
   }
 
   function handleDeleteStart(e: React.MouseEvent) {
@@ -173,13 +167,12 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
             Renomear
           </button>
           <button
-            onClick={handleExportPDF}
-            disabled={exportingPDF}
-            className="flex items-center gap-3 w-full px-4 py-3.5 text-sm disabled:opacity-50"
+            onClick={handleExportPDFStart}
+            className="flex items-center gap-3 w-full px-4 py-3.5 text-sm"
             style={{ color: '#E1E1E1' }}
           >
             <FiDownload size={14} />
-            {exportingPDF ? 'Gerando PDF…' : 'Exportar PDF'}
+            Exportar PDF
           </button>
           <button
             onClick={handleDeleteStart}
@@ -190,6 +183,21 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
             Excluir
           </button>
         </div>
+      )}
+      {exportState === 'sheet' && (
+        <ListaExportSheet
+          listName={lista.name}
+          onConfirm={(columns) => setExportState({ columns })}
+          onClose={() => setExportState(null)}
+        />
+      )}
+      {exportState !== null && exportState !== 'sheet' && (
+        <ListaExportProgress
+          listaId={lista.id}
+          listName={lista.name}
+          columns={(exportState as { columns: 1 | 2 }).columns}
+          onClose={() => setExportState(null)}
+        />
       )}
     </div>
   )
