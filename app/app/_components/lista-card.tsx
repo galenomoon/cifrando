@@ -52,7 +52,7 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
       const res = await fetch(`/api/listas/${lista.id}`)
       const data = await res.json()
       const cifras = data.lista.items.map((item: { cifra: { title: string; artist: string | null; key: string | null; capo: number; content: string } }) => item.cifra)
-      await downloadListPDF(cifras)
+      await downloadListPDF({ cifras, listName: lista.name, columns: 1 })
     } finally {
       setExportingPDF(false)
     }

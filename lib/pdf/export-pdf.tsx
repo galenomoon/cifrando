@@ -1,5 +1,5 @@
 import { pdf, Document } from '@react-pdf/renderer'
-import { CifraPDFDocument, CifraPDFPages } from './cifra-document'
+import { CifraPDFDocument, CifraPDFPages, CoverPage, TocPage, calculatePageMap } from './cifra-document'
 import type { CifraPDFData } from './cifra-document'
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -18,13 +18,24 @@ export async function downloadCifraPDF(cifra: CifraPDFData, transposeOffset = 0)
   triggerDownload(blob, `${cifra.title || 'cifra'}.pdf`)
 }
 
-export async function downloadListPDF(cifras: CifraPDFData[]): Promise<void> {
+export async function downloadListPDF({
+  cifras,
+  listName,
+  columns,
+}: {
+  cifras: CifraPDFData[]
+  listName: string
+  columns: 1 | 2
+}): Promise<void> {
+  const pageMap = calculatePageMap(cifras, columns)
   const blob = await pdf(
     <Document>
-      {cifras.map((cifra, i) => (
-        <CifraPDFPages key={i} cifra={cifra} transposeOffset={0} />
+      <CoverPage listName={listName} songCount={cifras.length} />
+      <TocPage cifras={cifras} pageMap={pageMap} />
+      {cifras.map((cifra, index) => (
+        <CifraPDFPages key={index} cifra={cifra} transposeOffset={0} columns={columns} index={index} />
       ))}
     </Document>
   ).toBlob()
-  triggerDownload(blob, 'cifras.pdf')
+  triggerDownload(blob, `${listName || 'lista'}.pdf`)
 }

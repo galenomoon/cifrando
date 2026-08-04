@@ -49,7 +49,7 @@ export function ExportListModal({ cifras, onClose }: Props) {
     if (toExport.length === 0) return
     setIsExporting(true)
     try {
-      await downloadListPDF(toExport)
+      await downloadListPDF({ cifras: toExport, listName: 'lista', columns: 1 })
     } finally {
       setIsExporting(false)
     }
