@@ -15,12 +15,19 @@ type Cifra = {
   content: string
 }
 
+type Lista = {
+  id: string
+  name: string
+  cifraIds: string[]
+}
+
 type Props = {
   username: string
   cifras: Cifra[]
+  lists: Lista[]
 }
 
-export function CifrasClient({ username, cifras: initialCifras }: Props) {
+export function CifrasClient({ username, cifras: initialCifras, lists }: Props) {
   const [cifras, setCifras] = useState<Cifra[]>(initialCifras)
 
   async function deleteCifra(id: string) {
@@ -44,6 +51,7 @@ export function CifrasClient({ username, cifras: initialCifras }: Props) {
     <CifrasTab
       cifras={cifras}
       username={username}
+      lists={lists}
       onDelete={deleteCifra}
       onTogglePublic={toggleCifraPublic}
     />

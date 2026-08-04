@@ -35,15 +35,23 @@ type Cifra = {
   content: string;
 };
 
+type Lista = {
+  id: string;
+  name: string;
+  cifraIds: string[];
+};
+
 type Props = {
   cifras: Cifra[];
   username: string;
+  lists: Lista[];
   onDelete: (id: string) => void;
   onTogglePublic: (id: string) => void;
 };
 
-export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props) {
+export function CifrasTab({ cifras, username, lists, onDelete, onTogglePublic }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [selectedListId, setSelectedListId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
@@ -53,6 +61,11 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
 
   function handleFilterChange(newFilter: Filter) {
     setFilter(newFilter);
+    setSearch("");
+  }
+
+  function handleListFilterChange(id: string) {
+    setSelectedListId(prev => prev === id ? null : id);
     setSearch("");
   }
 
@@ -129,10 +142,15 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
     toast.success("Link copiado!");
   }
 
+  const selectedList = selectedListId !== null ? lists.find(l => l.id === selectedListId) ?? null : null;
+  const inList = selectedList !== null
+    ? cifras.filter(c => selectedList.cifraIds.includes(c.id))
+    : cifras;
+
   const byFilter =
     filter === "all"
-      ? cifras
-      : cifras.filter((c) => (filter === "public" ? c.isPublic : !c.isPublic));
+      ? inList
+      : inList.filter((c) => (filter === "public" ? c.isPublic : !c.isPublic));
 
   const needle = search.trim().toLowerCase();
   const filteredCifras = needle
@@ -197,6 +215,25 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
           Públicas
         </button>
       </div>
+
+      {lists.length > 0 && (
+        <div className="flex gap-2 mb-4 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+          {lists.map(lista => (
+            <button
+              key={lista.id}
+              onClick={() => handleListFilterChange(lista.id)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold transition-all duration-200 active:scale-95 touch-manipulation whitespace-nowrap shrink-0"
+              style={{
+                backgroundColor: selectedListId === lista.id ? "#2DDBFE" : "#2A2A2A",
+                color: selectedListId === lista.id ? "#1F1F1F" : "#585757",
+              }}
+            >
+              <HiFolder size={13} />
+              {lista.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div
         className="flex items-center gap-2 px-4 py-2.5 rounded-2xl mb-6"

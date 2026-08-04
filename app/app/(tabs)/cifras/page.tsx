@@ -33,5 +33,21 @@ export default async function CifrasPage() {
     updatedAt: cifra.updatedAt.toISOString(),
   }))
 
-  return <CifrasClient username={user.username} cifras={serializedCifras} />
+  const listas = await prisma.lista.findMany({
+    where: { userId: payload.userId },
+    select: {
+      id: true,
+      name: true,
+      items: { select: { cifraId: true } },
+    },
+    orderBy: { name: 'asc' },
+  })
+
+  const lists = listas.map(l => ({
+    id: l.id,
+    name: l.name,
+    cifraIds: l.items.map(i => i.cifraId),
+  }))
+
+  return <CifrasClient username={user.username} cifras={serializedCifras} lists={lists} />
 }
