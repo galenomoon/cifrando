@@ -217,7 +217,7 @@ export function CifraPDFPages({ cifra, transposeOffset = 0, columns = 1, index }
     </View>
   )
 
-  if (columns === 2) {
+  if (columns === 2 && lines.length > FIRST_PAGE_SINGLE) {
     const half = Math.ceil(lines.length / 2)
     const leftLines = lines.slice(0, half)
     const rightLines = lines.slice(half)
