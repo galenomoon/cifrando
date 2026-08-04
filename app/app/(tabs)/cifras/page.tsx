@@ -24,6 +24,7 @@ export default async function CifrasPage() {
     select: {
       id: true, title: true, artist: true, key: true,
       capo: true, isPublic: true, slug: true, updatedAt: true,
+      content: true,
     },
   })
 

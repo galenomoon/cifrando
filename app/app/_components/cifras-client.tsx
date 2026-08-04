@@ -12,6 +12,7 @@ type Cifra = {
   isPublic: boolean
   slug: string | null
   updatedAt: string
+  content: string
 }
 
 type Props = {
