@@ -18,36 +18,41 @@ export function ListaExportProgress({ listaId, listName, columns, onClose }: Pro
 
   useEffect(() => {
     async function runExport() {
-      setProgress(0)
-      setStatusText('Preparando…')
+      try {
+        setProgress(0)
+        setStatusText('Preparando…')
 
-      await new Promise<void>(resolve => setTimeout(resolve, 300))
-      setProgress(10)
-      setStatusText('Gerando cifras…')
+        await new Promise<void>(resolve => setTimeout(resolve, 300))
+        setProgress(10)
+        setStatusText('Gerando cifras…')
 
-      intervalRef.current = setInterval(() => {
-        setProgress(prev => {
-          if (prev >= 90) {
-            if (intervalRef.current) clearInterval(intervalRef.current)
-            return 90
-          }
-          return prev + 2
-        })
-      }, 100)
+        intervalRef.current = setInterval(() => {
+          setProgress(prev => {
+            if (prev >= 90) {
+              if (intervalRef.current) clearInterval(intervalRef.current)
+              return 90
+            }
+            return prev + 2
+          })
+        }, 100)
 
-      const res = await fetch(`/api/listas/${listaId}`)
-      const data = await res.json()
-      const cifras: CifraPDFData[] = data.lista.items.map(
-        (item: { cifra: CifraPDFData }) => item.cifra,
-      )
+        const res = await fetch(`/api/listas/${listaId}`)
+        const data = await res.json()
+        const cifras: CifraPDFData[] = data.lista.items.map(
+          (item: { cifra: CifraPDFData }) => item.cifra,
+        )
 
-      if (intervalRef.current) clearInterval(intervalRef.current)
-      setProgress(90)
-      setStatusText('Finalizando…')
+        if (intervalRef.current) clearInterval(intervalRef.current)
+        setProgress(90)
+        setStatusText('Finalizando…')
 
-      await downloadListPDF({ cifras, listName, columns })
-      setProgress(100)
-      onClose()
+        await downloadListPDF({ cifras, listName, columns })
+        setProgress(100)
+      } catch {
+        // swallow — just close
+      } finally {
+        onClose()
+      }
     }
 
     runExport()

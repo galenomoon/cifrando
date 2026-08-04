@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import Link from 'next/link'
 import { FiMoreVertical, FiEdit2, FiTrash2, FiDownload } from 'react-icons/fi'
 import { ListaExportSheet } from './lista-export-sheet'
@@ -62,6 +62,8 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
     e.preventDefault()
     onDelete(lista.id)
   }
+
+  const handleProgressClose = useCallback(() => setExportState(null), [])
 
   const songCount = lista._count.items
   const songLabel = songCount === 1 ? '1 música' : `${songCount} músicas`
@@ -196,7 +198,7 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
           listaId={lista.id}
           listName={lista.name}
           columns={(exportState as { columns: 1 | 2 }).columns}
-          onClose={() => setExportState(null)}
+          onClose={handleProgressClose}
         />
       )}
     </div>
