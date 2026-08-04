@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { useViewerTheme } from '@/hooks/use-viewer-theme'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -15,6 +15,7 @@ import {
 } from '@/lib/cifra'
 import { useScrollDirection } from '@/hooks/use-scroll-direction'
 import { ViewerFabGroup } from './viewer-fab-group'
+import { downloadCifraPDF } from '@/lib/pdf/export-pdf'
 
 const DARK = {
   bg:         '#0f1117',
@@ -94,6 +95,13 @@ export function CifraViewClient({
     [content, transposeOffset, useFlats]
   )
 
+  const handleExport = useCallback(async () => {
+    await downloadCifraPDF(
+      { title, artist, key: keyName, capo, content },
+      transposeOffset,
+    )
+  }, [title, artist, keyName, capo, content, transposeOffset])
+
   return (
     <div className="min-h-screen transition-colors duration-150" style={{ backgroundColor: theme.bg }}>
       <div style={{ height: `${headerHeight}px` }} />
@@ -166,6 +174,7 @@ export function CifraViewClient({
         onFontSizeChange={setFontSize}
         onToggleDark={toggleDark}
         onTransposeChange={setTransposeOffset}
+        onExport={handleExport}
       />
 
       <div className="max-w-4xl mx-auto w-full flex-1">

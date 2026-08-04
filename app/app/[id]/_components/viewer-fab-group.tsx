@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
-import { FiType, FiChevronsDown, FiSun, FiMoon, FiList } from 'react-icons/fi'
+import { FiType, FiChevronsDown, FiSun, FiMoon, FiList, FiDownload } from 'react-icons/fi'
 import { MdTune } from 'react-icons/md'
 import { FabButton, BottomSheet } from '@/app/app/_components/fab-helpers'
 import { shiftNote, detectUseFlats, classifyLine } from '@/lib/cifra'
@@ -28,6 +28,7 @@ type Props = {
   onFontSizeChange: (size: number) => void
   onToggleDark: () => void
   onTransposeChange: (offset: number) => void
+  onExport: () => Promise<void>
 }
 
 export function ViewerFabGroup({
@@ -41,8 +42,10 @@ export function ViewerFabGroup({
   onFontSizeChange,
   onToggleDark,
   onTransposeChange,
+  onExport,
 }: Props) {
   const [activeSheet, setActiveSheet] = useState<Sheet>(null)
+  const [isExporting, setIsExporting] = useState(false)
   const [isScrolling, setIsScrolling] = useState(false)
   const [speedLevel, setSpeedLevel] = useState(2)
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null)
@@ -146,6 +149,15 @@ export function ViewerFabGroup({
     setActiveSheet(s => s === sheet ? null : sheet)
   }, [])
 
+  const handleExport = useCallback(async () => {
+    setIsExporting(true)
+    try {
+      await onExport()
+    } finally {
+      setIsExporting(false)
+    }
+  }, [onExport])
+
   return (
     <>
 
@@ -172,6 +184,12 @@ export function ViewerFabGroup({
           active={!isDark}
           onClick={onToggleDark}
           title={isDark ? 'Modo claro' : 'Modo escuro'}
+        />
+        <FabButton
+          icon={<FiDownload size={17} />}
+          loading={isExporting}
+          onClick={handleExport}
+          title="Exportar PDF"
         />
         {sections.length > 0 && (
           <FabButton
