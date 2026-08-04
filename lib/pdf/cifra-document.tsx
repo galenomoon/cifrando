@@ -1,4 +1,4 @@
-import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer'
+import { Document, Page, Text, View, StyleSheet, Font, Link } from '@react-pdf/renderer'
 import { buildPDFLines } from './build-pdf-lines'
 import type { PDFLine } from './build-pdf-lines'
 import { shiftNote, detectUseFlats } from '@/lib/cifra'
@@ -90,6 +90,58 @@ const styles = StyleSheet.create({
   lyric: {
     color: '#111827',
   },
+  coverContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  coverTitle: {
+    fontSize: 28,
+    fontWeight: 700,
+    color: '#111827',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  coverSubtitle: {
+    fontSize: 14,
+    color: '#6b7280',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  coverDivider: {
+    width: 200,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  },
+  tocHeaderLabel: {
+    fontSize: 10,
+    fontWeight: 700,
+    color: '#6b7280',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: 16,
+  },
+  tocLink: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginBottom: 6,
+    textDecoration: 'none',
+  },
+  tocText: {
+    fontSize: 11,
+    color: '#111827',
+  },
+  tocDots: {
+    flex: 1,
+    marginHorizontal: 8,
+    marginBottom: 3,
+    borderBottomWidth: 1,
+    borderBottomColor: '#d1d5db',
+  },
+  tocPageNum: {
+    fontSize: 11,
+    color: '#111827',
+  },
 })
 
 function lineStyle(line: PDFLine) {
@@ -99,12 +151,44 @@ function lineStyle(line: PDFLine) {
   return styles.lyric
 }
 
+export function CoverPage({ listName, songCount }: { listName: string; songCount: number }) {
+  const songLabel = songCount === 1 ? '1 música' : `${songCount} músicas`
+  return (
+    <Page size="A4" style={styles.page}>
+      <View style={styles.coverContent}>
+        <Text style={styles.coverTitle}>{listName}</Text>
+        <Text style={styles.coverSubtitle}>{songLabel}</Text>
+        <View style={styles.coverDivider} />
+      </View>
+    </Page>
+  )
+}
+
+export function TocPage({ cifras, pageMap }: { cifras: CifraPDFData[]; pageMap: number[] }) {
+  return (
+    <Page size="A4" style={styles.page}>
+      <Text style={styles.tocHeaderLabel}>Sumário</Text>
+      {cifras.map((cifra, tocIndex) => (
+        <Link key={tocIndex} src={`#cifra-${tocIndex}`} style={styles.tocLink}>
+          <Text style={styles.tocText}>
+            {`${tocIndex + 1}. ${cifra.title || 'Sem título'}${cifra.artist ? `  ${cifra.artist}` : ''}`}
+          </Text>
+          <View style={styles.tocDots} />
+          <Text style={styles.tocPageNum}>{String(pageMap[tocIndex])}</Text>
+        </Link>
+      ))}
+    </Page>
+  )
+}
+
 type PageProps = {
   cifra: CifraPDFData
   transposeOffset?: number
+  columns?: 1 | 2
+  index?: number
 }
 
-export function CifraPDFPages({ cifra, transposeOffset = 0 }: PageProps) {
+export function CifraPDFPages({ cifra, transposeOffset = 0, columns = 1, index }: PageProps) {
   const lines = buildPDFLines(cifra.content, transposeOffset, cifra.key ?? '')
 
   const displayKey = (() => {
@@ -120,16 +204,52 @@ export function CifraPDFPages({ cifra, transposeOffset = 0 }: PageProps) {
   if (displayKey) metaParts.push(`Tom: ${displayKey}`)
   if (cifra.capo > 0) metaParts.push(`Capo: ${cifra.capo}`)
 
-  return (
-    <Page size="A4" style={styles.page}>
+  const headerId = index !== undefined ? `cifra-${index}` : undefined
+
+  const header = (
+    <View id={headerId}>
       <Text style={styles.title}>{cifra.title || 'Sem título'}</Text>
       {cifra.artist ? <Text style={styles.artist}>{cifra.artist}</Text> : null}
       {metaParts.length > 0 ? (
         <Text style={styles.meta}>{metaParts.join('  ')}</Text>
       ) : null}
       <View style={styles.divider} />
-      {lines.map((line, index) => (
-        <Text key={index} style={[styles.line, lineStyle(line)]}>
+    </View>
+  )
+
+  if (columns === 2) {
+    const half = Math.ceil(lines.length / 2)
+    const leftLines = lines.slice(0, half)
+    const rightLines = lines.slice(half)
+
+    return (
+      <Page size="A4" style={styles.page}>
+        {header}
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ flex: 1, marginRight: 8 }}>
+            {leftLines.map((line, lineIndex) => (
+              <Text key={lineIndex} style={[styles.line, lineStyle(line)]}>
+                {line.text || ' '}
+              </Text>
+            ))}
+          </View>
+          <View style={{ flex: 1, marginLeft: 8 }}>
+            {rightLines.map((line, lineIndex) => (
+              <Text key={lineIndex} style={[styles.line, lineStyle(line)]}>
+                {line.text || ' '}
+              </Text>
+            ))}
+          </View>
+        </View>
+      </Page>
+    )
+  }
+
+  return (
+    <Page size="A4" style={styles.page}>
+      {header}
+      {lines.map((line, lineIndex) => (
+        <Text key={lineIndex} style={[styles.line, lineStyle(line)]}>
           {line.text || ' '}
         </Text>
       ))}
