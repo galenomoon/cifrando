@@ -1,0 +1,114 @@
+import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer'
+import { buildPDFLines } from './build-pdf-lines'
+import type { PDFLine } from './build-pdf-lines'
+
+Font.register({
+  family: 'Roboto Mono',
+  fonts: [
+    { src: '/fonts/roboto-mono-regular.ttf' },
+    { src: '/fonts/roboto-mono-bold.ttf', fontWeight: 700 },
+  ],
+})
+
+const styles = StyleSheet.create({
+  page: {
+    padding: 40,
+    fontFamily: 'Roboto Mono',
+    fontSize: 11,
+    backgroundColor: '#ffffff',
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 700,
+    color: '#111827',
+    marginBottom: 4,
+  },
+  artist: {
+    fontSize: 12,
+    color: '#6b7280',
+    marginBottom: 2,
+  },
+  meta: {
+    fontSize: 10,
+    color: '#6b7280',
+    marginBottom: 16,
+  },
+  divider: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+    marginBottom: 16,
+  },
+  line: {
+    lineHeight: 1.8,
+    fontSize: 11,
+  },
+  chord: {
+    color: '#1AAFEA',
+    fontWeight: 700,
+  },
+  section: {
+    color: '#6b7280',
+    fontWeight: 700,
+    fontSize: 10,
+  },
+  tabOrComment: {
+    color: '#9ca3af',
+    fontSize: 9,
+  },
+  lyric: {
+    color: '#111827',
+  },
+})
+
+function lineStyle(line: PDFLine) {
+  if (line.type === 'chord') return styles.chord
+  if (line.type === 'section') return styles.section
+  if (line.type === 'tab' || line.type === 'comment') return styles.tabOrComment
+  return styles.lyric
+}
+
+export type CifraPDFData = {
+  title: string
+  artist: string | null
+  key: string | null
+  capo: number
+  content: string
+}
+
+type PageProps = {
+  cifra: CifraPDFData
+  transposeOffset?: number
+}
+
+export function CifraPDFPages({ cifra, transposeOffset = 0 }: PageProps) {
+  const lines = buildPDFLines(cifra.content, transposeOffset, cifra.key ?? '')
+  const displayKey = cifra.key ?? ''
+
+  const metaParts: string[] = []
+  if (displayKey) metaParts.push(`Tom: ${displayKey}`)
+  if (cifra.capo > 0) metaParts.push(`Capo: ${cifra.capo}`)
+
+  return (
+    <Page size="A4" style={styles.page}>
+      <Text style={styles.title}>{cifra.title || 'Sem título'}</Text>
+      {cifra.artist ? <Text style={styles.artist}>{cifra.artist}</Text> : null}
+      {metaParts.length > 0 ? (
+        <Text style={styles.meta}>{metaParts.join('  ')}</Text>
+      ) : null}
+      <View style={styles.divider} />
+      {lines.map((line, index) => (
+        <Text key={index} style={[styles.line, lineStyle(line)]}>
+          {line.text || ' '}
+        </Text>
+      ))}
+    </Page>
+  )
+}
+
+export function CifraPDFDocument({ cifra, transposeOffset = 0 }: PageProps) {
+  return (
+    <Document>
+      <CifraPDFPages cifra={cifra} transposeOffset={transposeOffset} />
+    </Document>
+  )
+}
