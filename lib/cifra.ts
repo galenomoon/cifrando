@@ -1,6 +1,6 @@
 // ─── Detection ───────────────────────────────────────────────────────────────
 
-export const CHORD_TOKEN_RE = /^[A-G][#b]?[Mmagjusdin0-9]*(\s*\/[A-G][#b]?[Mmagjusdin0-9]*)?$/
+export const CHORD_TOKEN_RE = /^[A-G][#b]?[Mmagjusdin0-9+º]*(\s*\/[A-G][#b]?[Mmagjusdin0-9+º]*)?$/
 const TAB_LINE_RE = /^[EBGDAe]\|.*\|?\s*$/
 
 export type LineType = 'chord' | 'chord-annotation' | 'section' | 'tab' | 'comment' | 'lyric'
