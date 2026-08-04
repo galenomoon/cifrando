@@ -11,6 +11,37 @@ Font.register({
   ],
 })
 
+export type CifraPDFData = {
+  title: string
+  artist: string | null
+  key: string | null
+  capo: number
+  content: string
+}
+
+const FIRST_PAGE_SINGLE = 34
+const NEXT_PAGE_SINGLE = 38
+const FIRST_PAGE_DOUBLE = 68
+const NEXT_PAGE_DOUBLE = 76
+
+function cifraPageCount(lineCount: number, columns: 1 | 2): number {
+  const firstPage = columns === 1 ? FIRST_PAGE_SINGLE : FIRST_PAGE_DOUBLE
+  const nextPage = columns === 1 ? NEXT_PAGE_SINGLE : NEXT_PAGE_DOUBLE
+  if (lineCount <= firstPage) return 1
+  return 1 + Math.ceil((lineCount - firstPage) / nextPage)
+}
+
+export function calculatePageMap(cifras: CifraPDFData[], columns: 1 | 2): number[] {
+  const pageMap: number[] = []
+  let currentPage = 3
+  for (const cifra of cifras) {
+    pageMap.push(currentPage)
+    const lineCount = cifra.content.split('\n').length
+    currentPage += cifraPageCount(lineCount, columns)
+  }
+  return pageMap
+}
+
 const styles = StyleSheet.create({
   page: {
     padding: 40,
@@ -66,14 +97,6 @@ function lineStyle(line: PDFLine) {
   if (line.type === 'section') return styles.section
   if (line.type === 'tab' || line.type === 'comment') return styles.tabOrComment
   return styles.lyric
-}
-
-export type CifraPDFData = {
-  title: string
-  artist: string | null
-  key: string | null
-  capo: number
-  content: string
 }
 
 type PageProps = {
