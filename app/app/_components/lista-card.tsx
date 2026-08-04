@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { FiMoreVertical, FiEdit2, FiTrash2 } from 'react-icons/fi'
+import { FiMoreVertical, FiEdit2, FiTrash2, FiDownload } from 'react-icons/fi'
+import { downloadListPDF } from '@/lib/pdf/export-pdf'
 
 type Lista = {
   id: string
@@ -21,6 +22,7 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
   const [renaming, setRenaming] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [nameInput, setNameInput] = useState(lista.name)
+  const [exportingPDF, setExportingPDF] = useState(false)
 
   function handleMenuToggle(e: React.MouseEvent) {
     e.preventDefault()
@@ -40,6 +42,20 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
     if (!nameInput.trim()) return
     onRename(lista.id, nameInput.trim())
     setRenaming(false)
+  }
+
+  async function handleExportPDF(e: React.MouseEvent) {
+    e.preventDefault()
+    setMenuOpen(false)
+    setExportingPDF(true)
+    try {
+      const res = await fetch(`/api/listas/${lista.id}`)
+      const data = await res.json()
+      const cifras = data.lista.items.map((item: { cifra: { title: string; artist: string | null; key: string | null; capo: number; content: string } }) => item.cifra)
+      await downloadListPDF(cifras)
+    } finally {
+      setExportingPDF(false)
+    }
   }
 
   function handleDeleteStart(e: React.MouseEvent) {
@@ -155,6 +171,15 @@ export function ListaCard({ lista, onRename, onDelete }: Props) {
           >
             <FiEdit2 size={14} />
             Renomear
+          </button>
+          <button
+            onClick={handleExportPDF}
+            disabled={exportingPDF}
+            className="flex items-center gap-3 w-full px-4 py-3.5 text-sm disabled:opacity-50"
+            style={{ color: '#E1E1E1' }}
+          >
+            <FiDownload size={14} />
+            {exportingPDF ? 'Gerando PDF…' : 'Exportar PDF'}
           </button>
           <button
             onClick={handleDeleteStart}

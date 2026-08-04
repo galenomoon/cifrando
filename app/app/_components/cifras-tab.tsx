@@ -159,16 +159,8 @@ export function CifrasTab({ cifras, username, onDelete, onTogglePublic }: Props)
         />
       )}
 
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5">
         <h1 className="text-2xl font-bold text-white">Minhas Cifras</h1>
-        <button
-          onClick={() => setShowExportModal(true)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold active:scale-95 touch-manipulation"
-          style={{ backgroundColor: '#1e2130', color: '#545870', border: '1px solid #2a2e3d' }}
-        >
-          <FiDownload size={12} />
-          Exportar
-        </button>
       </div>
 
       <div className="flex gap-2 mb-4">

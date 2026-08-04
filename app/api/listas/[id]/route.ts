@@ -15,7 +15,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       items: {
         orderBy: { position: 'asc' },
         include: {
-          cifra: { select: { id: true, title: true, artist: true, key: true, isPublic: true } },
+          cifra: { select: { id: true, title: true, artist: true, key: true, capo: true, content: true, isPublic: true } },
         },
       },
     },
