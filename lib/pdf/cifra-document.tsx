@@ -1,6 +1,7 @@
 import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer'
 import { buildPDFLines } from './build-pdf-lines'
 import type { PDFLine } from './build-pdf-lines'
+import { shiftNote, detectUseFlats } from '@/lib/cifra'
 
 Font.register({
   family: 'Roboto Mono',
@@ -82,7 +83,15 @@ type PageProps = {
 
 export function CifraPDFPages({ cifra, transposeOffset = 0 }: PageProps) {
   const lines = buildPDFLines(cifra.content, transposeOffset, cifra.key ?? '')
-  const displayKey = cifra.key ?? ''
+
+  const displayKey = (() => {
+    const key = cifra.key ?? ''
+    if (!key || transposeOffset === 0) return key
+    const match = key.match(/^([A-G][#b]?)(.*)$/)
+    if (!match) return key
+    const useFlats = detectUseFlats(key)
+    return shiftNote(match[1], transposeOffset, useFlats) + match[2]
+  })()
 
   const metaParts: string[] = []
   if (displayKey) metaParts.push(`Tom: ${displayKey}`)
