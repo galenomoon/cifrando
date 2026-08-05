@@ -39,15 +39,16 @@ export function CifraClubSearchModal({ onClose }: Props) {
       return
     }
 
-    setSearchStatus('loading')
-    debounceRef.current = setTimeout(async () => {
-      if (abortRef.current) abortRef.current.abort()
-      abortRef.current = new AbortController()
+    if (abortRef.current) abortRef.current.abort()
+    abortRef.current = new AbortController()
+    const signal = abortRef.current.signal
 
+    debounceRef.current = setTimeout(async () => {
+      setSearchStatus('loading')
       try {
         const response = await fetch(
           `/api/search/cifra-club?q=${encodeURIComponent(query.trim())}`,
-          { signal: abortRef.current.signal }
+          { signal }
         )
         const data = await response.json()
         setDocs(data.docs ?? [])
