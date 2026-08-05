@@ -223,6 +223,15 @@ export function CifraEditor({ value, isDark = true, fontSize = 15, onChange, onV
   useEffect(() => {
     const view = viewRef.current
     if (!view) return
+    if (view.state.doc.toString() === value) return
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: value },
+    })
+  }, [value])
+
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view) return
     view.dispatch({
       effects: fontSizeCompartment.current.reconfigure(buildFontSizeTheme(fontSize)),
     })
