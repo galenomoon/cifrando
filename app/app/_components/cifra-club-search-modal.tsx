@@ -64,6 +64,12 @@ export function CifraClubSearchModal({ onClose }: Props) {
     }
   }, [query])
 
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) abortRef.current.abort()
+    }
+  }, [])
+
   async function handleSelectDoc(doc: SearchDoc) {
     const cifraUrl = `https://www.cifraclub.com.br/${doc.dns}/${doc.url}/`
     setImportingUrl(cifraUrl)
@@ -86,11 +92,16 @@ export function CifraClubSearchModal({ onClose }: Props) {
     }
   }
 
+  function handleBackdropClick(e: React.MouseEvent<HTMLDivElement>) {
+    if (e.target !== e.currentTarget) return
+    onClose()
+  }
+
   return (
     <div
       className="fixed inset-0 z-[60] flex items-start justify-center pt-20 px-4"
       style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      onClick={handleBackdropClick}
     >
       <div
         className="w-full max-w-md rounded-3xl overflow-hidden"
@@ -104,7 +115,7 @@ export function CifraClubSearchModal({ onClose }: Props) {
             placeholder="Pesquisar músicas..."
             className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-[#585757] py-2"
           />
-          <button onClick={onClose} className="text-[#585757] active:opacity-60">
+          <button onClick={onClose} aria-label="Fechar" className="text-[#585757] active:opacity-60">
             <FiX size={20} />
           </button>
         </div>
