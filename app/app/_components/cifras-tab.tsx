@@ -54,6 +54,12 @@ export function CifrasTab({ cifras, username, lists, onDelete, onTogglePublic }:
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [menuPosition, setMenuPosition] = useState<{
+    top: number;
+    bottom: number;
+    right: number;
+    openUpward: boolean;
+  } | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [addToListaCifraId, setAddToListaCifraId] = useState<string | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
@@ -69,16 +75,39 @@ export function CifrasTab({ cifras, username, lists, onDelete, onTogglePublic }:
     setSearch("");
   }
 
+  function closeMenu() {
+    setMenuOpenId(null);
+    setMenuPosition(null);
+  }
+
   function handleMenuToggle(e: React.MouseEvent, id: string) {
     e.preventDefault();
     e.stopPropagation();
-    setMenuOpenId((prev) => (prev === id ? null : id));
+
+    if (menuOpenId === id) {
+      closeMenu();
+      return;
+    }
+
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const TAB_NAV_HEIGHT = 64;
+    const DROPDOWN_HEIGHT = 260;
+    const spaceBelow = window.innerHeight - rect.bottom - TAB_NAV_HEIGHT;
+    const openUpward = spaceBelow < DROPDOWN_HEIGHT;
+
+    setMenuPosition({
+      top: rect.bottom + 8,
+      bottom: window.innerHeight - rect.top + 8,
+      right: window.innerWidth - rect.right,
+      openUpward,
+    });
+    setMenuOpenId(id);
   }
 
   function handleConfirmDelete(e: React.MouseEvent, id: string) {
     e.preventDefault();
     e.stopPropagation();
-    setMenuOpenId(null);
+    closeMenu();
     setConfirmingId(id);
   }
 
@@ -96,21 +125,21 @@ export function CifrasTab({ cifras, username, lists, onDelete, onTogglePublic }:
   function handleTogglePublic(e: React.MouseEvent, id: string) {
     e.preventDefault();
     e.stopPropagation();
-    setMenuOpenId(null);
+    closeMenu();
     onTogglePublic(id);
   }
 
   function handleAddToLista(e: React.MouseEvent, id: string) {
     e.preventDefault()
     e.stopPropagation()
-    setMenuOpenId(null)
+    closeMenu()
     setAddToListaCifraId(id)
   }
 
   async function handleExportPDF(e: React.MouseEvent, cifra: Cifra) {
     e.preventDefault()
     e.stopPropagation()
-    setMenuOpenId(null)
+    closeMenu()
     setExportingId(cifra.id)
     try {
       await downloadCifraPDF({
@@ -128,7 +157,7 @@ export function CifrasTab({ cifras, username, lists, onDelete, onTogglePublic }:
   async function handleShare(e: React.MouseEvent, cifra: Cifra) {
     e.preventDefault();
     e.stopPropagation();
-    setMenuOpenId(null);
+    closeMenu();
 
     const url = cifra.slug
       ? `${window.location.origin}/${username}/${cifra.slug}`
@@ -165,8 +194,8 @@ export function CifrasTab({ cifras, username, lists, onDelete, onTogglePublic }:
     <div className="px-5 pt-2">
       {menuOpenId && (
         <div
-          className="fixed inset-0 z-10"
-          onClick={() => setMenuOpenId(null)}
+          className="fixed inset-0 z-40"
+          onClick={closeMenu}
         />
       )}
 
@@ -391,17 +420,21 @@ export function CifrasTab({ cifras, username, lists, onDelete, onTogglePublic }:
                     <FiMoreVertical size={22} />
                   </button>
 
-                  {isMenuOpen && (
+                  {isMenuOpen && menuPosition && (
                     <div
-                      className="absolute right-2 top-full mt-2 z-20 rounded-2xl shadow-2xl overflow-hidden min-w-[168px]"
+                      className="fixed z-50 rounded-2xl shadow-2xl overflow-hidden min-w-[168px]"
                       style={{
                         backgroundColor: "#2A2A2A",
                         border: "1px solid rgba(255,255,255,0.07)",
+                        right: menuPosition.right,
+                        ...(menuPosition.openUpward
+                          ? { bottom: menuPosition.bottom }
+                          : { top: menuPosition.top }),
                       }}
                     >
                       <Link
                         href={`/app/${cifra.id}/edit`}
-                        onClick={() => setMenuOpenId(null)}
+                        onClick={closeMenu}
                         className="flex items-center gap-3 w-full px-4 py-3.5 text-sm transition-colors"
                         style={{ color: "#E1E1E1" }}
                       >
