@@ -63,7 +63,7 @@ export function NovaCifraMenu({ onSearchClick }: Props) {
             style={{ color: '#c8cdd6' }}
           >
             <FiSearch size={15} />
-            Buscar no Cifra Club
+            Importar do Cifra Club
           </button>
         </div>
       )}
