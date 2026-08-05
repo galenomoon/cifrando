@@ -46,8 +46,8 @@ type CifraData = {
 }
 
 type Props =
-  | { mode: 'new'; defaultIsDark?: boolean }
-  | { mode: 'edit'; initialData: CifraData; defaultIsDark?: boolean }
+  | { mode: 'new'; defaultIsDark?: boolean; fromCifraClub?: boolean }
+  | { mode: 'edit'; initialData: CifraData; defaultIsDark?: boolean; fromCifraClub?: boolean }
 
 function slugifyTitle(title: string): string {
   return title
@@ -100,6 +100,24 @@ export function CifraPageClient(props: Props) {
     slug: initial?.slug ?? '',
     content: initial?.content ?? '',
   })
+
+  useEffect(() => {
+    if (props.mode !== 'new' || !props.fromCifraClub) return
+
+    const raw = sessionStorage.getItem('cifraclub_import')
+    if (!raw) return
+
+    sessionStorage.removeItem('cifraclub_import')
+
+    try {
+      const imported = JSON.parse(raw) as { title?: string; artist?: string; key?: string; content?: string }
+      if (imported.title) setTitle(imported.title)
+      if (imported.artist) setArtist(imported.artist)
+      if (imported.key) setKey(imported.key)
+      if (imported.content) setContent(imported.content)
+    } catch {
+    }
+  }, [])
 
   const hasUnsavedChanges =
     title !== savedStateRef.current.title ||
