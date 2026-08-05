@@ -6,15 +6,11 @@ const VALID_URL = 'https://www.cifraclub.com.br/toquinho/aquarela/'
 const MOCK_HTML = `
 <html>
   <body>
-    <div class="cifra">
-      <h1>Aquarela</h1>
-      <h2><a href="/toquinho/">Toquinho</a></h2>
-      <div class="cifra_tom">Tom: <a href="#">G</a></div>
-    </div>
-    <div class="cifra_cnt">
-      <pre>Am        G
+    <h1>Aquarela</h1>
+    <h2 data-desktop-size="titleDynamicUpStrongBase">Toquinho</h2>
+    <button data-anchor="--chord-tone">G</button>
+    <pre data-chord-content="true">Am        G
 Verde que te quero verde</pre>
-    </div>
   </body>
 </html>
 `

@@ -7,15 +7,6 @@ const FETCH_HEADERS = {
   'Accept': 'text/html',
 }
 
-function extractKey($: cheerio.CheerioAPI): string {
-  const tomLink = $('.cifra_tom a').first().text().trim()
-  if (tomLink) return tomLink
-
-  const tomText = $('.cifra_tom').text()
-  const match = tomText.match(/Tom:\s*([A-G][#b]?m?)/)
-  return match?.[1] ?? ''
-}
-
 export async function GET(request: NextRequest) {
   const url = request.nextUrl.searchParams.get('url')
 
@@ -29,12 +20,12 @@ export async function GET(request: NextRequest) {
     const html = await response.text()
     const $ = cheerio.load(html)
 
-    const content = $('.cifra_cnt pre').first().text()
+    const content = $('pre[data-chord-content="true"]').first().text()
     if (!content) return NextResponse.json({ error: 'Cifra não encontrada na página' }, { status: 422 })
 
     const title = $('h1').first().text().trim()
-    const artist = $('h2 a').first().text().trim()
-    const key = extractKey($)
+    const artist = $('h2[data-desktop-size="titleDynamicUpStrongBase"]').first().text().trim()
+    const key = $('button[data-anchor="--chord-tone"]').first().text().trim()
 
     return NextResponse.json({ title, artist, key, content })
   } catch {
