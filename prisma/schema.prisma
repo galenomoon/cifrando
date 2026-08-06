@@ -15,9 +15,10 @@ model User {
   password     String
   viewerTheme  String       @default("dark")
   createdAt    DateTime     @default(now())
-  cifras      Cifra[]
-  savedCifras SavedCifra[]
-  listas      Lista[]
+  cifras           Cifra[]
+  savedCifras      SavedCifra[]
+  listas           Lista[]
+  cifraPreferences CifraPreference[]
 }
 
 model Cifra {
@@ -31,10 +32,11 @@ model Cifra {
   isPublic   Boolean      @default(false)
   userId     String
   user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  savedBy    SavedCifra[]
-  listaItems ListaItem[]
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
+  savedBy     SavedCifra[]
+  listaItems  ListaItem[]
+  preferences CifraPreference[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   @@unique([userId, slug])
 }
@@ -71,4 +73,15 @@ model ListaItem {
   cifra    Cifra  @relation(fields: [cifraId], references: [id], onDelete: Cascade)
 
   @@unique([listaId, cifraId])
+}
+
+model CifraPreference {
+  id              String   @id @default(cuid())
+  userId          String
+  cifraId         String
+  transposeOffset Int      @default(0)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cifra           Cifra    @relation(fields: [cifraId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cifraId])
 }
