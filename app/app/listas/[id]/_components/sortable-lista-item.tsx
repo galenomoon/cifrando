@@ -19,10 +19,11 @@ type Cifra = {
 type Props = {
   cifra: Cifra
   reorderMode: boolean
+  listaId: string
   onRemove: (cifraId: string) => void
 }
 
-export function SortableListaItem({ cifra, reorderMode, onRemove }: Props) {
+export function SortableListaItem({ cifra, reorderMode, listaId, onRemove }: Props) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: cifra.id,
   })
@@ -36,7 +37,7 @@ export function SortableListaItem({ cifra, reorderMode, onRemove }: Props) {
   return (
     <div ref={setNodeRef} style={style} className="relative">
       <Link
-        href={`/app/${cifra.id}`}
+        href={`/app/${cifra.id}?listaId=${listaId}`}
         className="flex items-center gap-3 px-4 py-4 rounded-3xl active:scale-[0.99] transition-transform"
         style={{ backgroundColor: '#2DDBFE' }}
         onClick={e => { if (reorderMode) e.preventDefault() }}

@@ -159,6 +159,7 @@ export function ListaViewClient({ lista, userCifras }: Props) {
                     key={item.id}
                     cifra={item.cifra}
                     reorderMode={reorderMode}
+                    listaId={lista.id}
                     onRemove={handleRemoveCifra}
                   />
                 ))}

@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { useViewerTheme } from '@/hooks/use-viewer-theme'
 import Link from 'next/link'
 import Image from 'next/image'
-import { FiChevronLeft, FiEdit2 } from 'react-icons/fi'
+import { FiChevronLeft, FiChevronRight, FiEdit2 } from 'react-icons/fi'
 import {
   classifyLine,
   getLineStyle,
@@ -136,7 +136,7 @@ export function CifraViewClient({
 
       <header
         ref={headerRef}
-        className="fixed left-0 right-0 z-10 flex justify-between items-center transition-transform duration-200"
+        className="fixed left-0 right-0 z-10 flex flex-col transition-transform duration-200"
         style={{
           top: 0,
           padding: '10px 16px',
@@ -145,49 +145,81 @@ export function CifraViewClient({
           transform: scrollDirection === 'down' ? 'translateY(-100%)' : 'translateY(0)',
         }}
       >
-        {isLoggedIn ? (
-          <Link
-            href="/app/cifras"
-            aria-label="Voltar"
-            className="transition-colors active:scale-95"
-            style={{ color: theme.textSub }}
-          >
-            <FiChevronLeft size={22} />
-          </Link>
-        ) : (
-          <Link
-            href="/"
-            aria-label="Ir para login"
-            className="w-11 h-11 flex items-center justify-center active:scale-95 transition-transform duration-150"
-          >
-            <Image src="/icon-button.svg" alt="Cifrando" width={32} height={32} priority />
-          </Link>
-        )}
-
-        {!isLoggedIn && (
-          <Link
-            href="/"
-            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all active:scale-95 touch-manipulation"
-            style={{ backgroundColor: '#2DDBFE', color: '#111111' }}
-          >
-            Criar conta
-          </Link>
-        )}
-
-        {isOwner && (
-          <Link
-            href={`/app/${id}/edit`}
-            className="flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full font-bold transition-all active:scale-95 touch-manipulation"
-            style={{ backgroundColor: '#2DDBFE' }}
-          >
-            <span
-              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-              style={{ backgroundColor: '#111111' }}
+        <div className="flex justify-between items-center">
+          {isLoggedIn ? (
+            <Link
+              href={playlistNav ? `/app/listas/${playlistNav.listaId}` : '/app/cifras'}
+              aria-label="Voltar"
+              className="transition-colors active:scale-95"
+              style={{ color: theme.textSub }}
             >
-              <FiEdit2 size={14} strokeWidth={2.5} style={{ color: '#2DDBFE' }} />
-            </span>
-            <span className="text-sm" style={{ color: '#111111' }}>Editar</span>
-          </Link>
+              <FiChevronLeft size={22} />
+            </Link>
+          ) : (
+            <Link
+              href="/"
+              aria-label="Ir para login"
+              className="w-11 h-11 flex items-center justify-center active:scale-95 transition-transform duration-150"
+            >
+              <Image src="/icon-button.svg" alt="Cifrando" width={32} height={32} priority />
+            </Link>
+          )}
+
+          {!isLoggedIn && (
+            <Link
+              href="/"
+              className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all active:scale-95 touch-manipulation"
+              style={{ backgroundColor: '#2DDBFE', color: '#111111' }}
+            >
+              Criar conta
+            </Link>
+          )}
+
+          {isOwner && (
+            <Link
+              href={`/app/${id}/edit`}
+              className="flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full font-bold transition-all active:scale-95 touch-manipulation"
+              style={{ backgroundColor: '#2DDBFE' }}
+            >
+              <span
+                className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                style={{ backgroundColor: '#111111' }}
+              >
+                <FiEdit2 size={14} strokeWidth={2.5} style={{ color: '#2DDBFE' }} />
+              </span>
+              <span className="text-sm" style={{ color: '#111111' }}>Editar</span>
+            </Link>
+          )}
+        </div>
+
+        {playlistNav && (
+          <div className="flex items-center justify-between gap-2 mt-1.5">
+            {playlistNav.prevCifra ? (
+              <Link
+                href={`/app/${playlistNav.prevCifra.id}?listaId=${playlistNav.listaId}`}
+                className="flex items-center gap-1 min-w-0 max-w-[45%] active:scale-95 transition-transform touch-manipulation"
+                style={{ color: theme.textSub }}
+              >
+                <FiChevronLeft size={14} className="shrink-0" />
+                <span className="text-xs truncate">{playlistNav.prevCifra.title}</span>
+              </Link>
+            ) : (
+              <div className="flex-1" />
+            )}
+
+            {playlistNav.nextCifra ? (
+              <Link
+                href={`/app/${playlistNav.nextCifra.id}?listaId=${playlistNav.listaId}`}
+                className="flex items-center gap-1 min-w-0 max-w-[45%] active:scale-95 transition-transform touch-manipulation justify-end"
+                style={{ color: theme.textSub }}
+              >
+                <span className="text-xs truncate text-right">{playlistNav.nextCifra.title}</span>
+                <FiChevronRight size={14} className="shrink-0" />
+              </Link>
+            ) : (
+              <div className="flex-1" />
+            )}
+          </div>
         )}
       </header>
 

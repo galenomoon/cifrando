@@ -4,16 +4,19 @@ import { verifyToken } from '@/lib/jwt'
 import { prisma } from '@/lib/prisma'
 import { CifraViewClient } from './_components/cifra-view-client'
 
-type PageProps = { params: Promise<{ id: string }> }
+type PageProps = {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ listaId?: string }>
+}
 
-export default async function CifraViewPage({ params }: PageProps) {
-  const { id } = await params
+export default async function CifraViewPage({ params, searchParams }: PageProps) {
+  const [{ id }, { listaId }] = await Promise.all([params, searchParams])
 
   const cookieStore = await cookies()
   const token = cookieStore.get('token')?.value
   const payload = token ? verifyToken(token) : null
 
-  const [cifra, viewer, preference] = await Promise.all([
+  const [cifra, viewer, preference, lista] = await Promise.all([
     prisma.cifra.findUnique({
       where: { id },
       select: {
@@ -40,6 +43,20 @@ export default async function CifraViewPage({ params }: PageProps) {
           select: { transposeOffset: true },
         })
       : null,
+    listaId && payload?.userId
+      ? prisma.lista.findUnique({
+          where: { id: listaId },
+          select: {
+            id: true,
+            name: true,
+            userId: true,
+            items: {
+              orderBy: { position: 'asc' },
+              select: { cifra: { select: { id: true, title: true } } },
+            },
+          },
+        })
+      : null,
   ])
 
   if (!cifra) notFound()
@@ -49,6 +66,19 @@ export default async function CifraViewPage({ params }: PageProps) {
   const isOwner = cifra.userId === payload?.userId
   const defaultIsDark = (viewer?.viewerTheme ?? 'dark') !== 'light'
   const savedTransposeOffset = preference?.transposeOffset ?? 0
+
+  let playlistNav = null
+  if (lista && lista.userId === payload?.userId) {
+    const currentIndex = lista.items.findIndex(item => item.cifra.id === id)
+    if (currentIndex !== -1) {
+      playlistNav = {
+        listaId: lista.id,
+        listaTitle: lista.name,
+        prevCifra: currentIndex > 0 ? lista.items[currentIndex - 1].cifra : null,
+        nextCifra: currentIndex < lista.items.length - 1 ? lista.items[currentIndex + 1].cifra : null,
+      }
+    }
+  }
 
   return (
     <CifraViewClient
@@ -63,7 +93,7 @@ export default async function CifraViewPage({ params }: PageProps) {
       authorUsername={cifra.user.username}
       defaultIsDark={defaultIsDark}
       savedTransposeOffset={savedTransposeOffset}
-      playlistNav={null}
+      playlistNav={playlistNav}
     />
   )
 }
