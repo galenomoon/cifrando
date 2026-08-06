@@ -72,8 +72,16 @@ export default async function PublicCifraPage({ params }: PageProps) {
   if (!cifra) notFound()
   if (!cifra.isPublic && cifra.userId !== payload?.userId) notFound()
 
+  const preference = payload?.userId
+    ? await prisma.cifraPreference.findUnique({
+        where: { userId_cifraId: { userId: payload.userId, cifraId: cifra.id } },
+        select: { transposeOffset: true },
+      })
+    : null
+
   const isLoggedIn = !!payload
   const isOwner = cifra.userId === payload?.userId
+  const savedTransposeOffset = preference?.transposeOffset ?? 0
 
   return (
     <CifraViewClient
@@ -86,6 +94,8 @@ export default async function PublicCifraPage({ params }: PageProps) {
       isOwner={isOwner}
       isLoggedIn={isLoggedIn}
       authorUsername={cifra.user.username}
+      savedTransposeOffset={savedTransposeOffset}
+      playlistNav={null}
     />
   )
 }

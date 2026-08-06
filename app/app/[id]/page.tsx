@@ -13,7 +13,7 @@ export default async function CifraViewPage({ params }: PageProps) {
   const token = cookieStore.get('token')?.value
   const payload = token ? verifyToken(token) : null
 
-  const [cifra, viewer] = await Promise.all([
+  const [cifra, viewer, preference] = await Promise.all([
     prisma.cifra.findUnique({
       where: { id },
       select: {
@@ -34,6 +34,12 @@ export default async function CifraViewPage({ params }: PageProps) {
           select: { viewerTheme: true },
         })
       : null,
+    payload?.userId
+      ? prisma.cifraPreference.findUnique({
+          where: { userId_cifraId: { userId: payload.userId, cifraId: id } },
+          select: { transposeOffset: true },
+        })
+      : null,
   ])
 
   if (!cifra) notFound()
@@ -42,6 +48,7 @@ export default async function CifraViewPage({ params }: PageProps) {
   const isLoggedIn = !!payload
   const isOwner = cifra.userId === payload?.userId
   const defaultIsDark = (viewer?.viewerTheme ?? 'dark') !== 'light'
+  const savedTransposeOffset = preference?.transposeOffset ?? 0
 
   return (
     <CifraViewClient
@@ -55,6 +62,8 @@ export default async function CifraViewPage({ params }: PageProps) {
       isLoggedIn={isLoggedIn}
       authorUsername={cifra.user.username}
       defaultIsDark={defaultIsDark}
+      savedTransposeOffset={savedTransposeOffset}
+      playlistNav={null}
     />
   )
 }

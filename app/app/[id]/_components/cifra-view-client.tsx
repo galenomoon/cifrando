@@ -39,6 +39,13 @@ const LIGHT = {
   ...THEME_COLORS.light,
 }
 
+type PlaylistNav = {
+  listaId: string
+  listaTitle: string
+  prevCifra: { id: string; title: string } | null
+  nextCifra: { id: string; title: string } | null
+}
+
 type Props = {
   id: string
   title: string
@@ -50,18 +57,22 @@ type Props = {
   isLoggedIn: boolean
   authorUsername: string
   defaultIsDark?: boolean
+  savedTransposeOffset: number
+  playlistNav: PlaylistNav | null
 }
 
 export function CifraViewClient({
   id, title, artist, keyName, capo, content, isOwner, isLoggedIn, authorUsername, defaultIsDark = true,
+  savedTransposeOffset, playlistNav,
 }: Props) {
   const [isDark, toggleDark] = useViewerTheme(defaultIsDark)
   const [fontSize, setFontSize] = useState(13)
-  const [transposeOffset, setTransposeOffset] = useState(0)
+  const [transposeOffset, setTransposeOffset] = useState(savedTransposeOffset)
 
   const scrollDirection = useScrollDirection()
   const headerRef = useRef<HTMLDivElement>(null)
   const [headerHeight, setHeaderHeight] = useState(50)
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     const header = headerRef.current
@@ -71,6 +82,10 @@ export function CifraViewClient({
     })
     observer.observe(header)
     return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => () => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
   }, [])
 
   const theme = isDark ? DARK : LIGHT
@@ -94,6 +109,19 @@ export function CifraViewClient({
     }),
     [content, transposeOffset, useFlats]
   )
+
+  const handleTransposeChange = useCallback((offset: number) => {
+    setTransposeOffset(offset)
+    if (!isLoggedIn) return
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = setTimeout(() => {
+      fetch(`/api/cifras/${id}/preference`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transposeOffset: offset }),
+      })
+    }, 1000)
+  }, [id, isLoggedIn])
 
   const handleExport = useCallback(async () => {
     await downloadCifraPDF(
@@ -173,7 +201,7 @@ export function CifraViewClient({
         headerHeight={headerHeight}
         onFontSizeChange={setFontSize}
         onToggleDark={toggleDark}
-        onTransposeChange={setTransposeOffset}
+        onTransposeChange={handleTransposeChange}
         onExport={handleExport}
       />
 
