@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { searchCifraClub } from '../services/cifra-club-api'
 import type { CifraClubSearchResult } from '../services/cifra-club-api'
-import { OfflineError } from '../services/offline-error'
+import { describeRequestFailure } from '../utils/describe-request-failure'
 
 export type CifraClubSearchState =
   | { status: 'idle' }
@@ -11,12 +11,6 @@ export type CifraClubSearchState =
   | { status: 'error' }
 
 export const SEARCH_DEBOUNCE_MS = 250
-
-function describeSearchFailure(error: unknown): CifraClubSearchState | null {
-  if (error instanceof DOMException && error.name === 'AbortError') return null
-  if (error instanceof OfflineError) return { status: 'offline' }
-  return { status: 'error' }
-}
 
 export function useCifraClubSearch(query: string): CifraClubSearchState {
   const [state, setState] = useState<CifraClubSearchState>({ status: 'idle' })
@@ -33,8 +27,8 @@ export function useCifraClubSearch(query: string): CifraClubSearchState {
       searchCifraClub(trimmedQuery, controller.signal)
         .then(results => setState({ status: 'results', results }))
         .catch((error: unknown) => {
-          const failureState = describeSearchFailure(error)
-          if (failureState) setState(failureState)
+          const failure = describeRequestFailure(error)
+          if (failure) setState({ status: failure })
         })
     }, SEARCH_DEBOUNCE_MS)
     return () => {

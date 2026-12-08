@@ -1,9 +1,12 @@
 import { Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
+import { useLibrarySongs } from '../hooks/use-library-songs'
 import { SidebarGroup } from './sidebar-group'
+import { SidebarSongLink } from './sidebar-song-link'
 
 export function Sidebar() {
+  const songs = useLibrarySongs()
   return (
     <aside className="hidden min-w-0 flex-col overflow-hidden border-r border-border bg-surface-secondary md:flex">
       <div className="flex items-center gap-2 px-3.5 pt-3 pb-2 font-semibold tracking-tight">
@@ -20,7 +23,10 @@ export function Sidebar() {
       </Link>
       <div className="flex-1 overflow-y-auto pb-4">
         <SidebarGroup title="Biblioteca">
-          <p className="px-3.5 py-1 text-[13px] text-text-faint">Nada salvo ainda.</p>
+          {songs?.length === 0 && <p className="px-3.5 py-1 text-[13px] text-text-faint">Nada salvo ainda.</p>}
+          {songs?.map(song => (
+            <SidebarSongLink key={song.id} songId={song.id} title={song.title} musicalKey={song.playingKey} />
+          ))}
         </SidebarGroup>
         <SidebarGroup title="Repertórios">
           <p className="px-3.5 py-1 text-[13px] text-text-faint">Nenhum repertório.</p>

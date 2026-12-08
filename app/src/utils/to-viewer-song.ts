@@ -1,0 +1,19 @@
+import type { ViewerSong } from '../components/song-viewer/viewer-song'
+import type { LibrarySong } from '../database/library-song'
+import type { PreviewSong } from '../stores/preview-songs-store'
+
+export function convertLibrarySongToViewerSong(song: LibrarySong): ViewerSong {
+  return {
+    preferenceKey: song.id,
+    title: song.title,
+    artist: song.artist,
+    originalKey: song.originalKey,
+    content: song.content,
+    sourceUrl: song.sourceUrl,
+    isSaved: true,
+  }
+}
+
+export function convertPreviewSongToViewerSong(song: PreviewSong): ViewerSong {
+  return { ...song, preferenceKey: song.sourceUrl, isSaved: false }
+}
