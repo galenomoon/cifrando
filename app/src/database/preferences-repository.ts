@@ -1,3 +1,4 @@
+import { readMonotonicTime } from '../utils/read-monotonic-time'
 import { DEFAULT_PREFERENCE } from '../constants/default-preference'
 import { database } from './cifrando-database'
 import type { SongPreference } from './song-preference'
@@ -18,13 +19,13 @@ function resolveChanges(update: PreferenceUpdate, current: SongPreference): Pref
 export function updatePreference(songId: string, update: PreferenceUpdate) {
   return database.transaction('rw', database.preferences, async () => {
     const currentPreference = await readPreference(songId)
-    await database.preferences.put({ ...currentPreference, ...resolveChanges(update, currentPreference), updatedAt: Date.now(), dirty: 1 })
+    await database.preferences.put({ ...currentPreference, ...resolveChanges(update, currentPreference), updatedAt: readMonotonicTime(), dirty: 1 })
   })
 }
 
 export async function movePreference(fromKey: string, toKey: string) {
   const storedPreference = await database.preferences.get(fromKey)
   if (!storedPreference) return
-  await database.preferences.put({ ...storedPreference, songId: toKey, updatedAt: Date.now(), dirty: 1 })
+  await database.preferences.put({ ...storedPreference, songId: toKey, updatedAt: readMonotonicTime(), dirty: 1 })
   await database.preferences.delete(fromKey)
 }

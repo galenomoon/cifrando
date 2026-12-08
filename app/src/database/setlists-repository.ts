@@ -1,3 +1,4 @@
+import { readMonotonicTime } from '../utils/read-monotonic-time'
 import { generatePositionAfter, generatePositionBetween } from '@cifrando/core'
 import { database } from './cifrando-database'
 import { recordDeletions } from './record-deletions'
@@ -23,15 +24,15 @@ export function listSetlistItems(setlistId: string) {
 }
 
 function touchSetlist(setlistId: string) {
-  return database.setlists.update(setlistId, { updatedAt: Date.now(), dirty: 1 })
+  return database.setlists.update(setlistId, { updatedAt: readMonotonicTime(), dirty: 1 })
 }
 
 function buildSetlistItem(fields: NewSetlistItem): SetlistItem {
-  return { ...fields, id: crypto.randomUUID(), updatedAt: Date.now(), dirty: 1 }
+  return { ...fields, id: crypto.randomUUID(), updatedAt: readMonotonicTime(), dirty: 1 }
 }
 
 function markItemChanged<Changes extends object>(changes: Changes) {
-  return { ...changes, updatedAt: Date.now(), dirty: 1 as const }
+  return { ...changes, updatedAt: readMonotonicTime(), dirty: 1 as const }
 }
 
 async function findLastPosition(setlistId: string) {
@@ -40,14 +41,14 @@ async function findLastPosition(setlistId: string) {
 }
 
 export async function createSetlist(name = DEFAULT_SETLIST_NAME): Promise<Setlist> {
-  const now = Date.now()
+  const now = readMonotonicTime()
   const setlist: Setlist = { id: crypto.randomUUID(), name, eventDate: null, notes: '', createdAt: now, updatedAt: now, dirty: 1 }
   await database.setlists.add(setlist)
   return setlist
 }
 
 export async function updateSetlist(setlistId: string, changes: SetlistChanges) {
-  await database.setlists.update(setlistId, { ...changes, updatedAt: Date.now(), dirty: 1 })
+  await database.setlists.update(setlistId, { ...changes, updatedAt: readMonotonicTime(), dirty: 1 })
 }
 
 export function deleteSetlist(setlistId: string) {
@@ -64,7 +65,7 @@ export function duplicateSetlist(setlistId: string): Promise<Setlist> {
   return database.transaction('rw', database.setlists, database.setlistItems, async () => {
     const original = await database.setlists.get(setlistId)
     if (!original) throw new Error('Repertório não encontrado para duplicar')
-    const now = Date.now()
+    const now = readMonotonicTime()
     const copy: Setlist = { ...original, id: crypto.randomUUID(), name: `${original.name} (cópia)`, createdAt: now, updatedAt: now, dirty: 1 }
     const items = await listSetlistItems(setlistId)
     await database.setlists.add(copy)

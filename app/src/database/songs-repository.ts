@@ -1,3 +1,4 @@
+import { readMonotonicTime } from '../utils/read-monotonic-time'
 import { database } from './cifrando-database'
 import type { LibrarySong } from './library-song'
 import { movePreference } from './preferences-repository'
@@ -20,7 +21,7 @@ export function listSongsByTitle() {
 export async function saveImportedSong(input: ImportedSongInput): Promise<LibrarySong> {
   const existingSong = await findSongBySourceUrl(input.sourceUrl)
   if (existingSong) return existingSong
-  const now = Date.now()
+  const now = readMonotonicTime()
   const song: LibrarySong = { ...input, id: crypto.randomUUID(), origin: 'import', forkOfId: null, needsContent: 0, savedAt: now, updatedAt: now, dirty: 1 }
   await database.transaction('rw', database.songs, database.preferences, async () => {
     await database.songs.add(song)
