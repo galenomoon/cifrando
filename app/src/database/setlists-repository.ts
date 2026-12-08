@@ -1,8 +1,10 @@
 import { generatePositionAfter, generatePositionBetween } from '@cifrando/core'
 import { database } from './cifrando-database'
+import { recordDeletions } from './record-deletions'
 import type { Setlist, SetlistItem } from './setlist'
 
 export type SetlistChanges = Partial<Pick<Setlist, 'name' | 'eventDate' | 'notes'>>
+type NewSetlistItem = Omit<SetlistItem, 'id' | 'updatedAt' | 'dirty'>
 export type SetlistItemChanges = Partial<Pick<SetlistItem, 'label' | 'note' | 'transposeOverride'>>
 export type AddSongResult = 'added' | 'already-in-setlist'
 
@@ -21,7 +23,15 @@ export function listSetlistItems(setlistId: string) {
 }
 
 function touchSetlist(setlistId: string) {
-  return database.setlists.update(setlistId, { updatedAt: Date.now() })
+  return database.setlists.update(setlistId, { updatedAt: Date.now(), dirty: 1 })
+}
+
+function buildSetlistItem(fields: NewSetlistItem): SetlistItem {
+  return { ...fields, id: crypto.randomUUID(), updatedAt: Date.now(), dirty: 1 }
+}
+
+function markItemChanged<Changes extends object>(changes: Changes) {
+  return { ...changes, updatedAt: Date.now(), dirty: 1 as const }
 }
 
 async function findLastPosition(setlistId: string) {
@@ -31,19 +41,22 @@ async function findLastPosition(setlistId: string) {
 
 export async function createSetlist(name = DEFAULT_SETLIST_NAME): Promise<Setlist> {
   const now = Date.now()
-  const setlist: Setlist = { id: crypto.randomUUID(), name, eventDate: null, notes: '', createdAt: now, updatedAt: now }
+  const setlist: Setlist = { id: crypto.randomUUID(), name, eventDate: null, notes: '', createdAt: now, updatedAt: now, dirty: 1 }
   await database.setlists.add(setlist)
   return setlist
 }
 
 export async function updateSetlist(setlistId: string, changes: SetlistChanges) {
-  await database.setlists.update(setlistId, { ...changes, updatedAt: Date.now() })
+  await database.setlists.update(setlistId, { ...changes, updatedAt: Date.now(), dirty: 1 })
 }
 
 export function deleteSetlist(setlistId: string) {
-  return database.transaction('rw', database.setlists, database.setlistItems, async () => {
-    await database.setlistItems.where('setlistId').equals(setlistId).delete()
+  return database.transaction('rw', [database.setlists, database.setlistItems, database.deletions], async () => {
+    const itemIds = (await database.setlistItems.where('setlistId').equals(setlistId).primaryKeys()) as string[]
+    await database.setlistItems.bulkDelete(itemIds)
     await database.setlists.delete(setlistId)
+    await recordDeletions('setlist', [setlistId])
+    await recordDeletions('setlistItem', itemIds)
   })
 }
 
@@ -52,10 +65,10 @@ export function duplicateSetlist(setlistId: string): Promise<Setlist> {
     const original = await database.setlists.get(setlistId)
     if (!original) throw new Error('Repertório não encontrado para duplicar')
     const now = Date.now()
-    const copy: Setlist = { ...original, id: crypto.randomUUID(), name: `${original.name} (cópia)`, createdAt: now, updatedAt: now }
+    const copy: Setlist = { ...original, id: crypto.randomUUID(), name: `${original.name} (cópia)`, createdAt: now, updatedAt: now, dirty: 1 }
     const items = await listSetlistItems(setlistId)
     await database.setlists.add(copy)
-    await database.setlistItems.bulkAdd(items.map(item => ({ ...item, id: crypto.randomUUID(), setlistId: copy.id })))
+    await database.setlistItems.bulkAdd(items.map(item => ({ ...item, id: crypto.randomUUID(), setlistId: copy.id, updatedAt: now, dirty: 1 as const })))
     return copy
   })
 }
@@ -64,16 +77,17 @@ export function addSongToSetlist(setlistId: string, songId: string): Promise<Add
   return database.transaction('rw', database.setlists, database.setlistItems, async () => {
     const existingItem = await database.setlistItems.where({ setlistId, songId }).first()
     if (existingItem) return 'already-in-setlist'
-    await database.setlistItems.add({
-      id: crypto.randomUUID(),
-      setlistId,
-      position: generatePositionAfter(await findLastPosition(setlistId)),
-      kind: 'song',
-      songId,
-      label: '',
-      note: '',
-      transposeOverride: null,
-    })
+    await database.setlistItems.add(
+      buildSetlistItem({
+        setlistId,
+        position: generatePositionAfter(await findLastPosition(setlistId)),
+        kind: 'song',
+        songId,
+        label: '',
+        note: '',
+        transposeOverride: null,
+      }),
+    )
     await touchSetlist(setlistId)
     return 'added'
   })
@@ -81,26 +95,30 @@ export function addSongToSetlist(setlistId: string, songId: string): Promise<Add
 
 export function addBreakToSetlist(setlistId: string, label: string) {
   return database.transaction('rw', database.setlists, database.setlistItems, async () => {
-    await database.setlistItems.add({
-      id: crypto.randomUUID(),
-      setlistId,
-      position: generatePositionAfter(await findLastPosition(setlistId)),
-      kind: 'break',
-      songId: null,
-      label,
-      note: '',
-      transposeOverride: null,
-    })
+    await database.setlistItems.add(
+      buildSetlistItem({
+        setlistId,
+        position: generatePositionAfter(await findLastPosition(setlistId)),
+        kind: 'break',
+        songId: null,
+        label,
+        note: '',
+        transposeOverride: null,
+      }),
+    )
     await touchSetlist(setlistId)
   })
 }
 
 export async function updateSetlistItem(itemId: string, changes: SetlistItemChanges) {
-  await database.setlistItems.update(itemId, changes)
+  await database.setlistItems.update(itemId, markItemChanged(changes))
 }
 
 export function removeSetlistItem(itemId: string) {
-  return database.setlistItems.delete(itemId)
+  return database.transaction('rw', database.setlistItems, database.deletions, async () => {
+    await database.setlistItems.delete(itemId)
+    await recordDeletions('setlistItem', [itemId])
+  })
 }
 
 export function moveSetlistItem(itemId: string, targetIndex: number) {
@@ -110,7 +128,7 @@ export function moveSetlistItem(itemId: string, targetIndex: number) {
     const otherItems = (await listSetlistItems(item.setlistId)).filter(other => other.id !== itemId)
     const before = otherItems[targetIndex - 1]?.position ?? null
     const after = otherItems[targetIndex]?.position ?? null
-    await database.setlistItems.update(itemId, { position: generatePositionBetween(before, after) })
+    await database.setlistItems.update(itemId, markItemChanged({ position: generatePositionBetween(before, after) }))
   })
 }
 
@@ -124,6 +142,6 @@ export function shiftSetlistItemTranspose(itemId: string, semitones: number, son
     const item = await database.setlistItems.get(itemId)
     if (!item) return
     const currentOffset = item.transposeOverride ?? songTransposeOffset
-    await database.setlistItems.update(itemId, { transposeOverride: currentOffset + semitones })
+    await database.setlistItems.update(itemId, markItemChanged({ transposeOverride: currentOffset + semitones }))
   })
 }

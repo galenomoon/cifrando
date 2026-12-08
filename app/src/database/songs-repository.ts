@@ -1,8 +1,9 @@
 import { database } from './cifrando-database'
 import type { LibrarySong } from './library-song'
 import { movePreference } from './preferences-repository'
+import { recordDeletions } from './record-deletions'
 
-export type ImportedSongInput = Pick<LibrarySong, 'sourceUrl' | 'title' | 'artist' | 'originalKey' | 'content'>
+export type ImportedSongInput = Pick<LibrarySong, 'title' | 'artist' | 'originalKey' | 'content'> & { sourceUrl: string }
 
 export function findSongById(songId: string) {
   return database.songs.get(songId)
@@ -20,7 +21,7 @@ export async function saveImportedSong(input: ImportedSongInput): Promise<Librar
   const existingSong = await findSongBySourceUrl(input.sourceUrl)
   if (existingSong) return existingSong
   const now = Date.now()
-  const song: LibrarySong = { ...input, id: crypto.randomUUID(), origin: 'import', savedAt: now, updatedAt: now }
+  const song: LibrarySong = { ...input, id: crypto.randomUUID(), origin: 'import', forkOfId: null, needsContent: 0, savedAt: now, updatedAt: now, dirty: 1 }
   await database.transaction('rw', database.songs, database.preferences, async () => {
     await database.songs.add(song)
     await movePreference(input.sourceUrl, song.id)
@@ -29,9 +30,13 @@ export async function saveImportedSong(input: ImportedSongInput): Promise<Librar
 }
 
 export function deleteSong(songId: string) {
-  return database.transaction('rw', database.songs, database.preferences, database.setlistItems, async () => {
+  return database.transaction('rw', [database.songs, database.preferences, database.setlistItems, database.deletions], async () => {
+    const removedItemIds = (await database.setlistItems.where('songId').equals(songId).primaryKeys()) as string[]
     await database.songs.delete(songId)
     await database.preferences.delete(songId)
-    await database.setlistItems.where('songId').equals(songId).delete()
+    await database.setlistItems.bulkDelete(removedItemIds)
+    await recordDeletions('song', [songId])
+    await recordDeletions('preference', [songId])
+    await recordDeletions('setlistItem', removedItemIds)
   })
 }

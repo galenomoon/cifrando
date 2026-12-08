@@ -4,7 +4,7 @@ export type ViewerSong = {
   artist: string
   originalKey: string
   content: string
-  sourceUrl: string
+  sourceUrl: string | null
   isSaved: boolean
   setlistItemId: string | null
 }

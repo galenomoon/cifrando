@@ -1,6 +1,6 @@
 import type { SongPreference } from '../database/song-preference'
 
-export const DEFAULT_PREFERENCE: Omit<SongPreference, 'songId'> = {
+export const DEFAULT_PREFERENCE: Omit<SongPreference, 'songId' | 'updatedAt' | 'dirty'> = {
   transposeOffset: 0,
   capo: 0,
   fontSize: 15,

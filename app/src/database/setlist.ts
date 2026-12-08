@@ -1,4 +1,5 @@
 import type { SetlistItemKind } from '@cifrando/core'
+import type { DirtyFlag } from './library-song'
 
 export type Setlist = {
   id: string
@@ -7,6 +8,7 @@ export type Setlist = {
   notes: string
   createdAt: number
   updatedAt: number
+  dirty: DirtyFlag
 }
 
 export type SetlistItem = {
@@ -18,4 +20,6 @@ export type SetlistItem = {
   label: string
   note: string
   transposeOverride: number | null
+  updatedAt: number
+  dirty: DirtyFlag
 }

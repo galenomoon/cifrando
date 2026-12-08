@@ -1,4 +1,7 @@
-export type ColumnMode = 'one' | 'two' | 'auto'
+import type { ColumnMode } from '@cifrando/core'
+import type { DirtyFlag } from './library-song'
+
+export type { ColumnMode }
 
 export type SongPreference = {
   songId: string
@@ -8,4 +11,6 @@ export type SongPreference = {
   columns: ColumnMode
   simplify: boolean
   scrollSpeed: number
+  updatedAt: number
+  dirty: DirtyFlag
 }
