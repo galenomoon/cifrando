@@ -14,8 +14,8 @@
 /coverage
 
 # next.js
-/.next/
-/out/
+/api/.next/
+/api/out/
 
 # production
 /build
@@ -41,9 +41,14 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-/app/generated/prisma
+/api/app/generated/prisma
 
 # service worker generated files
-public/sw.js
-public/workbox-*.js
-public/swe-worker-*.js
+api/public/sw.js
+api/public/workbox-*.js
+api/public/swe-worker-*.js
+
+# v2
+/app/dist
+/api/public/v2
+.swc
