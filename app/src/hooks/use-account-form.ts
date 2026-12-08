@@ -53,8 +53,9 @@ export function useAccountForm<Values extends Record<string, string>>({ initialV
       await submit(values)
       onSuccess()
     } catch (error) {
-      if (error instanceof AccountRequestError) setServerErrors(error.fieldErrors)
-      setFormError(describeSubmitFailure(error))
+      const fieldErrors = error instanceof AccountRequestError ? error.fieldErrors : {}
+      setServerErrors(fieldErrors)
+      if (Object.keys(fieldErrors).length === 0) setFormError(describeSubmitFailure(error))
     }
     setIsSubmitting(false)
   }

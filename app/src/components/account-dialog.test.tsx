@@ -66,7 +66,7 @@ describe('Conta', () => {
     await userEvent.type(within(dialog).getByLabelText('Nome artístico'), 'Ana')
     await userEvent.type(within(dialog).getByLabelText('Senha'), 'segredo123')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Criar conta' }))
-    expect(await within(dialog).findAllByText('Este email já tem conta: use “Entrar” com ele')).not.toHaveLength(0)
+    expect(await within(dialog).findAllByText('Este email já tem conta: use “Entrar” com ele')).toHaveLength(1)
     expect(await readSession()).toBeNull()
   })
 
