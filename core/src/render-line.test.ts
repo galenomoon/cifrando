@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { renderSheetLine } from './render-line'
+import { renderChord, renderSheetLine } from './render-line'
 
 const NO_CHANGES = { semitones: 0, useFlats: false, simplify: false }
 
@@ -22,5 +22,11 @@ describe('renderSheetLine', () => {
 
   it('não mexe em letra', () => {
     expect(renderSheetLine('Am I wrong', { ...NO_CHANGES, semitones: 2 })).toEqual({ type: 'lyric', text: 'Am I wrong' })
+  })
+})
+
+describe('renderChord', () => {
+  it('transpõe e simplifica um acorde', () => {
+    expect(renderChord('Am7(9)', { semitones: 2, useFlats: false, simplify: true })).toBe('Bm')
   })
 })

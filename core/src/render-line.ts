@@ -14,7 +14,7 @@ export type RenderedLine = {
   text: string
 }
 
-function renderChord(chord: string, options: RenderLineOptions): string {
+export function renderChord(chord: string, options: RenderLineOptions): string {
   const transposedChord = transposeChord(chord, options.semitones, options.useFlats)
   if (!options.simplify) return transposedChord
   return simplifyChord(transposedChord)
