@@ -1,3 +1,4 @@
+import { buildApiUrl } from './api-origin'
 import { OfflineError } from './offline-error'
 
 export type CifraClubSearchResult = {
@@ -35,7 +36,7 @@ async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 
 export async function searchCifraClub(query: string, signal?: AbortSignal): Promise<CifraClubSearchResult[]> {
   const params = new URLSearchParams({ q: query })
-  const body = await fetchJson<{ docs: SearchResponseDocument[] }>(`/api/search/cifra-club?${params}`, signal)
+  const body = await fetchJson<{ docs: SearchResponseDocument[] }>(buildApiUrl(`/api/search/cifra-club?${params}`), signal)
   return body.docs.map(document => ({
     title: document.txt,
     artist: document.art,
@@ -47,5 +48,5 @@ export async function searchCifraClub(query: string, signal?: AbortSignal): Prom
 
 export function importCifraClubSong(url: string, signal?: AbortSignal): Promise<CifraClubSong> {
   const params = new URLSearchParams({ url })
-  return fetchJson<CifraClubSong>(`/api/import/cifra-club?${params}`, signal)
+  return fetchJson<CifraClubSong>(buildApiUrl(`/api/import/cifra-club?${params}`), signal)
 }

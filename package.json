@@ -11,7 +11,8 @@
     "build:app": "npm run build -w app",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present"
+    "lint": "npm run lint --workspaces --if-present",
+    "release:apk": "./scripts/release-apk.sh"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

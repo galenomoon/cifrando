@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# android gerado pelo Capacitor (scripts/prepare-android.mjs)
+/android
