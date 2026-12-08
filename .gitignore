@@ -52,3 +52,4 @@ api/public/swe-worker-*.js
 /app/dist
 /api/public/v2
 .swc
+coverage/
