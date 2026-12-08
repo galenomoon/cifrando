@@ -1,6 +1,6 @@
-import { describePlayback, listChords, renderChord } from '@cifrando/core'
+import { listChords, renderChord } from '@cifrando/core'
 import { useMemo } from 'react'
-import { useSongPreference } from '../hooks/use-song-preference'
+import { useSongSettings } from '../hooks/use-song-settings'
 import { ChordDiagram } from './chord-diagram'
 import type { ViewerSong } from './song-viewer/viewer-song'
 
@@ -11,10 +11,10 @@ type SongInspectorProps = {
 const HEADING_CLASS_NAME = 'mt-5 mb-2 text-[11px] font-semibold tracking-wider text-text-faint uppercase first:mt-0.5'
 
 export function SongInspector({ song }: SongInspectorProps) {
-  const { preference } = useSongPreference(song.preferenceKey)
+  const settings = useSongSettings(song)
   const originalChords = useMemo(() => listChords(song.content), [song.content])
-  if (!preference) return null
-  const playback = describePlayback(song.originalKey, preference.transposeOffset, preference.capo)
+  if (!settings) return null
+  const { preference, playback, isShowKey } = settings
   const renderOptions = { semitones: playback.shapeSemitones, useFlats: playback.useFlats, simplify: preference.simplify }
   const shownChords = [...new Set(originalChords.map(chord => renderChord(chord, renderOptions)))]
 
@@ -25,7 +25,10 @@ export function SongInspector({ song }: SongInspectorProps) {
         <dt className="text-text-faint">Original</dt>
         <dd className="font-mono text-[12.5px]">{song.originalKey || '—'}</dd>
         <dt className="text-text-faint">Tocando</dt>
-        <dd className="font-mono text-[12.5px]">{playback.playingKey || '—'}</dd>
+        <dd className="font-mono text-[12.5px]">
+          {playback.playingKey || '—'}
+          {isShowKey && <span className="font-sans text-text-faint"> · do show</span>}
+        </dd>
         <dt className="text-text-faint">Capo</dt>
         <dd className="font-mono text-[12.5px]">{preference.capo > 0 ? `${preference.capo}ª casa` : 'sem'}</dd>
         <dt className="text-text-faint">Origem</dt>

@@ -118,3 +118,12 @@ export async function countSetlistsWithSong(songId: string) {
   const items = await database.setlistItems.where('songId').equals(songId).toArray()
   return new Set(items.map(item => item.setlistId)).size
 }
+
+export function shiftSetlistItemTranspose(itemId: string, semitones: number, songTransposeOffset: number) {
+  return database.transaction('rw', database.setlistItems, async () => {
+    const item = await database.setlistItems.get(itemId)
+    if (!item) return
+    const currentOffset = item.transposeOverride ?? songTransposeOffset
+    await database.setlistItems.update(itemId, { transposeOverride: currentOffset + semitones })
+  })
+}

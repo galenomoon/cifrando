@@ -11,9 +11,14 @@ export function convertLibrarySongToViewerSong(song: LibrarySong): ViewerSong {
     content: song.content,
     sourceUrl: song.sourceUrl,
     isSaved: true,
+    setlistItemId: null,
   }
 }
 
+export function convertSetlistSongToViewerSong(song: LibrarySong, setlistItemId: string): ViewerSong {
+  return { ...convertLibrarySongToViewerSong(song), setlistItemId }
+}
+
 export function convertPreviewSongToViewerSong(song: PreviewSong): ViewerSong {
-  return { ...song, preferenceKey: song.sourceUrl, isSaved: false }
+  return { ...song, preferenceKey: song.sourceUrl, isSaved: false, setlistItemId: null }
 }

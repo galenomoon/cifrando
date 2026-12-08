@@ -1,11 +1,9 @@
-import { describePlayback } from '@cifrando/core'
 import { PanelRight } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
-import type { PreferenceUpdate } from '../../database/preferences-repository'
-import type { SongPreference } from '../../database/song-preference'
 import { useAutoScroll } from '../../hooks/use-auto-scroll'
+import { useSongSettings } from '../../hooks/use-song-settings'
 import { toggleInspectorVisibility } from '../../stores/inspector-visibility-store'
 import { PageContainer } from '../page-container'
 import { ChordDiagramPopover } from './chord-diagram-popover'
@@ -16,9 +14,8 @@ import type { ViewerSong } from './viewer-song'
 
 type SongViewerProps = {
   song: ViewerSong
-  preference: SongPreference
-  onPreferenceChange: (update: PreferenceUpdate) => void
   actions: ReactNode
+  contextBar?: ReactNode
 }
 
 type SelectedChord = {
@@ -26,16 +23,18 @@ type SelectedChord = {
   anchorRect: DOMRect
 }
 
-export function SongViewer({ song, preference, onPreferenceChange, actions }: SongViewerProps) {
+export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
   const viewerRef = useRef<HTMLDivElement>(null)
   const [selectedChord, setSelectedChord] = useState<SelectedChord | null>(null)
-  const { isScrolling, toggleAutoScroll } = useAutoScroll(viewerRef, preference.scrollSpeed)
-  const playback = describePlayback(song.originalKey, preference.transposeOffset, preference.capo)
+  const settings = useSongSettings(song)
+  const { isScrolling, toggleAutoScroll } = useAutoScroll(viewerRef, settings?.preference.scrollSpeed ?? 1)
   const closeChordPopover = useCallback(() => setSelectedChord(null), [])
   const selectChord = useCallback(
     (chord: string, element: HTMLElement) => setSelectedChord({ chord, anchorRect: element.getBoundingClientRect() }),
     [],
   )
+  if (!settings) return <div ref={viewerRef} />
+  const { preference, playback } = settings
 
   return (
     <div ref={viewerRef}>
@@ -63,14 +62,8 @@ export function SongViewer({ song, preference, onPreferenceChange, actions }: So
       </PageContainer>
       <div className="sticky top-0 z-10 border-b border-border bg-surface">
         <div className="mx-auto w-full max-w-6xl px-4 md:px-10">
-          <SongControls
-            originalKey={song.originalKey}
-            preference={preference}
-            playback={playback}
-            onPreferenceChange={onPreferenceChange}
-            isAutoScrolling={isScrolling}
-            onToggleAutoScroll={toggleAutoScroll}
-          />
+          {contextBar}
+          <SongControls originalKey={song.originalKey} settings={settings} isAutoScrolling={isScrolling} onToggleAutoScroll={toggleAutoScroll} />
           <SectionChips content={song.content} />
         </div>
       </div>

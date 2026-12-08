@@ -6,4 +6,5 @@ export type ViewerSong = {
   content: string
   sourceUrl: string
   isSaved: boolean
+  setlistItemId: string | null
 }
