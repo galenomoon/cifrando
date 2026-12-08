@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detectUseFlats, shiftNote, transposeChordLine } from './transpose'
+import { detectUseFlats, findNoteIndex, shiftNote, transposeChord, transposeChordLine } from './transpose'
 
 describe('shiftNote', () => {
   it('sobe com sustenido', () => {
@@ -38,8 +38,20 @@ describe('transposeChordLine', () => {
     expect(transposeChordLine('Am  G', 0, false)).toBe('Am  G')
   })
 
-  it('transpõe raiz, qualidade e baixo', () => {
-    expect(transposeChordLine('Am  G/B  Dsus4', 2, false)).toBe('Bm  A/C#  Esus4')
+  it('transpõe raiz, qualidade e baixo mantendo cada acorde na coluna original', () => {
+    expect(transposeChordLine('Am  G/B  Dsus4', 2, false)).toBe('Bm  A/C# Esus4')
+  })
+
+  it('não desloca os acordes seguintes quando um acorde cresce', () => {
+    expect(transposeChordLine('C       G       Am', 1, false)).toBe('C#      G#      A#m')
+  })
+
+  it('mantém ao menos um espaço quando não há folga', () => {
+    expect(transposeChordLine('C G', 1, false)).toBe('C# G#')
+  })
+
+  it('preserva o recuo inicial', () => {
+    expect(transposeChordLine('    Am', 2, false)).toBe('    Bm')
   })
 
   it('preserva os espaços entre acordes', () => {
@@ -52,5 +64,26 @@ describe('transposeChordLine', () => {
 
   it('mantém o token quando a raiz não é nota', () => {
     expect(transposeChordLine('C  H7', 2, false)).toBe('D  H7')
+  })
+})
+
+describe('transposeChord', () => {
+  it('transpõe acorde com baixo', () => {
+    expect(transposeChord('D/F#', -2, true)).toBe('C/E')
+  })
+
+  it('mantém a qualidade do acorde', () => {
+    expect(transposeChord('Am7(9)', 3, false)).toBe('Cm7(9)')
+  })
+})
+
+describe('findNoteIndex', () => {
+  it('acha sustenido e bemol', () => {
+    expect(findNoteIndex('C#')).toBe(1)
+    expect(findNoteIndex('Db')).toBe(1)
+  })
+
+  it('devolve -1 para o que não é nota', () => {
+    expect(findNoteIndex('H')).toBe(-1)
   })
 })

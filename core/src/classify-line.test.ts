@@ -10,6 +10,10 @@ describe('classifyLine', () => {
     expect(classifyLine('G/B  Dsus4  E7  F#m')).toBe('chord')
   })
 
+  it('reconhece acordes com extensões entre parênteses', () => {
+    expect(classifyLine('Am7(9)  C7(b9)  D7(9/11)')).toBe('chord')
+  })
+
   it('reconhece letra', () => {
     expect(classifyLine('Quando eu era criança')).toBe('lyric')
   })
