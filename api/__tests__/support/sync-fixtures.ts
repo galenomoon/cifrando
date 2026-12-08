@@ -12,7 +12,8 @@ export async function registerUser(username: string) {
 }
 
 export async function runSync(token: string, cursor: number | null, changes: Partial<SyncChanges> = {}) {
-  const response = await sync(buildJsonRequest('/api/sync', { cursor, changes: { ...createEmptySyncChanges(), ...changes } }, token))
+  const { setlistSongs: _setlistSongs, ...pushableChanges } = { ...createEmptySyncChanges(), ...changes }
+  const response = await sync(buildJsonRequest('/api/sync', { cursor, changes: pushableChanges }, token))
   return { status: response.status, body: await response.json() }
 }
 
@@ -38,9 +39,9 @@ export function buildPreference(overrides: Partial<SyncPreference> = {}): SyncPr
 }
 
 export function buildSetlist(overrides: Partial<SyncSetlist> = {}): SyncSetlist {
-  return { id: 'setlist-1', name: 'Bar do Zé', eventDate: '2026-12-14', notes: '', createdAt: 1000, updatedAt: 1000, ...overrides }
+  return { id: 'setlist-1', name: 'Bar do Zé', eventDate: '2026-12-14', notes: '', createdAt: 1000, updatedAt: 1000, role: 'owner', members: [], ...overrides }
 }
 
 export function buildSetlistItem(overrides: Partial<SyncSetlistItem> = {}): SyncSetlistItem {
-  return { id: 'item-1', setlistId: 'setlist-1', position: 'V', kind: 'song', songId: 'song-1', label: '', note: '', transposeOverride: null, updatedAt: 1000, ...overrides }
+  return { id: 'item-1', setlistId: 'setlist-1', position: 'V', kind: 'song', songId: 'song-1', label: '', note: '', transposeOverride: null, addedById: null, updatedAt: 1000, ...overrides }
 }

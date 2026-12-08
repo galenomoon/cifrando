@@ -38,6 +38,8 @@ const setlistSchema = z.object({
   notes: z.string().max(5000),
   createdAt: timestamp,
   updatedAt: timestamp,
+  role: z.enum(['owner', 'editor', 'viewer']).optional(),
+  members: z.array(z.unknown()).optional(),
 })
 
 const setlistItemSchema = z.object({
@@ -49,6 +51,7 @@ const setlistItemSchema = z.object({
   label: shortText,
   note: shortText,
   transposeOverride: z.number().int().min(-48).max(48).nullable(),
+  addedById: identifier.nullable().optional(),
   updatedAt: timestamp,
 })
 
@@ -68,3 +71,5 @@ export const syncRequestSchema = z.object({
     deletions: z.array(deletionSchema).max(MAX_ITEMS_PER_KIND),
   }),
 })
+
+export type SyncPushChanges = z.infer<typeof syncRequestSchema>['changes']

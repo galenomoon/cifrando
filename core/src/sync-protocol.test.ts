@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canPublishSong, countSyncChanges, createEmptySyncChanges, isIncomingNewer, stripImportedContent } from './sync-protocol'
+import { canEditSetlist, canManageSetlistMembers, canPublishSong, countSyncChanges, createEmptySyncChanges, isIncomingNewer, stripImportedContent } from './sync-protocol'
 import type { SyncSong } from './sync-protocol'
 
 const IMPORTED_SONG: SyncSong = {
@@ -54,5 +54,18 @@ describe('canPublishSong', () => {
     expect(canPublishSong('own')).toBe(true)
     expect(canPublishSong('fork')).toBe(false)
     expect(canPublishSong('import')).toBe(false)
+  })
+})
+
+describe('permissões do repertório', () => {
+  it('dono e quem edita alteram, quem só lê não', () => {
+    expect(canEditSetlist('owner')).toBe(true)
+    expect(canEditSetlist('editor')).toBe(true)
+    expect(canEditSetlist('viewer')).toBe(false)
+  })
+
+  it('só o dono gerencia pessoas', () => {
+    expect(canManageSetlistMembers('owner')).toBe(true)
+    expect(canManageSetlistMembers('editor')).toBe(false)
   })
 })

@@ -19,8 +19,10 @@ describeWithDatabase('sync', () => {
     const otherDevice = await runSync(token, null)
     expect(otherDevice.body.changes.songs).toEqual([buildSong({ content: null })])
     expect(otherDevice.body.changes.preferences).toEqual([buildPreference()])
-    expect(otherDevice.body.changes.setlists).toEqual([buildSetlist()])
-    expect(otherDevice.body.changes.setlistItems).toEqual([buildSetlistItem()])
+    expect(otherDevice.body.changes.setlists).toEqual([
+      buildSetlist({ members: [{ userId: expect.any(String), username: 'ana', artistName: 'ana', role: 'owner' }] }),
+    ])
+    expect(otherDevice.body.changes.setlistItems).toEqual([buildSetlistItem({ addedById: expect.any(String) })])
   })
 
   it('nunca guarda o texto de uma cifra do Cifra Club, mas guarda o de música própria', async () => {

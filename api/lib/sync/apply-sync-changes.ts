@@ -1,12 +1,14 @@
-import { canPublishSong, isIncomingNewer, stripImportedContent } from '@cifrando/core'
-import type { SyncChanges, SyncDeletion } from '@cifrando/core'
+import { canEditSetlist, canPublishSong, isIncomingNewer, stripImportedContent } from '@cifrando/core'
+import type { SyncDeletion } from '@cifrando/core'
 import type { Prisma } from '@/app/generated/prisma/client'
 import { prisma } from '../prisma'
+import { readSetlistRole, readSetlistRoles } from '../setlists/setlist-access'
 import { indexById, readRecordVersion } from './record-version'
+import type { SyncPushChanges } from './sync-request-schema'
 
 type Transaction = Prisma.TransactionClient
 
-async function applySongs(transaction: Transaction, userId: string, songs: SyncChanges['songs']) {
+async function applySongs(transaction: Transaction, userId: string, songs: SyncPushChanges['songs']) {
   const existingById = indexById(await transaction.librarySong.findMany({ where: { id: { in: songs.map(song => song.id) } } }))
   for (const incomingSong of songs) {
     const existing = existingById.get(incomingSong.id)
@@ -30,7 +32,7 @@ async function applySongs(transaction: Transaction, userId: string, songs: SyncC
   }
 }
 
-async function applyPreferences(transaction: Transaction, userId: string, preferences: SyncChanges['preferences']) {
+async function applyPreferences(transaction: Transaction, userId: string, preferences: SyncPushChanges['preferences']) {
   const existingPreferences = await transaction.songPreference.findMany({ where: { userId, songId: { in: preferences.map(preference => preference.songId) } } })
   const existingBySongId = new Map(existingPreferences.map(preference => [preference.songId, preference]))
   for (const preference of preferences) {
@@ -53,11 +55,14 @@ async function applyPreferences(transaction: Transaction, userId: string, prefer
   }
 }
 
-async function applySetlists(transaction: Transaction, userId: string, setlists: SyncChanges['setlists']) {
-  const existingById = indexById(await transaction.setlist.findMany({ where: { id: { in: setlists.map(setlist => setlist.id) } } }))
+async function applySetlists(transaction: Transaction, userId: string, setlists: SyncPushChanges['setlists']) {
+  const setlistIds = setlists.map(setlist => setlist.id)
+  const existingById = indexById(await transaction.setlist.findMany({ where: { id: { in: setlistIds } } }))
+  const roles = await readSetlistRoles(transaction, userId, setlistIds)
   for (const setlist of setlists) {
     const existing = existingById.get(setlist.id)
-    if (existing && existing.ownerId !== userId) continue
+    const role = roles.get(setlist.id)
+    if (existing && (!role || !canEditSetlist(role))) continue
     if (!isIncomingNewer(setlist.updatedAt, readRecordVersion(existing))) continue
     const data = {
       name: setlist.name,
@@ -71,14 +76,13 @@ async function applySetlists(transaction: Transaction, userId: string, setlists:
   }
 }
 
-async function applySetlistItems(transaction: Transaction, userId: string, items: SyncChanges['setlistItems']) {
-  const ownedSetlistIds = new Set(
-    (await transaction.setlist.findMany({ where: { ownerId: userId, id: { in: items.map(item => item.setlistId) } }, select: { id: true } })).map(setlist => setlist.id),
-  )
+async function applySetlistItems(transaction: Transaction, userId: string, items: SyncPushChanges['setlistItems']) {
+  const roles = await readSetlistRoles(transaction, userId, items.map(item => item.setlistId))
   const existingById = indexById(await transaction.setlistItem.findMany({ where: { id: { in: items.map(item => item.id) } } }))
   for (const item of items) {
     const existing = existingById.get(item.id)
-    if (!ownedSetlistIds.has(item.setlistId)) continue
+    const role = roles.get(item.setlistId)
+    if (!role || !canEditSetlist(role)) continue
     if (existing && existing.setlistId !== item.setlistId) continue
     if (!isIncomingNewer(item.updatedAt, readRecordVersion(existing))) continue
     const data = {
@@ -91,7 +95,11 @@ async function applySetlistItems(transaction: Transaction, userId: string, items
       updatedAt: new Date(item.updatedAt),
       deletedAt: null,
     }
-    await transaction.setlistItem.upsert({ where: { id: item.id }, create: { id: item.id, setlistId: item.setlistId, ...data }, update: data })
+    await transaction.setlistItem.upsert({
+      where: { id: item.id },
+      create: { id: item.id, setlistId: item.setlistId, addedById: userId, ...data },
+      update: data,
+    })
   }
 }
 
@@ -116,12 +124,14 @@ async function applyDeletion(transaction: Transaction, userId: string, deletion:
     await transaction.setlistItem.updateMany({ where: { setlistId: deletion.id, deletedAt: null }, data: { deletedAt } })
     return
   }
-  const existing = await transaction.setlistItem.findUnique({ where: { id: deletion.id }, include: { setlist: true } })
-  if (!existing || existing.setlist.ownerId !== userId || !isIncomingNewer(deletion.deletedAt, readRecordVersion(existing))) return
+  const existing = await transaction.setlistItem.findUnique({ where: { id: deletion.id } })
+  if (!existing || !isIncomingNewer(deletion.deletedAt, readRecordVersion(existing))) return
+  const role = await readSetlistRole(transaction, userId, existing.setlistId)
+  if (!role || !canEditSetlist(role)) return
   await transaction.setlistItem.update({ where: { id: deletion.id }, data: { deletedAt } })
 }
 
-export function applySyncChanges(userId: string, changes: SyncChanges) {
+export function applySyncChanges(userId: string, changes: SyncPushChanges) {
   return prisma.$transaction(async transaction => {
     await applySongs(transaction, userId, changes.songs)
     await applyPreferences(transaction, userId, changes.preferences)

@@ -1,6 +1,14 @@
 export type SongOrigin = 'import' | 'own' | 'fork'
 export type ColumnMode = 'one' | 'two' | 'auto'
 export type SyncEntity = 'song' | 'preference' | 'setlist' | 'setlistItem'
+export type SetlistRole = 'owner' | 'editor' | 'viewer'
+
+export type SyncSetlistMember = {
+  userId: string
+  username: string
+  artistName: string
+  role: SetlistRole
+}
 
 export type SyncSong = {
   id: string
@@ -34,6 +42,8 @@ export type SyncSetlist = {
   notes: string
   createdAt: number
   updatedAt: number
+  role: SetlistRole
+  members: SyncSetlistMember[]
 }
 
 export type SyncSetlistItem = {
@@ -45,6 +55,7 @@ export type SyncSetlistItem = {
   label: string
   note: string
   transposeOverride: number | null
+  addedById: string | null
   updatedAt: number
 }
 
@@ -59,6 +70,7 @@ export type SyncChanges = {
   preferences: SyncPreference[]
   setlists: SyncSetlist[]
   setlistItems: SyncSetlistItem[]
+  setlistSongs: SyncSong[]
   deletions: SyncDeletion[]
 }
 
@@ -73,11 +85,18 @@ export type SyncResponse = {
 }
 
 export function createEmptySyncChanges(): SyncChanges {
-  return { songs: [], preferences: [], setlists: [], setlistItems: [], deletions: [] }
+  return { songs: [], preferences: [], setlists: [], setlistItems: [], setlistSongs: [], deletions: [] }
 }
 
 export function countSyncChanges(changes: SyncChanges): number {
-  return changes.songs.length + changes.preferences.length + changes.setlists.length + changes.setlistItems.length + changes.deletions.length
+  return (
+    changes.songs.length +
+    changes.preferences.length +
+    changes.setlists.length +
+    changes.setlistItems.length +
+    changes.setlistSongs.length +
+    changes.deletions.length
+  )
 }
 
 export function isIncomingNewer(incomingUpdatedAt: number, currentUpdatedAt: number | null | undefined): boolean {
@@ -92,4 +111,12 @@ export function stripImportedContent(song: SyncSong): SyncSong {
 
 export function canPublishSong(origin: SongOrigin): boolean {
   return origin === 'own'
+}
+
+export function canEditSetlist(role: SetlistRole): boolean {
+  return role !== 'viewer'
+}
+
+export function canManageSetlistMembers(role: SetlistRole): boolean {
+  return role === 'owner'
 }

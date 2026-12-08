@@ -23,6 +23,7 @@ model User {
   librarySongs     LibrarySong[]
   songPreferences  SongPreference[]
   setlists         Setlist[]
+  setlistMembers   SetlistMember[]
 }
 
 model Cifra {
@@ -151,8 +152,10 @@ model Setlist {
   updatedAt       DateTime
   deletedAt       DateTime?
   serverUpdatedAt DateTime      @default(now()) @updatedAt
-  owner           User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner           User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   items           SetlistItem[]
+  members         SetlistMember[]
+  invites         SetlistInvite[]
 
   @@index([ownerId, serverUpdatedAt])
 }
@@ -166,10 +169,37 @@ model SetlistItem {
   label             String    @default("")
   note              String    @default("")
   transposeOverride Int?
+  addedById         String?
   updatedAt         DateTime
   deletedAt         DateTime?
   serverUpdatedAt   DateTime  @default(now()) @updatedAt
   setlist           Setlist   @relation(fields: [setlistId], references: [id], onDelete: Cascade)
 
   @@index([setlistId, serverUpdatedAt])
+}
+
+model SetlistMember {
+  setlistId       String
+  userId          String
+  role            String
+  joinedAt        DateTime  @default(now())
+  removedAt       DateTime?
+  serverUpdatedAt DateTime  @default(now()) @updatedAt
+  setlist         Setlist   @relation(fields: [setlistId], references: [id], onDelete: Cascade)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([setlistId, userId])
+  @@index([userId, serverUpdatedAt])
+}
+
+model SetlistInvite {
+  token       String    @id
+  setlistId   String
+  role        String
+  createdById String
+  createdAt   DateTime  @default(now())
+  revokedAt   DateTime?
+  setlist     Setlist   @relation(fields: [setlistId], references: [id], onDelete: Cascade)
+
+  @@index([setlistId])
 }
