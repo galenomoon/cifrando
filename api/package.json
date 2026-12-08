@@ -4,11 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run build:app && prisma migrate deploy && next build",
+    "build": "npm run build:app && prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "build:next": "npm run build:app && next build",
+    "build:next": "npm run build:app && prisma generate && next build",
     "typecheck": "tsc --noEmit",
     "build:app": "npm --prefix .. run build:app && node scripts/copy-app-build.mjs"
   },
