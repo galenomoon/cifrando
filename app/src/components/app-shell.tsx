@@ -2,6 +2,7 @@ import { Outlet } from 'react-router'
 import { useGlobalShortcuts } from '../hooks/use-global-shortcuts'
 import { useInspectorVisibility } from '../hooks/use-inspector-visibility'
 import { useOpenSong } from '../hooks/use-open-song'
+import { AccountDialogHost } from './account-dialog-host'
 import { BottomTabs } from './bottom-tabs'
 import { Ribbon } from './ribbon'
 import { Sidebar } from './sidebar'
@@ -29,6 +30,7 @@ export function AppShell() {
       <StatusBar />
       <BottomTabs />
       <ToastViewport />
+      <AccountDialogHost />
     </div>
   )
 }

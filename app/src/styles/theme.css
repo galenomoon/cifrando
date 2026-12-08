@@ -17,6 +17,9 @@
   --color-accent: #a68af9;
   --color-interactive: #8a5cf5;
   --color-on-interactive: #ffffff;
+  --color-danger: #f47067;
+  --color-success: #44cf6e;
+  --color-warning: #e0ac00;
   --color-stage: #000000;
   --color-stage-raised: #121212;
   --color-stage-line: #262626;
@@ -38,6 +41,7 @@
     --color-text-muted: #5c5c5c;
     --color-text-faint: #ababab;
     --color-accent: #705dcf;
+    --color-danger: #c93c37;
   }
 }
 

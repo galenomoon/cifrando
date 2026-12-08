@@ -1,4 +1,5 @@
 import { NAVIGATION_ITEMS } from '../constants/navigation-items'
+import { AccountButton } from './account-button'
 import { RibbonButton } from './ribbon-button'
 
 export function Ribbon() {
@@ -7,6 +8,8 @@ export function Ribbon() {
       {NAVIGATION_ITEMS.map(item => (
         <RibbonButton key={item.path} path={item.path} label={item.label} icon={item.icon} />
       ))}
+      <span className="flex-1" />
+      <AccountButton className="hover:bg-surface-hover" />
     </nav>
   )
 }
