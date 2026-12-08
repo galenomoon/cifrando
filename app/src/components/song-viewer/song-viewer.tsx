@@ -3,7 +3,7 @@ import { PanelRight } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
-import type { PreferenceChanges } from '../../database/preferences-repository'
+import type { PreferenceUpdate } from '../../database/preferences-repository'
 import type { SongPreference } from '../../database/song-preference'
 import { useAutoScroll } from '../../hooks/use-auto-scroll'
 import { toggleInspectorVisibility } from '../../stores/inspector-visibility-store'
@@ -17,7 +17,7 @@ import type { ViewerSong } from './viewer-song'
 type SongViewerProps = {
   song: ViewerSong
   preference: SongPreference
-  onPreferenceChange: (changes: PreferenceChanges) => void
+  onPreferenceChange: (update: PreferenceUpdate) => void
   actions: ReactNode
 }
 
@@ -39,7 +39,7 @@ export function SongViewer({ song, preference, onPreferenceChange, actions }: So
 
   return (
     <div ref={viewerRef}>
-      <PageContainer>
+      <PageContainer isWide>
         <header className="flex flex-wrap items-end gap-3 pt-6 pb-2.5 md:pt-8">
           <div className="min-w-0 flex-1">
             <h1 className="text-[26px] font-semibold tracking-tight text-balance md:text-[28px]">{song.title}</h1>
@@ -62,7 +62,7 @@ export function SongViewer({ song, preference, onPreferenceChange, actions }: So
         </header>
       </PageContainer>
       <div className="sticky top-0 z-10 border-b border-border bg-surface">
-        <div className="mx-auto w-full max-w-4xl px-4 md:px-10">
+        <div className="mx-auto w-full max-w-6xl px-4 md:px-10">
           <SongControls
             originalKey={song.originalKey}
             preference={preference}
@@ -74,7 +74,7 @@ export function SongViewer({ song, preference, onPreferenceChange, actions }: So
           <SectionChips content={song.content} />
         </div>
       </div>
-      <PageContainer>
+      <PageContainer isWide>
         {preference.capo > 0 && (
           <p className="mt-3 text-[12.5px] text-text-faint">
             Capo na {preference.capo}ª casa: formas de {playback.shapeKey || '—'}, soando em {playback.playingKey || '—'}.

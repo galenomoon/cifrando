@@ -26,6 +26,19 @@ describe('findGuitarShape', () => {
     expect(findGuitarShape('G/B')).toEqual(findGuitarShape('G'))
   })
 
+  it('entende a notação brasileira 7M e M7 como maj7', () => {
+    expect(findGuitarShape('C7M')).toEqual(findGuitarShape('Cmaj7'))
+    expect(findGuitarShape('DM7')).toEqual({ frets: [-1, 5, 7, 6, 7, 5], baseFret: 5 })
+  })
+
+  it('monta power chord', () => {
+    expect(findGuitarShape('F#5')).toEqual({ frets: [2, 4, 4, -1, -1, -1], baseFret: 1 })
+  })
+
+  it('monta sus4 móvel', () => {
+    expect(findGuitarShape('Bsus4')).toEqual({ frets: [-1, 2, 4, 4, 5, 2], baseFret: 2 })
+  })
+
   it('devolve null para qualidade sem forma conhecida', () => {
     expect(findGuitarShape('C#9')).toBeNull()
   })

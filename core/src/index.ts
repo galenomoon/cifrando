@@ -16,3 +16,4 @@ export { detectUseFlats, findNoteIndex, mapChordLine, shiftNote, transposeChord,
 export { normalizeSheetContent } from './normalize-sheet-content'
 export { describePlayback } from './playback'
 export type { Playback } from './playback'
+export { findLongestLineLength } from './measure-sheet'

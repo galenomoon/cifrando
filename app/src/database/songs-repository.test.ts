@@ -75,3 +75,19 @@ describe('preferences repository', () => {
     expect(await readPreference('musica')).toMatchObject({ capo: 3, fontSize: 20 })
   })
 })
+
+describe('atualização relativa de preferência', () => {
+  beforeEach(async () => {
+    await database.delete()
+    await database.open()
+  })
+
+  it('não perde toques rápidos seguidos', async () => {
+    await Promise.all([
+      updatePreference('musica', current => ({ transposeOffset: current.transposeOffset + 1 })),
+      updatePreference('musica', current => ({ transposeOffset: current.transposeOffset + 1 })),
+      updatePreference('musica', current => ({ transposeOffset: current.transposeOffset + 1 })),
+    ])
+    expect(await readPreference('musica')).toMatchObject({ transposeOffset: 3 })
+  })
+})

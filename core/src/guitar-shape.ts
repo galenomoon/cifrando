@@ -37,6 +37,9 @@ const E_SHAPES: Record<string, number[]> = {
   m: [0, 2, 2, 0, 0, 0],
   '7': [0, 2, 0, 1, 0, 0],
   m7: [0, 2, 0, 0, 0, 0],
+  maj7: [0, 2, 1, 1, 0, 0],
+  '5': [0, 2, 2, -1, -1, -1],
+  sus4: [0, 2, 2, 2, 0, 0],
 }
 
 const A_SHAPES: Record<string, number[]> = {
@@ -44,9 +47,17 @@ const A_SHAPES: Record<string, number[]> = {
   m: [-1, 0, 2, 2, 1, 0],
   '7': [-1, 0, 2, 0, 2, 0],
   m7: [-1, 0, 2, 0, 1, 0],
+  maj7: [-1, 0, 2, 1, 2, 0],
+  '5': [-1, 0, 2, 2, -1, -1],
+  sus4: [-1, 0, 2, 2, 3, 0],
 }
 
-const MOVABLE_CHORD_RE = /^([A-G][#b]?)(m?7?)$/
+const QUALITY_ALIASES: Record<string, string> = {
+  '7M': 'maj7',
+  M7: 'maj7',
+}
+
+const MOVABLE_CHORD_RE = /^([A-G][#b]?)(m|7|m7|maj7|5|sus4)?$/
 const E_STRING_NOTE_INDEX = 4
 const A_STRING_NOTE_INDEX = 9
 const HIGHEST_FRET_IN_FIRST_POSITION = 4
@@ -72,7 +83,7 @@ function shiftShape(shape: number[], fretOffset: number): number[] {
 function findMovableShape(chord: string): GuitarShape | null {
   const match = chord.match(MOVABLE_CHORD_RE)
   if (!match) return null
-  const [, root, quality] = match
+  const [, root, quality = ''] = match
   const rootIndex = findNoteIndex(root)
   const eStringOffset = computeFretDistance(rootIndex, E_STRING_NOTE_INDEX)
   const aStringOffset = computeFretDistance(rootIndex, A_STRING_NOTE_INDEX)
@@ -80,9 +91,14 @@ function findMovableShape(chord: string): GuitarShape | null {
   return buildShape(shiftShape(A_SHAPES[quality], aStringOffset))
 }
 
+function canonicalizeChord(chord: string): string {
+  const [, root, quality] = chord.match(/^([A-G][#b]?)(.*)$/) ?? ['', '', chord]
+  return root + (QUALITY_ALIASES[quality] ?? quality)
+}
+
 export function findGuitarShape(chord: string): GuitarShape | null {
-  const chordWithoutBass = chord.split('/')[0]
-  const openShape = OPEN_SHAPES[chordWithoutBass]
+  const canonicalChord = canonicalizeChord(chord.split('/')[0])
+  const openShape = OPEN_SHAPES[canonicalChord]
   if (openShape) return buildShape(openShape)
-  return findMovableShape(chordWithoutBass)
+  return findMovableShape(canonicalChord)
 }
