@@ -29,11 +29,20 @@ describe('Busca universal', () => {
     expect(await screen.findByText('Sem conexão. Sua biblioteca continua disponível acima.')).toBeInTheDocument()
   })
 
+  it('não perde letras quando a pessoa digita rápido', async () => {
+    mockCifraClubOnline()
+    renderAppAt('/buscar')
+    const searchbox = screen.getByRole('searchbox')
+    await userEvent.type(searchbox, 'garota de ipanema', { delay: null })
+    expect(searchbox).toHaveValue('garota de ipanema')
+  })
+
   it('limpa a busca', async () => {
     mockCifraClubOnline()
     renderAppAt('/buscar?q=aquarela')
     await userEvent.click(screen.getByRole('button', { name: 'Limpar busca' }))
     expect(screen.getByRole('searchbox')).toHaveValue('')
+    expect(screen.getByRole('searchbox')).toHaveFocus()
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'No Cifra Club' })).not.toBeInTheDocument())
   })
 })

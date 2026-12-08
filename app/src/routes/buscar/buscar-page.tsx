@@ -1,4 +1,5 @@
 import { ListMusic, Search, X } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { PageContainer } from '../../components/page-container'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
@@ -8,14 +9,21 @@ import { LibraryResults } from './_components/library-results'
 
 export function BuscarPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const query = searchParams.get('q') ?? ''
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const setlist = useSearchSetlistContext()
 
   function changeQuery(nextQuery: string) {
-    const nextParams = new URLSearchParams(searchParams)
-    if (nextQuery) nextParams.set('q', nextQuery)
-    if (!nextQuery) nextParams.delete('q')
-    setSearchParams(nextParams, { replace: true })
+    setQuery(nextQuery)
+    setSearchParams(
+      currentParams => {
+        const nextParams = new URLSearchParams(currentParams)
+        if (nextQuery) nextParams.set('q', nextQuery)
+        if (!nextQuery) nextParams.delete('q')
+        return nextParams
+      },
+      { replace: true },
+    )
   }
 
   return (
@@ -24,6 +32,7 @@ export function BuscarPage() {
         <label className="flex h-[46px] items-center gap-2.5 rounded-xl bg-surface-hover px-3 text-text-faint focus-within:ring-1 focus-within:ring-accent">
           <Search size={18} strokeWidth={ICON_STROKE_WIDTH} />
           <input
+            ref={searchInputRef}
             type="search"
             autoFocus
             aria-label="Buscar"
@@ -34,7 +43,10 @@ export function BuscarPage() {
             className="min-w-0 flex-1 border-0 bg-transparent text-base text-text outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
-            <button type="button" aria-label="Limpar busca" onClick={() => changeQuery('')} className="grid size-8 place-items-center text-text-faint hover:text-text">
+            <button type="button" aria-label="Limpar busca" onClick={() => {
+                changeQuery('')
+                searchInputRef.current?.focus()
+              }} className="grid size-8 place-items-center text-text-faint hover:text-text">
               <X size={16} strokeWidth={ICON_STROKE_WIDTH} />
             </button>
           )}

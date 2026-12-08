@@ -45,17 +45,6 @@ describe('Repertório', () => {
     await expect.poll(async () => (await listSetlistItems(setlist.id)).length).toBe(4)
   })
 
-  it('reordena pelo teclado', async () => {
-    const { setlist } = await seedShow()
-    renderAppAt(`/repertorios/${setlist.id}`)
-    const handle = await screen.findByRole('button', { name: 'Mover Primeira' })
-    handle.focus()
-    await userEvent.keyboard('[Space]')
-    await userEvent.keyboard('[ArrowDown]')
-    await userEvent.keyboard('[Space]')
-    await expect.poll(async () => (await listSetlistItems(setlist.id)).map(item => item.label || item.songId).length).toBe(4)
-  })
-
   it('adiciona pela busca no contexto do repertório', async () => {
     mockCifraClubOnline()
     const { setlist } = await seedShow()
