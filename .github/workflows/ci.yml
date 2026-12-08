@@ -95,7 +95,7 @@ jobs:
         run: |
           apk=app/android/app/build/outputs/apk/release/app-release.apk
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          actual=$("$apksigner" verify --print-certs "$apk" | awk -F': ' '/certificate SHA-256 digest/ {print $2; exit}')
+          actual=$("$apksigner" verify --print-certs "$apk" | awk '/certificate SHA-256 digest/ {print $NF; exit}')
           if [ "$actual" != "$EXPECTED_CERT_SHA256" ]; then
             echo "A chave que assinou o APK ($actual) não é a chave fixa do app ($EXPECTED_CERT_SHA256)."
             echo "Um APK com outra chave não instala por cima e reinstalar apaga os dados do app."
