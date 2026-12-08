@@ -10,25 +10,26 @@ export type CifraClubSearchState =
   | { status: 'offline' }
   | { status: 'error' }
 
+type SettledSearch = {
+  query: string
+  state: CifraClubSearchState
+}
+
 export const SEARCH_DEBOUNCE_MS = 250
 
 export function useCifraClubSearch(query: string): CifraClubSearchState {
-  const [state, setState] = useState<CifraClubSearchState>({ status: 'idle' })
+  const [settledSearch, setSettledSearch] = useState<SettledSearch | null>(null)
   const trimmedQuery = query.trim()
 
   useEffect(() => {
-    if (!trimmedQuery) {
-      setState({ status: 'idle' })
-      return
-    }
-    setState({ status: 'loading' })
+    if (!trimmedQuery) return
     const controller = new AbortController()
     const timer = setTimeout(() => {
       searchCifraClub(trimmedQuery, controller.signal)
-        .then(results => setState({ status: 'results', results }))
+        .then(results => setSettledSearch({ query: trimmedQuery, state: { status: 'results', results } }))
         .catch((error: unknown) => {
           const failure = describeRequestFailure(error)
-          if (failure) setState({ status: failure })
+          if (failure) setSettledSearch({ query: trimmedQuery, state: { status: failure } })
         })
     }, SEARCH_DEBOUNCE_MS)
     return () => {
@@ -37,5 +38,7 @@ export function useCifraClubSearch(query: string): CifraClubSearchState {
     }
   }, [trimmedQuery])
 
-  return state
+  if (!trimmedQuery) return { status: 'idle' }
+  if (settledSearch?.query === trimmedQuery) return settledSearch.state
+  return { status: 'loading' }
 }
