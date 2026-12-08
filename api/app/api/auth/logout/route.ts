@@ -1,13 +1,8 @@
-import { NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
+import { authenticateRequest, revokeSession } from '@/lib/session'
 
-export async function POST() {
-  const response = NextResponse.json({ success: true })
-  response.cookies.set('token', '', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 0,
-    path: '/',
-  })
-  return response
+export async function POST(request: NextRequest) {
+  const session = await authenticateRequest(request)
+  if (session) await revokeSession(session.sessionId)
+  return new Response(null, { status: 204 })
 }

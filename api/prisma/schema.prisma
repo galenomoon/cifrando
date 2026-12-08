@@ -19,6 +19,10 @@ model User {
   savedCifras      SavedCifra[]
   listas           Lista[]
   cifraPreferences CifraPreference[]
+  sessions         Session[]
+  librarySongs     LibrarySong[]
+  songPreferences  SongPreference[]
+  setlists         Setlist[]
 }
 
 model Cifra {
@@ -84,4 +88,87 @@ model CifraPreference {
   cifra           Cifra    @relation(fields: [cifraId], references: [id], onDelete: Cascade)
 
   @@unique([userId, cifraId])
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  userAgent  String   @default("")
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  expiresAt  DateTime
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model LibrarySong {
+  id              String    @id
+  userId          String
+  origin          String
+  sourceUrl       String?
+  title           String
+  artist          String    @default("")
+  originalKey     String    @default("")
+  content         String?
+  forkOfId        String?
+  savedAt         DateTime
+  updatedAt       DateTime
+  deletedAt       DateTime?
+  serverUpdatedAt DateTime  @default(now()) @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, serverUpdatedAt])
+}
+
+model SongPreference {
+  userId          String
+  songId          String
+  transposeOffset Int       @default(0)
+  capo            Int       @default(0)
+  fontSize        Int       @default(15)
+  columns         String    @default("auto")
+  simplify        Boolean   @default(false)
+  scrollSpeed     Float     @default(1)
+  updatedAt       DateTime
+  deletedAt       DateTime?
+  serverUpdatedAt DateTime  @default(now()) @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, songId])
+  @@index([userId, serverUpdatedAt])
+}
+
+model Setlist {
+  id              String        @id
+  ownerId         String
+  name            String
+  eventDate       String?
+  notes           String        @default("")
+  createdAt       DateTime
+  updatedAt       DateTime
+  deletedAt       DateTime?
+  serverUpdatedAt DateTime      @default(now()) @updatedAt
+  owner           User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  items           SetlistItem[]
+
+  @@index([ownerId, serverUpdatedAt])
+}
+
+model SetlistItem {
+  id                String    @id
+  setlistId         String
+  position          String
+  kind              String
+  songId            String?
+  label             String    @default("")
+  note              String    @default("")
+  transposeOverride Int?
+  updatedAt         DateTime
+  deletedAt         DateTime?
+  serverUpdatedAt   DateTime  @default(now()) @updatedAt
+  setlist           Setlist   @relation(fields: [setlistId], references: [id], onDelete: Cascade)
+
+  @@index([setlistId, serverUpdatedAt])
 }

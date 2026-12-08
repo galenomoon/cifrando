@@ -17,13 +17,13 @@ function makeRequest(q: string) {
 
 describe('GET /api/search/cifra-club', () => {
   beforeEach(() => {
-    global.fetch = jest.fn().mockResolvedValue({
+    global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => mockSolrResponse,
     } as unknown as Response)
   })
 
-  afterEach(() => jest.resetAllMocks())
+  afterEach(() => vi.resetAllMocks())
 
   it('retorna 400 quando q está ausente', async () => {
     const req = new NextRequest('http://localhost/api/search/cifra-club')
@@ -40,7 +40,7 @@ describe('GET /api/search/cifra-club', () => {
   })
 
   it('retorna 500 quando o Solr falha', async () => {
-    (global.fetch as jest.Mock).mockRejectedValue(new Error('network error'))
+    (global.fetch as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('network error'))
     const res = await GET(makeRequest('aquarela'))
     expect(res.status).toBe(500)
   })

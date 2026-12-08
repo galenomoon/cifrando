@@ -14,8 +14,23 @@ jobs:
   check:
     name: Lint, typecheck, testes e build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: cifrando
+          POSTGRES_PASSWORD: cifrando
+          POSTGRES_DB: cifrando_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cifrando"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      JWT_SECRET: ci-test-secret
+      TEST_DATABASE_URL: postgresql://cifrando:cifrando@localhost:5432/cifrando_test
+      REQUIRE_DATABASE_TESTS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +40,11 @@ jobs:
       - run: npm ci
       - run: npx prisma generate
         working-directory: api
+      - name: Aplicar as migrações no banco de teste
+        run: npx prisma migrate deploy
+        working-directory: api
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

@@ -1,47 +1,35 @@
+import { hasFieldErrors, normalizeEmail, normalizeUsername, validateRegistration } from '@cifrando/core'
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { respondFieldErrors } from '@/lib/api-errors'
 import { hashPassword } from '@/lib/password'
-import { signToken } from '@/lib/jwt'
+import { prisma } from '@/lib/prisma'
+import { PUBLIC_USER_SELECT } from '@/lib/public-user'
+import { createSession } from '@/lib/session'
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
-  const { email, password, username, artistName } = body
-
-  if (!email || !password || !username || !artistName) {
-    return NextResponse.json(
-      { error: 'Todos os campos são obrigatórios' },
-      { status: 400 }
-    )
+  const body = await request.json().catch(() => ({}))
+  const input = {
+    email: String(body.email ?? ''),
+    username: String(body.username ?? ''),
+    artistName: String(body.artistName ?? ''),
+    password: String(body.password ?? ''),
   }
+  const fieldErrors = validateRegistration(input)
+  if (hasFieldErrors(fieldErrors)) return respondFieldErrors(fieldErrors as Record<string, string>)
 
-  const existingUser = await prisma.user.findFirst({
-    where: { OR: [{ email }, { username }] },
-  })
+  const email = normalizeEmail(input.email)
+  const username = normalizeUsername(input.username)
+  const [emailOwner, usernameOwner] = await Promise.all([
+    prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, select: { id: true } }),
+    prisma.user.findFirst({ where: { username: { equals: username, mode: 'insensitive' } }, select: { id: true } }),
+  ])
+  if (emailOwner) return respondFieldErrors({ email: 'Este email já tem conta: use “Entrar” com ele' }, 409)
+  if (usernameOwner) return respondFieldErrors({ username: 'Este nome de usuário já existe: escolha outro' }, 409)
 
-  if (existingUser) {
-    const field = existingUser.email === email ? 'email' : 'username'
-    return NextResponse.json(
-      { error: `${field} já está em uso` },
-      { status: 409 }
-    )
-  }
-
-  const hashedPassword = await hashPassword(password)
   const user = await prisma.user.create({
-    data: { email, password: hashedPassword, username, artistName },
-    select: { id: true, email: true, username: true, artistName: true, createdAt: true },
+    data: { email, username, artistName: input.artistName.trim(), password: await hashPassword(input.password) },
+    select: PUBLIC_USER_SELECT,
   })
-
-  const token = signToken({ userId: user.id })
-
-  const response = NextResponse.json({ user }, { status: 201 })
-  response.cookies.set('token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 7,
-    path: '/',
-  })
-
-  return response
+  const token = await createSession(user.id, request.headers.get('user-agent') ?? '')
+  return NextResponse.json({ token, user }, { status: 201 })
 }

@@ -23,13 +23,13 @@ function makeRequest(url?: string) {
 
 describe('GET /api/import/cifra-club', () => {
   beforeEach(() => {
-    global.fetch = jest.fn().mockResolvedValue({
+    global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       text: async () => MOCK_HTML,
     } as unknown as Response)
   })
 
-  afterEach(() => jest.resetAllMocks())
+  afterEach(() => vi.resetAllMocks())
 
   it('retorna 400 quando url está ausente', async () => {
     const res = await GET(makeRequest())
@@ -59,7 +59,7 @@ describe('GET /api/import/cifra-club', () => {
   })
 
   it('retorna 422 quando a página não contém cifra', async () => {
-    ;(global.fetch as jest.Mock).mockResolvedValue({
+    ;(global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,
       text: async () => '<html><body><h1>Não encontrado</h1></body></html>',
     } as unknown as Response)
@@ -68,7 +68,7 @@ describe('GET /api/import/cifra-club', () => {
   })
 
   it('retorna 500 em falha de rede', async () => {
-    ;(global.fetch as jest.Mock).mockRejectedValue(new Error('network'))
+    ;(global.fetch as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('network'))
     const res = await GET(makeRequest(VALID_URL))
     expect(res.status).toBe(500)
   })
