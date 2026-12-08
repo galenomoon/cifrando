@@ -19,6 +19,11 @@ function convertRemoteSong(remote: SyncSong, local: LibrarySong | undefined): Li
   return { ...remote, content, needsContent: content ? 0 : 1, dirty: 0 }
 }
 
+async function preserveLosingLocalText(local: LibrarySong | undefined, remote: SyncSong) {
+  if (!local?.dirty || local.origin === 'import' || local.content === (remote.content ?? local.content)) return
+  await database.songVersions.add({ songId: local.id, title: local.title, content: local.content, reason: 'conflict', createdAt: Date.now() })
+}
+
 async function applyRemoteDeletion(deletion: SyncDeletion) {
   if (deletion.entity === 'song') {
     if (hasNewerLocalChange(await database.songs.get(deletion.id), deletion.deletedAt)) return
@@ -62,11 +67,12 @@ async function markPushedRecordsClean(snapshot: SyncSnapshot) {
 }
 
 export function applyRemoteChanges(changes: SyncChanges, snapshot: SyncSnapshot) {
-  const tables = [database.songs, database.preferences, database.setlists, database.setlistItems, database.deletions]
+  const tables = [database.songs, database.preferences, database.setlists, database.setlistItems, database.deletions, database.songVersions]
   return database.transaction('rw', tables, async () => {
     for (const remoteSong of changes.songs) {
       const local = await database.songs.get(remoteSong.id)
       if (hasNewerLocalChange(local, remoteSong.updatedAt)) continue
+      await preserveLosingLocalText(local, remoteSong)
       await database.songs.put(convertRemoteSong(remoteSong, local))
     }
     for (const remotePreference of changes.preferences) {

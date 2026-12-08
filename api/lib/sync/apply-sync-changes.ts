@@ -1,4 +1,4 @@
-import { isIncomingNewer, stripImportedContent } from '@cifrando/core'
+import { canPublishSong, isIncomingNewer, stripImportedContent } from '@cifrando/core'
 import type { SyncChanges, SyncDeletion } from '@cifrando/core'
 import type { Prisma } from '@/app/generated/prisma/client'
 import { prisma } from '../prisma'
@@ -21,6 +21,7 @@ async function applySongs(transaction: Transaction, userId: string, songs: SyncC
       originalKey: song.originalKey,
       content: song.content,
       forkOfId: song.forkOfId,
+      isPublic: song.isPublic && canPublishSong(song.origin),
       savedAt: new Date(song.savedAt),
       updatedAt: new Date(song.updatedAt),
       deletedAt: null,

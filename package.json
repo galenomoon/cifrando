@@ -15,6 +15,8 @@
     "release:apk": "./scripts/release-apk.sh"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.1.0",
+    "vitest": "^5.1.2"
   }
 }

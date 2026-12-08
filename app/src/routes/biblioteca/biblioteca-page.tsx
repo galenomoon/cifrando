@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { EmptyState } from '../../components/empty-state'
 import { PageContainer } from '../../components/page-container'
+import { NewCompositionButton } from '../../components/new-composition-button'
 import { PageHeader } from '../../components/page-header'
 import { SongListItem } from '../../components/song-list-item'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
@@ -12,7 +13,14 @@ export function BibliotecaPage() {
   const songs = useLibrarySongs()
   return (
     <PageContainer>
-      <PageHeader title="Biblioteca" description="Abre na hora, com ou sem internet." />
+      <div className="flex items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <PageHeader title="Biblioteca" description="Abre na hora, com ou sem internet." />
+        </div>
+        <div className="mb-3.5">
+          <NewCompositionButton />
+        </div>
+      </div>
       <Link
         to="/buscar"
         className="my-1 mb-3 flex h-11 w-full items-center gap-2.5 rounded-xl bg-surface-hover px-3.5 text-[15px] text-text-faint"

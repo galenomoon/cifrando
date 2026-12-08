@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
 import { useLibrarySongs } from '../hooks/use-library-songs'
 import { useSetlistSummaries } from '../hooks/use-setlist-summaries'
+import { NewCompositionButton } from './new-composition-button'
 import { SidebarGroup } from './sidebar-group'
 import { SidebarSetlistLink } from './sidebar-setlist-link'
 import { SidebarSongLink } from './sidebar-song-link'
@@ -14,7 +15,8 @@ export function Sidebar() {
     <aside className="hidden min-w-0 flex-col overflow-hidden border-r border-border bg-surface-secondary md:flex">
       <div className="flex items-center gap-2 px-3.5 pt-3 pb-2 font-semibold tracking-tight">
         <span className="grid size-[18px] place-items-center rounded-[5px] bg-interactive font-mono text-[11px] font-bold text-on-interactive">C</span>
-        Cifrando
+        <span className="flex-1">Cifrando</span>
+        <NewCompositionButton isCompact />
       </div>
       <Link
         to="/buscar"

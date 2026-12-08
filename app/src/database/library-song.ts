@@ -11,6 +11,7 @@ export type LibrarySong = {
   content: string
   origin: SongOrigin
   forkOfId: string | null
+  isPublic: boolean
   needsContent: DirtyFlag
   savedAt: number
   updatedAt: number

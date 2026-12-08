@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countSyncChanges, createEmptySyncChanges, isIncomingNewer, stripImportedContent } from './sync-protocol'
+import { canPublishSong, countSyncChanges, createEmptySyncChanges, isIncomingNewer, stripImportedContent } from './sync-protocol'
 import type { SyncSong } from './sync-protocol'
 
 const IMPORTED_SONG: SyncSong = {
@@ -11,6 +11,7 @@ const IMPORTED_SONG: SyncSong = {
   originalKey: 'G',
   content: 'G  D',
   forkOfId: null,
+  isPublic: false,
   savedAt: 1,
   updatedAt: 1,
 }
@@ -45,5 +46,13 @@ describe('countSyncChanges', () => {
     changes.songs.push(IMPORTED_SONG)
     changes.deletions.push({ entity: 'setlist', id: 'x', deletedAt: 1 })
     expect(countSyncChanges(changes)).toBe(2)
+  })
+})
+
+describe('canPublishSong', () => {
+  it('só composição própria pode ser pública', () => {
+    expect(canPublishSong('own')).toBe(true)
+    expect(canPublishSong('fork')).toBe(false)
+    expect(canPublishSong('import')).toBe(false)
   })
 })

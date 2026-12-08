@@ -23,6 +23,7 @@ export async function collectLocalChanges(): Promise<SyncChanges> {
         originalKey: song.originalKey,
         content: song.content,
         forkOfId: song.forkOfId,
+        isPublic: song.isPublic,
         savedAt: song.savedAt,
         updatedAt: song.updatedAt,
       }),

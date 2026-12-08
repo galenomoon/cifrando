@@ -113,6 +113,7 @@ model LibrarySong {
   originalKey     String    @default("")
   content         String?
   forkOfId        String?
+  isPublic        Boolean   @default(false)
   savedAt         DateTime
   updatedAt       DateTime
   deletedAt       DateTime?

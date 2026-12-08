@@ -11,6 +11,7 @@ export type SyncSong = {
   originalKey: string
   content: string | null
   forkOfId: string | null
+  isPublic: boolean
   savedAt: number
   updatedAt: number
 }
@@ -87,4 +88,8 @@ export function isIncomingNewer(incomingUpdatedAt: number, currentUpdatedAt: num
 export function stripImportedContent(song: SyncSong): SyncSong {
   if (song.origin !== 'import') return song
   return { ...song, content: null }
+}
+
+export function canPublishSong(origin: SongOrigin): boolean {
+  return origin === 'own'
 }

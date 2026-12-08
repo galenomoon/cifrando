@@ -20,6 +20,7 @@ function buildRemoteSong(id: string, overrides = {}) {
     originalKey: 'D',
     content: null,
     forkOfId: null,
+    isPublic: false,
     savedAt: 100,
     updatedAt: 100,
     ...overrides,
@@ -97,6 +98,20 @@ describe('runSync', () => {
     installFakeSyncServer({ respondWith: { setlists: [{ ...localSetlist!, name: 'Velho do servidor', updatedAt: 1 }] } })
     await runSync()
     expect((await database.setlists.get(setlist.id))?.name).toBe('Bar do Zé')
+  })
+
+  it('quando o outro aparelho vence, o texto local que perdeu vira uma versão guardada', async () => {
+    await saveSession(SESSION)
+    await database.songs.add({
+      id: 'minha', sourceUrl: null, title: 'Minha', artist: 'Ana', originalKey: 'C', content: 'texto local', origin: 'own',
+      forkOfId: null, isPublic: false, needsContent: 0, savedAt: 1, updatedAt: 10, dirty: 1,
+    })
+    installFakeSyncServer({ respondWith: { songs: [buildRemoteSong('minha', { origin: 'own', sourceUrl: null, content: 'texto remoto', updatedAt: 20 })] } })
+    await runSync()
+    expect((await database.songs.get('minha'))?.content).toBe('texto remoto')
+    expect(await database.songVersions.where('songId').equals('minha').toArray()).toEqual([
+      expect.objectContaining({ content: 'texto local', reason: 'conflict' }),
+    ])
   })
 
   it('exclusão remota de repertório apaga os itens dele', async () => {

@@ -32,6 +32,7 @@ export async function collectSyncChanges(userId: string, cursor: number | null):
       originalKey: song.originalKey,
       content: song.origin === 'import' ? null : song.content,
       forkOfId: song.forkOfId,
+      isPublic: song.isPublic,
       savedAt: song.savedAt.getTime(),
       updatedAt: song.updatedAt.getTime(),
     })

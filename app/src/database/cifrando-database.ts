@@ -5,6 +5,7 @@ import type { MetaEntry } from './meta-entry'
 import type { PendingDeletion } from './pending-deletion'
 import type { Setlist, SetlistItem } from './setlist'
 import type { SongPreference } from './song-preference'
+import type { SongVersion } from './song-version'
 
 export type CifrandoDatabase = Dexie & {
   songs: EntityTable<LibrarySong, 'id'>
@@ -13,6 +14,7 @@ export type CifrandoDatabase = Dexie & {
   setlistItems: EntityTable<SetlistItem, 'id'>
   deletions: Table<PendingDeletion, [string, string]>
   meta: EntityTable<MetaEntry, 'key'>
+  songVersions: EntityTable<SongVersion, 'id'>
 }
 
 export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
@@ -50,6 +52,14 @@ export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
         })
       }
     })
+  database
+    .version(4)
+    .stores({ songVersions: '++id, songId, createdAt' })
+    .upgrade(transaction =>
+      transaction.table('songs').toCollection().modify(song => {
+        song.isPublic = song.isPublic ?? false
+      }),
+    )
   return database
 }
 

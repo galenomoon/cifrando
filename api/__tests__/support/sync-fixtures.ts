@@ -26,6 +26,7 @@ export function buildSong(overrides: Partial<SyncSong> = {}): SyncSong {
     originalKey: 'G',
     content: 'G  D\nnuma folha',
     forkOfId: null,
+    isPublic: false,
     savedAt: 1000,
     updatedAt: 1000,
     ...overrides,
