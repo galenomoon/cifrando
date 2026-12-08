@@ -4,6 +4,7 @@ import { EmptyState } from '../../components/empty-state'
 import { SongViewer } from '../../components/song-viewer/song-viewer'
 import { findSongById } from '../../database/songs-repository'
 import { convertLibrarySongToViewerSong } from '../../utils/to-viewer-song'
+import { AddToSetlistAction } from './_components/add-to-setlist-action'
 import { RemoveSongButton } from './_components/remove-song-button'
 
 export function MusicaPage() {
@@ -16,7 +17,12 @@ export function MusicaPage() {
   return (
     <SongViewer
       song={convertLibrarySongToViewerSong(song)}
-      actions={<RemoveSongButton songId={song.id} />}
+      actions={
+        <>
+          <AddToSetlistAction songId={song.id} songTitle={song.title} />
+          <RemoveSongButton songId={song.id} />
+        </>
+      }
     />
   )
 }

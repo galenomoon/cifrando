@@ -16,7 +16,7 @@ function composeBottomTabClassName({ isActive }: { isActive: boolean }) {
 
 export function BottomTab({ path, label, icon: Icon }: BottomTabProps) {
   return (
-    <NavLink to={path} end className={composeBottomTabClassName}>
+    <NavLink to={path} end={path === '/'} className={composeBottomTabClassName}>
       <Icon size={20} strokeWidth={ICON_STROKE_WIDTH} className="group-aria-[current=page]:text-accent" />
       {label}
     </NavLink>

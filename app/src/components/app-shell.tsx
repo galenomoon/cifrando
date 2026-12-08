@@ -7,6 +7,7 @@ import { Ribbon } from './ribbon'
 import { Sidebar } from './sidebar'
 import { SongInspector } from './song-inspector'
 import { StatusBar } from './status-bar'
+import { ToastViewport } from './toast-viewport'
 
 export function AppShell() {
   useGlobalShortcuts()
@@ -23,6 +24,7 @@ export function AppShell() {
       {openSong && isInspectorVisible ? <SongInspector song={openSong} /> : <div className="hidden md:block" />}
       <StatusBar />
       <BottomTabs />
+      <ToastViewport />
     </div>
   )
 }

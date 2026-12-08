@@ -16,7 +16,7 @@ function composeRibbonButtonClassName({ isActive }: { isActive: boolean }) {
 
 export function RibbonButton({ path, label, icon: Icon }: RibbonButtonProps) {
   return (
-    <NavLink to={path} end aria-label={label} title={label} className={composeRibbonButtonClassName}>
+    <NavLink to={path} end={path === '/'} aria-label={label} title={label} className={composeRibbonButtonClassName}>
       <Icon size={18} strokeWidth={ICON_STROKE_WIDTH} />
     </NavLink>
   )

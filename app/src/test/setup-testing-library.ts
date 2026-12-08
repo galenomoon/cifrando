@@ -11,5 +11,6 @@ class ResizeObserverStub {
 
 globalThis.ResizeObserver = ResizeObserverStub
 Element.prototype.scrollIntoView = vi.fn()
+Element.prototype.scrollTo = vi.fn()
 
 afterEach(cleanup)

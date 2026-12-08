@@ -5,6 +5,9 @@ import { BibliotecaPage } from './routes/biblioteca/biblioteca-page'
 import { BuscarPage } from './routes/buscar/buscar-page'
 import { CifraClubPage } from './routes/cifra-club/cifra-club-page'
 import { MusicaPage } from './routes/musica/musica-page'
+import { PalcoPage } from './routes/palco/palco-page'
+import { RepertorioMusicaPage } from './routes/repertorio-musica/repertorio-musica-page'
+import { RepertorioPage } from './routes/repertorio/repertorio-page'
 import { RepertoriosPage } from './routes/repertorios/repertorios-page'
 
 export const routes: RouteObject[] = [
@@ -14,11 +17,14 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <BibliotecaPage /> },
       { path: 'repertorios', element: <RepertoriosPage /> },
+      { path: 'repertorios/:setlistId', element: <RepertorioPage /> },
+      { path: 'repertorios/:setlistId/musica/:itemId', element: <RepertorioMusicaPage /> },
       { path: 'buscar', element: <BuscarPage /> },
       { path: 'musica/:songId', element: <MusicaPage /> },
       { path: 'cifra-club/:artistSlug/:songSlug', element: <CifraClubPage /> },
     ],
   },
+  { path: '/palco/:setlistId/:itemIndex', element: <PalcoPage /> },
 ]
 
 export function createAppRouter() {

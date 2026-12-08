@@ -2,11 +2,14 @@ import { Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
 import { useLibrarySongs } from '../hooks/use-library-songs'
+import { useSetlistSummaries } from '../hooks/use-setlist-summaries'
 import { SidebarGroup } from './sidebar-group'
+import { SidebarSetlistLink } from './sidebar-setlist-link'
 import { SidebarSongLink } from './sidebar-song-link'
 
 export function Sidebar() {
   const songs = useLibrarySongs()
+  const setlists = useSetlistSummaries()
   return (
     <aside className="hidden min-w-0 flex-col overflow-hidden border-r border-border bg-surface-secondary md:flex">
       <div className="flex items-center gap-2 px-3.5 pt-3 pb-2 font-semibold tracking-tight">
@@ -29,7 +32,10 @@ export function Sidebar() {
           ))}
         </SidebarGroup>
         <SidebarGroup title="Repertórios">
-          <p className="px-3.5 py-1 text-[13px] text-text-faint">Nenhum repertório.</p>
+          {setlists?.length === 0 && <p className="px-3.5 py-1 text-[13px] text-text-faint">Nenhum repertório.</p>}
+          {setlists?.map(setlist => (
+            <SidebarSetlistLink key={setlist.id} setlistId={setlist.id} name={setlist.name} songCount={setlist.songCount} />
+          ))}
         </SidebarGroup>
       </div>
     </aside>
