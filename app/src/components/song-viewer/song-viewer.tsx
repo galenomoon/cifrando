@@ -39,7 +39,7 @@ export function SongViewer({ song, preference, onPreferenceChange, actions }: So
 
   return (
     <div ref={viewerRef}>
-      <PageContainer isWide>
+      <PageContainer isWide hasBottomSpace={false}>
         <header className="flex flex-wrap items-end gap-3 pt-6 pb-2.5 md:pt-8">
           <div className="min-w-0 flex-1">
             <h1 className="text-[26px] font-semibold tracking-tight text-balance md:text-[28px]">{song.title}</h1>

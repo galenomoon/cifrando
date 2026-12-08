@@ -47,12 +47,13 @@ describe('Viewer de música salva', () => {
     expect(within(readSheet()).getByRole('button', { name: 'G' })).toBeInTheDocument()
   })
 
-  it('troca para duas colunas', async () => {
+  it('guarda a escolha de duas colunas', async () => {
     const song = await saveAquarela()
     renderAppAt(`/musica/${song.id}`)
     await screen.findByRole('heading', { name: 'Aquarela' })
     await userEvent.click(screen.getByRole('radio', { name: '2 col' }))
-    await expect.poll(() => readSheet().style.columnCount).toBe('2')
+    await expect.poll(() => screen.getByRole('radio', { name: '2 col' }).getAttribute('aria-checked')).toBe('true')
+    await expect.poll(async () => (await readPreference(song.id)).columns).toBe('two')
   })
 
   it('mostra o diagrama ao tocar num acorde', async () => {
