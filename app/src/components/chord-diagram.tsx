@@ -17,8 +17,10 @@ const FRET_GAP = GRID_HEIGHT / FRET_COUNT
 export function ChordDiagram({ chord, width = 64 }: ChordDiagramProps) {
   const shape = findGuitarShape(chord)
   if (!shape) return <p className="max-w-36 text-center text-[11.5px] text-text-faint">Sem diagrama para {chord}</p>
+  const description = shape.isApproximate ? `Diagrama aproximado de ${chord} no violão, sem a extensão` : `Diagrama de ${chord} no violão`
   return (
-    <svg viewBox="0 0 64 74" width={width} height={(width * 74) / 64} role="img" aria-label={`Diagrama de ${chord} no violão`}>
+    <span className="relative inline-flex flex-col items-center">
+    <svg viewBox="0 0 64 74" width={width} height={(width * 74) / 64} role="img" aria-label={description}>
       <rect x={GRID_LEFT} y={GRID_TOP} width={GRID_WIDTH} height={GRID_HEIGHT} fill="none" stroke="currentColor" strokeOpacity={0.45} />
       {Array.from({ length: STRING_COUNT - 2 }, (_, index) => (
         <line key={`string-${index}`} x1={GRID_LEFT + (index + 1) * STRING_GAP} y1={GRID_TOP} x2={GRID_LEFT + (index + 1) * STRING_GAP} y2={GRID_TOP + GRID_HEIGHT} stroke="currentColor" strokeOpacity={0.45} />
@@ -39,5 +41,7 @@ export function ChordDiagram({ chord, width = 64 }: ChordDiagramProps) {
         return <circle key={stringIndex} cx={x} cy={GRID_TOP + (fret - shape.baseFret + 0.5) * FRET_GAP} r={3.6} fill="var(--color-accent)" />
       })}
     </svg>
+    {shape.isApproximate && <span className="text-[10px] text-text-faint">aprox.</span>}
+    </span>
   )
 }

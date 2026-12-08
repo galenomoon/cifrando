@@ -3,6 +3,7 @@ import { findNoteIndex } from './transpose'
 export type GuitarShape = {
   frets: number[]
   baseFret: number
+  isApproximate: boolean
 }
 
 const OPEN_SHAPES: Record<string, number[]> = {
@@ -73,7 +74,7 @@ function computeBaseFret(frets: number[]): number {
 }
 
 function buildShape(frets: number[]): GuitarShape {
-  return { frets, baseFret: computeBaseFret(frets) }
+  return { frets, baseFret: computeBaseFret(frets), isApproximate: false }
 }
 
 function shiftShape(shape: number[], fretOffset: number): number[] {
@@ -96,9 +97,21 @@ function canonicalizeChord(chord: string): string {
   return root + (QUALITY_ALIASES[quality] ?? quality)
 }
 
+const EXTENSION_RE = /\([^)]*\)$|(?<=7)(9|11|13)$/
+
+function findExactShape(chord: string): GuitarShape | null {
+  const openShape = OPEN_SHAPES[chord]
+  if (openShape) return buildShape(openShape)
+  return findMovableShape(chord)
+}
+
 export function findGuitarShape(chord: string): GuitarShape | null {
   const canonicalChord = canonicalizeChord(chord.split('/')[0])
-  const openShape = OPEN_SHAPES[canonicalChord]
-  if (openShape) return buildShape(openShape)
-  return findMovableShape(canonicalChord)
+  const exactShape = findExactShape(canonicalChord)
+  if (exactShape) return exactShape
+  const chordWithoutExtension = canonicalizeChord(canonicalChord.replace(EXTENSION_RE, ''))
+  if (chordWithoutExtension === canonicalChord) return null
+  const approximateShape = findExactShape(chordWithoutExtension)
+  if (!approximateShape) return null
+  return { ...approximateShape, isApproximate: true }
 }
