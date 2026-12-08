@@ -15,6 +15,7 @@ export type CifrandoDatabase = Dexie & {
   deletions: Table<PendingDeletion, [string, string]>
   meta: EntityTable<MetaEntry, 'key'>
   songVersions: EntityTable<SongVersion, 'id'>
+  sharedSongs: EntityTable<LibrarySong, 'id'>
 }
 
 export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
@@ -60,6 +61,18 @@ export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
         song.isPublic = song.isPublic ?? false
       }),
     )
+  database
+    .version(5)
+    .stores({ sharedSongs: 'id, needsContent' })
+    .upgrade(async transaction => {
+      await transaction.table('setlists').toCollection().modify(setlist => {
+        setlist.role = setlist.role ?? 'owner'
+        setlist.members = setlist.members ?? []
+      })
+      await transaction.table('setlistItems').toCollection().modify(item => {
+        item.addedById = item.addedById ?? null
+      })
+    })
   return database
 }
 

@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMatch } from 'react-router'
 import type { ViewerSong } from '../components/song-viewer/viewer-song'
 import { database } from '../database/cifrando-database'
+import { findSongForSetlist } from '../database/find-songs-for-setlist'
 import { findSongById } from '../database/songs-repository'
 import { convertLibrarySongToViewerSong, convertPreviewSongToViewerSong, convertSetlistSongToViewerSong } from '../utils/to-viewer-song'
 import { usePreviewSong } from './use-preview-song'
@@ -15,7 +16,7 @@ async function findSetlistSong(itemId: string | null) {
   if (!itemId) return undefined
   const item = await database.setlistItems.get(itemId)
   if (!item?.songId) return undefined
-  const song = await findSongById(item.songId)
+  const song = await findSongForSetlist(item.songId)
   if (!song) return undefined
   return convertSetlistSongToViewerSong(song, item.id)
 }

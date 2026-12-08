@@ -5,7 +5,7 @@ import { recordDeletions } from './record-deletions'
 import type { Setlist, SetlistItem } from './setlist'
 
 export type SetlistChanges = Partial<Pick<Setlist, 'name' | 'eventDate' | 'notes'>>
-type NewSetlistItem = Omit<SetlistItem, 'id' | 'updatedAt' | 'dirty'>
+type NewSetlistItem = Omit<SetlistItem, 'id' | 'updatedAt' | 'dirty' | 'addedById'>
 export type SetlistItemChanges = Partial<Pick<SetlistItem, 'label' | 'note' | 'transposeOverride'>>
 export type AddSongResult = 'added' | 'already-in-setlist'
 
@@ -28,7 +28,7 @@ function touchSetlist(setlistId: string) {
 }
 
 function buildSetlistItem(fields: NewSetlistItem): SetlistItem {
-  return { ...fields, id: crypto.randomUUID(), updatedAt: readMonotonicTime(), dirty: 1 }
+  return { ...fields, id: crypto.randomUUID(), addedById: null, updatedAt: readMonotonicTime(), dirty: 1 }
 }
 
 function markItemChanged<Changes extends object>(changes: Changes) {
@@ -42,7 +42,7 @@ async function findLastPosition(setlistId: string) {
 
 export async function createSetlist(name = DEFAULT_SETLIST_NAME): Promise<Setlist> {
   const now = readMonotonicTime()
-  const setlist: Setlist = { id: crypto.randomUUID(), name, eventDate: null, notes: '', createdAt: now, updatedAt: now, dirty: 1 }
+  const setlist: Setlist = { id: crypto.randomUUID(), name, eventDate: null, notes: '', createdAt: now, updatedAt: now, role: 'owner', members: [], dirty: 1 }
   await database.setlists.add(setlist)
   return setlist
 }
@@ -66,10 +66,10 @@ export function duplicateSetlist(setlistId: string): Promise<Setlist> {
     const original = await database.setlists.get(setlistId)
     if (!original) throw new Error('Repertório não encontrado para duplicar')
     const now = readMonotonicTime()
-    const copy: Setlist = { ...original, id: crypto.randomUUID(), name: `${original.name} (cópia)`, createdAt: now, updatedAt: now, dirty: 1 }
+    const copy: Setlist = { ...original, id: crypto.randomUUID(), name: `${original.name} (cópia)`, createdAt: now, updatedAt: now, role: 'owner', members: [], dirty: 1 }
     const items = await listSetlistItems(setlistId)
     await database.setlists.add(copy)
-    await database.setlistItems.bulkAdd(items.map(item => ({ ...item, id: crypto.randomUUID(), setlistId: copy.id, updatedAt: now, dirty: 1 as const })))
+    await database.setlistItems.bulkAdd(items.map(item => ({ ...item, id: crypto.randomUUID(), setlistId: copy.id, addedById: null, updatedAt: now, dirty: 1 as const })))
     return copy
   })
 }

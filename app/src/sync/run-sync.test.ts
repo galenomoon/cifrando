@@ -80,8 +80,8 @@ describe('runSync', () => {
       respondWith: {
         songs: [buildRemoteSong('remota'), buildRemoteSong('propria', { origin: 'own', sourceUrl: null, content: 'D  G\nminha' })],
         preferences: [{ songId: 'remota', transposeOffset: 3, capo: 1, fontSize: 18, columns: 'two', simplify: true, scrollSpeed: 1.5, updatedAt: 100 }],
-        setlists: [{ id: 'show', name: 'Show', eventDate: null, notes: '', createdAt: 100, updatedAt: 100 }],
-        setlistItems: [{ id: 'item', setlistId: 'show', position: 'V', kind: 'song', songId: 'remota', label: '', note: '', transposeOverride: 2, updatedAt: 100 }],
+        setlists: [{ id: 'show', name: 'Show', eventDate: null, notes: '', createdAt: 100, updatedAt: 100, role: 'owner', members: [] }],
+        setlistItems: [{ id: 'item', setlistId: 'show', position: 'V', kind: 'song', songId: 'remota', label: '', note: '', transposeOverride: 2, addedById: null, updatedAt: 100 }],
       },
     })
     expect(await runSync()).toBe('synced')

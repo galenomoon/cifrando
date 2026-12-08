@@ -36,7 +36,7 @@ export function Sidebar() {
         <SidebarGroup title="Repertórios">
           {setlists?.length === 0 && <p className="px-3.5 py-1 text-[13px] text-text-faint">Nenhum repertório.</p>}
           {setlists?.map(setlist => (
-            <SidebarSetlistLink key={setlist.id} setlistId={setlist.id} name={setlist.name} songCount={setlist.songCount} />
+            <SidebarSetlistLink key={setlist.id} setlistId={setlist.id} name={setlist.name} songCount={setlist.songCount} isShared={setlist.members.length > 1} />
           ))}
         </SidebarGroup>
       </div>

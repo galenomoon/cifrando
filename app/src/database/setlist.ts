@@ -1,4 +1,4 @@
-import type { SetlistItemKind } from '@cifrando/core'
+import type { SetlistItemKind, SetlistRole, SyncSetlistMember } from '@cifrando/core'
 import type { DirtyFlag } from './library-song'
 
 export type Setlist = {
@@ -8,6 +8,8 @@ export type Setlist = {
   notes: string
   createdAt: number
   updatedAt: number
+  role: SetlistRole
+  members: SyncSetlistMember[]
   dirty: DirtyFlag
 }
 
@@ -20,6 +22,7 @@ export type SetlistItem = {
   label: string
   note: string
   transposeOverride: number | null
+  addedById: string | null
   updatedAt: number
   dirty: DirtyFlag
 }

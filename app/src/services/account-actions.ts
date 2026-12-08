@@ -26,7 +26,7 @@ export async function signUp(input: RegistrationInput) {
 }
 
 async function eraseLocalData() {
-  await database.transaction('rw', [database.songs, database.preferences, database.setlists, database.setlistItems, database.deletions, database.meta], async () => {
+  await database.transaction('rw', [database.songs, database.preferences, database.setlists, database.setlistItems, database.deletions, database.meta, database.sharedSongs, database.songVersions], async () => {
     await Promise.all([
       database.songs.clear(),
       database.preferences.clear(),
@@ -34,6 +34,8 @@ async function eraseLocalData() {
       database.setlistItems.clear(),
       database.deletions.clear(),
       database.meta.clear(),
+      database.sharedSongs.clear(),
+      database.songVersions.clear(),
     ])
   })
 }

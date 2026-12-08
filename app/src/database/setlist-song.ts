@@ -3,6 +3,7 @@ import type { SongNeighbors } from '@cifrando/core'
 import { database } from './cifrando-database'
 import type { LibrarySong } from './library-song'
 import type { Setlist, SetlistItem } from './setlist'
+import { findSongForSetlist } from './find-songs-for-setlist'
 import { listSetlistItems } from './setlists-repository'
 
 export type NeighborSongLink = {
@@ -22,7 +23,7 @@ export type SetlistSong = {
 
 async function describeNeighbor(item: SetlistItem | null): Promise<NeighborSongLink | null> {
   if (!item?.songId) return null
-  const song = await database.songs.get(item.songId)
+  const song = await findSongForSetlist(item.songId)
   return { itemId: item.id, title: song?.title ?? 'Música removida' }
 }
 
@@ -30,7 +31,7 @@ export async function readSetlistSong(setlistId: string, itemId: string): Promis
   const [setlist, items] = await Promise.all([database.setlists.get(setlistId), listSetlistItems(setlistId)])
   const item = items.find(candidate => candidate.id === itemId)
   if (!setlist || !item?.songId) return null
-  const song = await database.songs.get(item.songId)
+  const song = await findSongForSetlist(item.songId)
   if (!song) return null
   const neighbors: SongNeighbors<SetlistItem> = findNeighborSongItems(items, itemId)
   return {

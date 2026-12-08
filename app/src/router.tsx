@@ -4,6 +4,7 @@ import { AppShell } from './components/app-shell'
 import { BibliotecaPage } from './routes/biblioteca/biblioteca-page'
 import { BuscarPage } from './routes/buscar/buscar-page'
 import { CifraClubPage } from './routes/cifra-club/cifra-club-page'
+import { ConvitePage } from './routes/convite/convite-page'
 import { LazyEstudioPage } from './routes/estudio/lazy-estudio-page'
 import { MusicaPage } from './routes/musica/musica-page'
 import { PalcoPage } from './routes/palco/palco-page'
@@ -26,6 +27,7 @@ export const routes: RouteObject[] = [
       { path: 'cifra-club/:artistSlug/:songSlug', element: <CifraClubPage /> },
       { path: 'estudio/:songId', element: <LazyEstudioPage /> },
       { path: 'p/:songId', element: <PublicaPage /> },
+      { path: 'convite/:token', element: <ConvitePage /> },
     ],
   },
   { path: '/palco/:setlistId/:itemIndex', element: <PalcoPage /> },

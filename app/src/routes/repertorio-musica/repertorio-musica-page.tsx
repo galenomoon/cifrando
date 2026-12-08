@@ -11,6 +11,7 @@ import { readSetlistSong } from '../../database/setlist-song'
 import { usePageKeyNavigation } from '../../hooks/use-page-key-navigation'
 import { requestStageFullscreen } from '../../utils/enter-stage'
 import { convertSetlistSongToViewerSong } from '../../utils/to-viewer-song'
+import { SaveSharedSongButton } from './_components/save-shared-song-button'
 import { SetlistContextBar } from './_components/setlist-context-bar'
 
 function buildItemPath(setlistId: string, itemId: string | undefined) {
@@ -30,7 +31,8 @@ export function RepertorioMusicaPage() {
   }, [itemId])
 
   if (setlistSong === undefined) return null
-  if (setlistSong === null) return <EmptyState title="Música não encontrada neste repertório" description="Ela pode ter saído do repertório ou da biblioteca." />
+  if (setlistSong === null)
+    return <EmptyState title="Música não encontrada neste repertório" description="Ela pode ter saído do repertório ou da biblioteca." />
 
   async function playFromThisSong() {
     const items = await listSetlistItems(setlistId)
@@ -43,10 +45,17 @@ export function RepertorioMusicaPage() {
       song={convertSetlistSongToViewerSong(setlistSong.song, setlistSong.item.id)}
       contextBar={<SetlistContextBar setlistSong={setlistSong} />}
       actions={
-        <button type="button" onClick={playFromThisSong} className="flex h-9 items-center gap-1.5 rounded-lg bg-interactive px-3 text-[13px] font-medium text-on-interactive hover:brightness-110">
-          <Play size={15} strokeWidth={ICON_STROKE_WIDTH} fill="currentColor" />
-          Palco
-        </button>
+        <>
+          <SaveSharedSongButton song={setlistSong.song} />
+          <button
+            type="button"
+            onClick={playFromThisSong}
+            className="flex h-9 items-center gap-1.5 rounded-lg bg-interactive px-3 text-[13px] font-medium text-on-interactive hover:brightness-110"
+          >
+            <Play size={15} strokeWidth={ICON_STROKE_WIDTH} fill="currentColor" />
+            Palco
+          </button>
+        </>
       }
     />
   )

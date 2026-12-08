@@ -1,4 +1,4 @@
-import { numberSetlistSongs } from '@cifrando/core'
+import { canEditSetlist, numberSetlistSongs } from '@cifrando/core'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
@@ -49,7 +49,7 @@ export function PalcoPage() {
       playHapticTap()
       navigate(`/palco/${setlistId}/${targetIndex}`, { replace: true })
     },
-    [entryCount, navigate, setlistId],
+    [entryCount, navigate, setlistId]
   )
   const stepStage = useCallback((direction: 1 | -1) => goToIndex(latestIndexRef.current + direction), [goToIndex])
   const exitStage = useCallback(() => {
@@ -84,10 +84,7 @@ export function PalcoPage() {
 
   return (
     <div className="relative flex h-full flex-col bg-stage text-stage-text select-none" aria-label={`Palco: ${stage.setlist.name}`}>
-      <div
-        className="relative min-h-0 flex-1 touch-pan-y overflow-hidden px-5 pt-[calc(18px+env(safe-area-inset-top))] pb-2"
-        {...pointerHandlers}
-      >
+      <div className="relative min-h-0 flex-1 touch-pan-y overflow-hidden px-5 pt-[calc(18px+env(safe-area-inset-top))] pb-2" {...pointerHandlers}>
         <div className="relative h-full">
           {renderedIndexes.map(index => (
             <StageSlide
@@ -114,9 +111,15 @@ export function PalcoPage() {
         isAutoScrolling={isAutoScrolling}
         onToggleAutoScroll={() => setIsAutoScrolling(current => !current)}
       />
-      {openPanel === 'settings' && <StageSettingsMenu entry={currentEntry} fontBias={fontBias} onFontBiasChange={setFontBias} onExit={exitStage} />}
+      {openPanel === 'settings' && <StageSettingsMenu entry={currentEntry} canEditShowKey={canEditSetlist(stage.setlist.role)} fontBias={fontBias} onFontBiasChange={setFontBias} onExit={exitStage} />}
       {openPanel === 'list' && (
-        <StageSetlistOverlay setlistName={stage.setlist.name} entries={stage.entries} currentIndex={currentIndex} onSelect={goToIndex} onClose={() => setOpenPanel(null)} />
+        <StageSetlistOverlay
+          setlistName={stage.setlist.name}
+          entries={stage.entries}
+          currentIndex={currentIndex}
+          onSelect={goToIndex}
+          onClose={() => setOpenPanel(null)}
+        />
       )}
     </div>
   )

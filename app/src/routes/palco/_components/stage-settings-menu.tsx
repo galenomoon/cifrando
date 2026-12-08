@@ -6,6 +6,7 @@ import { StageStepper } from './stage-stepper'
 
 type StageSettingsMenuProps = {
   entry: StageEntry
+  canEditShowKey: boolean
   fontBias: number
   onFontBiasChange: (fontBias: number) => void
   onExit: () => void
@@ -18,11 +19,11 @@ function describeFontBias(fontBias: number) {
   return formatSemitoneOffset(fontBias)
 }
 
-export function StageSettingsMenu({ entry, fontBias, onFontBiasChange, onExit }: StageSettingsMenuProps) {
+export function StageSettingsMenu({ entry, canEditShowKey, fontBias, onFontBiasChange, onExit }: StageSettingsMenuProps) {
   const showKey = entry.song ? transposeKey(entry.song.originalKey, entry.transposeOffset) || formatSemitoneOffset(entry.transposeOffset) : ''
   return (
     <div role="menu" aria-label="Ajustes do palco" className="absolute right-3 bottom-[calc(62px+env(safe-area-inset-bottom))] z-20 flex w-64 flex-col gap-1 rounded-2xl border border-stage-line bg-stage-raised p-2">
-      {entry.kind === 'song' && (
+      {entry.kind === 'song' && canEditShowKey && (
         <StageStepper
           label="Tom neste show"
           value={showKey}

@@ -3,6 +3,7 @@ import { DEFAULT_PREFERENCE } from '../constants/default-preference'
 import { database } from './cifrando-database'
 import type { LibrarySong } from './library-song'
 import type { Setlist, SetlistItem } from './setlist'
+import { findSongsForSetlist } from './find-songs-for-setlist'
 import { listSetlistItems } from './setlists-repository'
 
 export type StageEntry = SetlistItem & {
@@ -24,8 +25,7 @@ export async function readStageSetlist(setlistId: string): Promise<StageSetlist 
   if (!setlist) return null
   const items = await listSetlistItems(setlistId)
   const songIds = items.flatMap(item => (item.songId ? [item.songId] : []))
-  const [songs, preferences] = await Promise.all([database.songs.bulkGet(songIds), database.preferences.bulkGet(songIds)])
-  const songById = new Map(songs.flatMap(song => (song ? [[song.id, song] as const] : [])))
+  const [songById, preferences] = await Promise.all([findSongsForSetlist(songIds), database.preferences.bulkGet(songIds)])
   const preferenceBySongId = new Map(preferences.flatMap(preference => (preference ? [[preference.songId, preference] as const] : [])))
   const entries = items
     .filter(item => item.kind === 'break' || songById.has(item.songId ?? ''))

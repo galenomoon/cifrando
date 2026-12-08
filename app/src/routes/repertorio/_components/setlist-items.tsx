@@ -1,6 +1,7 @@
 import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import type { DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import type { SyncSetlistMember } from '@cifrando/core'
 import { moveSetlistItem } from '../../../database/setlists-repository'
 import type { SetlistDetailItem } from '../../../database/setlist-detail'
 import { BreakItemRow } from './break-item-row'
@@ -8,12 +9,16 @@ import { SongItemRow } from './song-item-row'
 
 type SetlistItemsProps = {
   items: SetlistDetailItem[]
+  members: SyncSetlistMember[]
+  canEdit: boolean
   onPlayFrom: (itemIndex: number) => void
 }
 
 const TOUCH_HOLD_DELAY_MS = 180
 
-export function SetlistItems({ items, onPlayFrom }: SetlistItemsProps) {
+export function SetlistItems({ items, members, canEdit, onPlayFrom }: SetlistItemsProps) {
+  const firstNameByUserId = new Map(members.map(member => [member.userId, member.artistName.split(' ')[0]]))
+  const isShared = members.length > 1
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: TOUCH_HOLD_DELAY_MS, tolerance: 6 } }),
@@ -27,12 +32,13 @@ export function SetlistItems({ items, onPlayFrom }: SetlistItemsProps) {
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={moveDroppedItem}>
+    <DndContext sensors={canEdit ? sensors : undefined} collisionDetection={closestCenter} onDragEnd={moveDroppedItem}>
       <SortableContext items={items.map(item => item.id)} strategy={verticalListSortingStrategy}>
         <ol className="mt-1.5 flex flex-col">
           {items.map((item, index) => {
-            if (item.kind === 'break') return <BreakItemRow key={item.id} item={item} />
-            return <SongItemRow key={item.id} item={item} onPlayFromHere={() => onPlayFrom(index)} />
+            if (item.kind === 'break') return <BreakItemRow key={item.id} item={item} canEdit={canEdit} />
+            const addedByName = isShared && item.addedById ? (firstNameByUserId.get(item.addedById) ?? null) : null
+            return <SongItemRow key={item.id} item={item} canEdit={canEdit} addedByName={addedByName} onPlayFromHere={() => onPlayFrom(index)} />
           })}
         </ol>
       </SortableContext>
