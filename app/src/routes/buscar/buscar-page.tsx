@@ -6,7 +6,7 @@ export function BuscarPage() {
   return (
     <PageContainer>
       <div className="sticky top-0 bg-surface pt-3 pb-2">
-        <label className="flex h-[46px] items-center gap-2.5 rounded-xl bg-surface-hover px-3 text-text-faint">
+        <label className="flex h-[46px] items-center gap-2.5 rounded-xl bg-surface-hover px-3 text-text-faint focus-within:ring-1 focus-within:ring-accent">
           <Search size={18} strokeWidth={ICON_STROKE_WIDTH} />
           <input
             type="search"
