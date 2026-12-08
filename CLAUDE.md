@@ -2,192 +2,80 @@
 
 ## Sobre o Projeto
 
-Cifrando é uma plataforma de criação e gerenciamento de cifras para compositores. O foco principal é um editor leve e rápido — a sensação deve ser a de editar um arquivo de texto simples.
+Cifrando é um app de cifras e repertórios para músicos: tudo que o Cifra Club faz, mais rápido e sem anúncios, com edição (fork) e composição próprias. O centro do produto é montar e tocar repertórios, com dois ambientes: **Palco** (performance ao vivo) e **Estúdio** (composição).
 
-Inspiração visual: **VSCode** (sidebar, ícones, syntax highlight) + **Yaak** (layout de workspace, espaço generoso).
+- Inspiração visual: **Obsidian** (paleta, layout ribbon + sidebar + abas + status bar).
+- **Offline first:** a UI lê e escreve no banco local do aparelho; a rede só sincroniza e busca no Cifra Club.
+- **Login opcional:** obrigatório só para criar conteúdo autoral e compartilhar repertórios.
+- Instalável como **PWA** e como **APK** Android (Capacitor, a partir da fase 4).
 
-Spec completo: `docs/superpowers/specs/2026-07-31-cifrando-design.md`
-
----
-
-## Stack
-
-- **Framework:** Next.js 16 (App Router) — ler `node_modules/next/dist/docs/` antes de escrever qualquer código
-- **Linguagem:** TypeScript
-- **Estilo:** Tailwind CSS v4
-- **Editor:** CodeMirror 6 com extensão customizada para cifras
-- **ORM:** Prisma
-- **Banco:** PostgreSQL
-- **Auth:** JWT em cookie httpOnly (bcrypt para senha)
-- **PDF export:** fora do escopo desta versão
+Spec: `docs/superpowers/specs/2026-12-08-cifrando-v2-design.md`. Planos por fase em `docs/superpowers/plans/`.
 
 ---
 
-## Páginas e Rotas
+## Estrutura (monorepo npm workspaces)
 
 ```
-/                     Landing + Login (email/senha)
-/register             Cadastro
-/app                  Dashboard — lista de cifras (Server Component, load-once)
-/app/new              Editor em branco
-/app/[id]             View de uma cifra (modo leitura)
-/app/[id]/edit        Editor de cifra existente
-/explore              Busca pública por título + @username (foco futuro)
-/[username]           Perfil público de um compositor
+app/    SPA (Vite + React + TS + Tailwind v4 + React Router + vite-plugin-pwa)
+core/   domínio compartilhado em TS puro: parser de cifra, transposição (e depois sync, ordenação)
+api/    Next.js só como backend: route handlers + Prisma + Postgres; serve o build do app como estático
 ```
+
+- O `api/` não tem páginas. O build do `app/` é copiado para `api/public` (`api/scripts/copy-app-build.mjs`), e um rewrite `fallback` em `api/next.config.ts` devolve `index.html` para qualquer rota fora de `/api/`.
+- `api/public` é gerado: nunca editar nem versionar.
+- O `AGENTS.md` vale para o `api/`: ler `node_modules/next/dist/docs/` antes de mexer em Next.
+- Exceção ao padrão Expo dos projetos pessoais: o APK sai do mesmo build web via Capacitor. O resto do padrão de release (keystore fixa, CI, smoke test, repo `*-releases`) vale igual.
+
+## Comandos
+
+```bash
+npm run dev          # api (3000) + app (5173, com proxy de /api)
+npm test             # todos os workspaces (core com cobertura 100% obrigatória)
+npm run typecheck
+npm run lint
+npm run build:app
+```
+
+- Vitest roda em todos os workspaces (instalado na raiz). O typecheck do `api/` precisa do Prisma Client gerado (`npx prisma generate` em `api/`).
+- Testes de integração do `api/` usam um Postgres real em `TEST_DATABASE_URL` (sem ela, são pulados com aviso; no CI são obrigatórios via `REQUIRE_DATABASE_TESTS=1`). Para rodar localmente: crie um banco, rode `DATABASE_URL=<banco de teste> npx prisma migrate deploy` em `api/` e exporte `TEST_DATABASE_URL`.
+- Depois de mudar o schema, reinicie o `next dev`: ele mantém o Prisma Client antigo em memória.
 
 ---
 
-## Modelo de Dados
+## Regras de arquitetura
 
-```prisma
-model User {
-  id          String       @id @default(cuid())
-  email       String       @unique
-  username    String       @unique
-  artistName  String
-  password    String       // bcrypt hash
-  createdAt   DateTime     @default(now())
-  cifras      Cifra[]
-  savedCifras SavedCifra[]
-}
+- **Lógica de domínio vive em `core/`** e é usada por `app/` e `api/`. Componente React nunca reimplementa regra (transposição, classificação de linha, ordenação, merge de sync): chama `core/`.
+- O servidor é a autoridade em validação, permissão e conflito. O cliente esconde o que o usuário não pode fazer, mas é o servidor que recusa.
+- Nenhuma tela espera a rede para mostrar dados: lê do banco local primeiro.
+- Conteúdo de cifra do Cifra Club **nunca** é gravado no Postgres; só a referência. Vira registro no banco quando editado (fork).
+- Uma única cópia de React no monorepo: `app/` e `api/` usam a mesma versão exata.
+- **Sync:** todo registro sincronizado tem `updatedAt` (relógio monotônico, `utils/read-monotonic-time.ts`) e `dirty`; exclusões vão para a tabela `deletions`. Escrever sempre pelos repositórios em `app/src/database/`, nunca direto no Dexie, para não perder o rastreamento. Um endpoint só: `POST /api/sync` (last-write-wins por registro, cursor na hora do servidor).
+- **Sessão:** token bearer aleatório (o servidor guarda só o hash), validade deslizante de 365 dias. Sem cookie, sem JWT.
+- **Repertórios compartilhados:** níveis `owner` / `editor` / `viewer` (`canEditSetlist`, `canManageSetlistMembers` no `core`). O servidor decide; a UI só esconde. Músicas de outros membros ficam na tabela local `sharedSongs`, fora da biblioteca.
+- **Publicar:** só composições próprias (`canPublishSong`). Versão de cifra do Cifra Club nunca é pública.
 
-model Cifra {
-  id        String       @id @default(cuid())
-  title     String
-  artist    String?
-  key       String?      // tonalidade original (ex: "Am")
-  capo      Int          @default(0)
-  content   String       // texto puro, tom original sempre preservado
-  isPublic  Boolean      @default(false)
-  userId    String
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  savedBy   SavedCifra[]
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
-}
+## Organização de arquivos (app/)
 
-model SavedCifra {
-  id              String   @id @default(cuid())
-  userId          String
-  cifraId         String
-  transposeOffset Int      @default(0) // semitons a partir do original
-  capo            Int      @default(0) // capo preferido deste usuário
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  cifra           Cifra    @relation(fields: [cifraId], references: [id], onDelete: Cascade)
-  savedAt         DateTime @default(now())
+- **Um componente por arquivo**, nome em `kebab-case.tsx`.
+- `src/components/` para o que é global; `_components/` dentro da pasta da rota para o que é só dela. Idem `constants/` vs `_constants/`, `utils/` vs `_utils/`, `hooks/`.
+- Páginas em `src/routes/<rota>/<rota>-page.tsx`.
+- Cores e fontes só pelos tokens do `src/styles/theme.css` (`bg-surface`, `text-text-faint`, `text-accent`...). Nunca hex em componente.
+- Ícones: `lucide-react` (os mesmos do Obsidian), 18px, `strokeWidth={ICON_STROKE_WIDTH}`.
 
-  @@unique([userId, cifraId])
-}
-```
+## Mobile first
 
----
+- Breakpoint `md` (768px). Abaixo: conteúdo + abas inferiores. Acima: ribbon + sidebar + status bar.
+- A troca de layout é por CSS, nunca por JS lendo a largura.
+- Modais/formulários: bottom sheet no mobile, dialog no desktop.
+- Áreas clicáveis mínimas de 44px.
 
-## Editor
+## Validação
 
-### Formato do conteúdo
+- Mensagens de erro dizem **exatamente por que** o campo falhou. Nunca "inválido" ou "obrigatório" sem contexto.
 
-Texto puro. Linhas de acorde ficam acima das linhas de letra (tablatura clássica):
+## Regras de código
 
-```
-Am        G      F
-Quando eu era criança
-```
-
-Uma linha é "linha de acorde" se todos os seus tokens são acordes válidos. Detectado em runtime pelo parser — nada especial é armazenado.
-
-### Modos de digitação
-
-- **Modo Texto:** digitação normal, fonte Roboto Mono
-- **Modo Acorde:** toolbar do bottom expande o teclado de acordes
-
-### Toolbar de acordes (bottom fixo, duas páginas)
-
-```
-Página 1 — notas:      [ C ][ D ][ E ][ F ][ G ][ A ][ B ]   [→#]
-Página 2 — modif.:     [ # ][ b ][ m ][ M ][ 7 ][ 9 ][ 4 ]   [←]
-```
-
-Composição sequencial: `A` → `m` → `7` insere `Am7` no cursor.
-
-### Highlight
-
-Extensão CodeMirror detecta linhas de acorde e aplica cor de destaque. Linhas de letra ficam na cor padrão.
-
-### Transposição
-
-Controle `Tom ▲▼` no header. Altera offset local em semitons, re-renderiza acordes sem modificar o `content` armazenado. Usuários podem salvar seu offset preferido via `SavedCifra.transposeOffset`.
-
-### Autosave
-
-Debounce 1.5s. Indicador discreto `salvando… / salvo` no header.
-
----
-
-## Estratégia de Dados
-
-**Carregamento inicial:** `/app` é Server Component — lê JWT do cookie, consulta Prisma, injeta dados no HTML. Zero tela de carregamento.
-
-**Mutations (client-side, manuais):**
-```
-POST   /api/cifras              criar
-PATCH  /api/cifras/[id]         editar / toggle público
-DELETE /api/cifras/[id]         deletar
-POST   /api/cifras/[id]/save    salvar cifra de outro usuário
-PATCH  /api/cifras/[id]/save    atualizar tom/capo salvo
-```
-
-Todas as mutations usam optimistic update. Sem loading screens.
-
----
-
-## Auth
-
-- JWT em cookie httpOnly — sem exposição ao JS do cliente
-- Middleware Next.js protege `/app/**`
-- Cadastro: `email`, `senha`, `username` (único), `nome artístico`
-
----
-
-## Organização de Arquivos
-
-- **Um componente por arquivo.** Nunca definir múltiplos componentes exportados no mesmo arquivo.
-- Componentes globais ficam em `/components/`.
-- Componentes de escopo específico ficam em `_components/` dentro da pasta da rota, prefixados pelo módulo.
-- Constantes de escopo fechado ficam em `_constants/` dentro da pasta da rota.
-- Funções de formatação globais ficam em `lib/format.ts`.
-- Arquivos `page.tsx` contêm apenas o componente de página.
-
----
-
-## Mobile First
-
-- Breakpoint `md` (768px): abaixo é mobile, acima é desktop
-- Navegação: Tab Navigation bottom no mobile, sidebar no desktop
-- Modais/formulários: Drawer (bottom sheet) no mobile, Dialog no desktop
-- Áreas clicáveis mínimas: 44px
-
----
-
-## Validação com Zod
-
-- Mensagens descrevem **exatamente por que** o campo falhou
-- Nunca usar `"inválido"` ou `"obrigatório"` sem contexto
-- `mode: 'onBlur'` em todos os `useForm`
-
----
-
-## Regras de Desenvolvimento
-
-- Sem comentários no código
-- Nomes de variáveis explicativos, sem abreviações
-- Arquivos: `kebab-case` | Frontend: `camelCase`
-- Nenhum request encadeado no frontend — orquestrar no backend
-- Toda filtragem e regra de negócio no backend
-
-## Componentes de UI Reutilizáveis
-
-Os componentes abaixo estão em `components/` e **devem ser usados sempre** que o elemento correspondente for necessário — nunca recriar os estilos inline ou em string local:
-
-- **`FormInput`** (`components/form-input.tsx`) — input de texto padrão da plataforma (borda inferior, fonte mono, foco ciano). Usar em todos os formulários: auth, configurações e qualquer novo form.
-- **`FormButton`** (`components/form-button.tsx`) — botão primário (`variant="primary"`, padrão) ou secundário/outline (`variant="outline"`). Usar em todos os formulários no lugar de `<button>` estilizado manualmente.
+- Sem comentários no código.
+- Nomes explicativos, sem abreviações. Funções com verbo.
+- Sem `else`, sem `if` aninhado: early return.
+- Nenhum request encadeado no frontend: orquestrar no backend.

@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
+
+@theme {
+  --color-surface: #1e1e1e;
+  --color-surface-secondary: #262626;
+  --color-surface-hover: #2f2f2f;
+  --color-surface-active: #3a3a3a;
+  --color-border: #363636;
+  --color-text: #dadada;
+  --color-text-muted: #b3b3b3;
+  --color-text-faint: #666666;
+  --color-accent: #a68af9;
+  --color-interactive: #8a5cf5;
+  --color-on-interactive: #ffffff;
+  --color-danger: #f47067;
+  --color-success: #44cf6e;
+  --color-warning: #e0ac00;
+  --color-stage: #000000;
+  --color-stage-raised: #121212;
+  --color-stage-line: #262626;
+  --color-stage-text: #ece9e2;
+  --color-stage-muted: #8b8a86;
+  --color-stage-chord: #a68af9;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-surface: #ffffff;
+    --color-surface-secondary: #f6f6f6;
+    --color-surface-hover: #ebebeb;
+    --color-surface-active: #e0e0e0;
+    --color-border: #e0e0e0;
+    --color-text: #222222;
+    --color-text-muted: #5c5c5c;
+    --color-text-faint: #ababab;
+    --color-accent: #705dcf;
+    --color-danger: #c93c37;
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes stage-enter-forward {
+  from {
+    transform: translateX(28px);
+    opacity: 0.2;
+  }
+}
+
+@keyframes stage-enter-backward {
+  from {
+    transform: translateX(-28px);
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

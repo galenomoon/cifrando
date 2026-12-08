@@ -1,0 +1,109 @@
+import { ArrowLeft, RotateCcw } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { EmptyState } from '../../components/empty-state'
+import { SegmentedControl } from '../../components/segmented-control'
+import { SongSheet } from '../../components/song-viewer/song-sheet'
+import { ChordKeyboard } from '../../components/studio/chord-keyboard'
+import { ChordSheetEditor } from '../../components/studio/chord-sheet-editor'
+import type { ChordSheetEditorHandle } from '../../components/studio/chord-sheet-editor'
+import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
+import { findSongById } from '../../database/songs-repository'
+import { snapshotSongVersion } from '../../database/studio-repository'
+import { useDebouncedSongDraft } from '../../hooks/use-debounced-song-draft'
+import { useRegisterTab } from '../../hooks/use-register-tab'
+import { describeSongOrigin } from '../../utils/describe-song-origin'
+import { PublicToggle } from './_components/public-toggle'
+import { VersionsDialog } from './_components/versions-dialog'
+
+type MobilePane = 'edit' | 'read'
+
+const MOBILE_PANE_OPTIONS: { value: MobilePane; label: string }[] = [
+  { value: 'edit', label: 'Editar' },
+  { value: 'read', label: 'Ler' },
+]
+
+const FIELD_CLASS_NAME = 'min-w-0 rounded bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-accent'
+
+export function EstudioPage() {
+  const { songId = '' } = useParams()
+  const song = useLiveQuery(async () => (await findSongById(songId)) ?? null, [songId])
+  const [draftContent, setDraftContent] = useState<string | null>(null)
+  const [editorGeneration, setEditorGeneration] = useState(0)
+  const [mobilePane, setMobilePane] = useState<MobilePane>('edit')
+  const [isShowingVersions, setIsShowingVersions] = useState(false)
+  const editorRef = useRef<ChordSheetEditorHandle>(null)
+  const scheduleDraft = useDebouncedSongDraft(songId)
+  useRegisterTab(song ? `${song.title} · editando` : null)
+
+  useEffect(() => {
+    snapshotSongVersion(songId, 'session')
+  }, [songId])
+
+  if (song === undefined) return null
+  if (song === null) return <EmptyState title="Música não encontrada" description="Ela pode ter sido removida da biblioteca." />
+  const content = draftContent ?? song.content
+
+  function changeContent(nextContent: string) {
+    setDraftContent(nextContent)
+    scheduleDraft({ content: nextContent })
+  }
+
+  async function reloadAfterRestore() {
+    const restoredSong = await findSongById(songId)
+    setDraftContent(restoredSong?.content ?? '')
+    setEditorGeneration(current => current + 1)
+    setIsShowingVersions(false)
+  }
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2 md:px-10">
+        <Link to={`/musica/${song.id}`} aria-label="Voltar para a música" className="grid size-9 place-items-center rounded-lg text-text-muted hover:bg-surface-hover hover:text-text">
+          <ArrowLeft size={18} strokeWidth={ICON_STROKE_WIDTH} />
+        </Link>
+        <div className="flex min-w-[160px] flex-1 flex-col">
+          <input aria-label="Título" defaultValue={song.title} onChange={event => scheduleDraft({ title: event.target.value.trim() || 'Sem título' })} className={`${FIELD_CLASS_NAME} text-[18px] font-semibold tracking-tight`} />
+          <span className="flex items-center gap-2 text-[12.5px] text-text-faint">
+            <input aria-label="Artista" defaultValue={song.artist} onChange={event => scheduleDraft({ artist: event.target.value })} className={`${FIELD_CLASS_NAME} w-40`} />
+            <span>·</span>
+            <label className="flex items-center gap-1">
+              tom
+              <input aria-label="Tom original" defaultValue={song.originalKey} onChange={event => scheduleDraft({ originalKey: event.target.value.trim() })} className={`${FIELD_CLASS_NAME} w-12 font-mono`} />
+            </label>
+            <span>· {describeSongOrigin(song.origin)}</span>
+          </span>
+        </div>
+        <span className="text-[12px] text-text-faint">Salvo neste aparelho</span>
+        {song.origin === 'own' && <PublicToggle songId={song.id} isPublic={song.isPublic} />}
+        <button type="button" onClick={() => setIsShowingVersions(true)} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] text-text-muted hover:bg-surface-hover hover:text-text">
+          <RotateCcw size={15} strokeWidth={ICON_STROKE_WIDTH} />
+          Versões
+        </button>
+        <div className="w-full md:hidden">
+          <SegmentedControl label="Editar ou ler" options={MOBILE_PANE_OPTIONS} value={mobilePane} onChange={setMobilePane} />
+        </div>
+      </header>
+      {song.forkOfId && (
+        <p className="px-4 pt-2.5 text-[12.5px] text-text-faint md:px-10">
+          Sua versão. A original do Cifra Club continua igual na biblioteca.
+        </p>
+      )}
+      <div className="grid flex-1 grid-cols-1 px-4 md:grid-cols-2 md:gap-8 md:px-10">
+        <section aria-label="Editor" className={`min-w-0 ${mobilePane === 'read' ? 'hidden md:block' : ''}`}>
+          <ChordSheetEditor key={editorGeneration} initialContent={content} onChange={changeContent} editorRef={editorRef} />
+        </section>
+        <section aria-label="Prévia" className={`min-w-0 md:border-l md:border-border md:pl-8 ${mobilePane === 'edit' ? 'hidden md:block' : ''}`}>
+          <SongSheet content={content} renderOptions={{ semitones: 0, useFlats: false, simplify: false }} fontSize={15} columns="one" onChordSelect={() => undefined} />
+        </section>
+      </div>
+      {mobilePane === 'edit' && (
+        <div className="sticky bottom-0">
+          <ChordKeyboard onInsert={text => editorRef.current?.insertText(text)} />
+        </div>
+      )}
+      {isShowingVersions && <VersionsDialog songId={song.id} onRestored={reloadAfterRestore} onClose={() => setIsShowingVersions(false)} />}
+    </div>
+  )
+}
