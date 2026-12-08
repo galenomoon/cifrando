@@ -6,6 +6,7 @@ const createJestConfig = nextJest({ dir: './' })
 const config: Config = {
   testEnvironment: 'node',
   moduleNameMapper: {
+    '^@cifrando/core$': '<rootDir>/../core/src/index.ts',
     '^@/(.*)$': '<rootDir>/$1',
   },
 }

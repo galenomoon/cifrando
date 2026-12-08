@@ -18,7 +18,7 @@ type SolrDoc = {
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get('q')
-  if (!query) return NextResponse.json({ error: 'q é obrigatório' }, { status: 400 })
+  if (!query) return NextResponse.json({ error: 'Informe no parâmetro q o nome da música ou do artista' }, { status: 400 })
 
   try {
     const params = new URLSearchParams({ q: query, limit: '10' })

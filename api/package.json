@@ -14,6 +14,7 @@
     "build:app": "npm --prefix .. run build:app && node scripts/copy-app-build.mjs"
   },
   "dependencies": {
+    "@cifrando/core": "*",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
     "@types/pg": "^8.20.0",
