@@ -36,7 +36,9 @@ npm run lint
 npm run build:app
 ```
 
-Os testes do `api/` precisam de `JWT_SECRET` no ambiente (qualquer valor serve em teste). O typecheck do `api/` precisa do Prisma Client gerado (`npx prisma generate` em `api/`).
+- Vitest roda em todos os workspaces (instalado na raiz). O typecheck do `api/` precisa do Prisma Client gerado (`npx prisma generate` em `api/`).
+- Testes de integração do `api/` usam um Postgres real em `TEST_DATABASE_URL` (sem ela, são pulados com aviso; no CI são obrigatórios via `REQUIRE_DATABASE_TESTS=1`). Para rodar localmente: crie um banco, rode `DATABASE_URL=<banco de teste> npx prisma migrate deploy` em `api/` e exporte `TEST_DATABASE_URL`.
+- Depois de mudar o schema, reinicie o `next dev`: ele mantém o Prisma Client antigo em memória.
 
 ---
 
@@ -47,6 +49,10 @@ Os testes do `api/` precisam de `JWT_SECRET` no ambiente (qualquer valor serve e
 - Nenhuma tela espera a rede para mostrar dados: lê do banco local primeiro.
 - Conteúdo de cifra do Cifra Club **nunca** é gravado no Postgres; só a referência. Vira registro no banco quando editado (fork).
 - Uma única cópia de React no monorepo: `app/` e `api/` usam a mesma versão exata.
+- **Sync:** todo registro sincronizado tem `updatedAt` (relógio monotônico, `utils/read-monotonic-time.ts`) e `dirty`; exclusões vão para a tabela `deletions`. Escrever sempre pelos repositórios em `app/src/database/`, nunca direto no Dexie, para não perder o rastreamento. Um endpoint só: `POST /api/sync` (last-write-wins por registro, cursor na hora do servidor).
+- **Sessão:** token bearer aleatório (o servidor guarda só o hash), validade deslizante de 365 dias. Sem cookie, sem JWT.
+- **Repertórios compartilhados:** níveis `owner` / `editor` / `viewer` (`canEditSetlist`, `canManageSetlistMembers` no `core`). O servidor decide; a UI só esconde. Músicas de outros membros ficam na tabela local `sharedSongs`, fora da biblioteca.
+- **Publicar:** só composições próprias (`canPublishSong`). Versão de cifra do Cifra Club nunca é pública.
 
 ## Organização de arquivos (app/)
 

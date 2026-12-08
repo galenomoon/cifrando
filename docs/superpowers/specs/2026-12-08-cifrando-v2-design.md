@@ -385,6 +385,10 @@ Cada fase termina com algo utilizável.
 
 ---
 
+## Status (2026-12-08)
+
+Fases 1 a 7 implementadas e verificadas (testes + navegador real + Postgres local com dados no formato antigo). Pendentes, por dependerem do dono: configuração da Vercel, secrets do APK, repo público de releases e a medição de performance num Android real (ver plano da fase 4).
+
 ## Decidido
 
 - **Hospedagem:** o app novo fica no mesmo domínio, na raiz `/`. O PWA e a API ficam na mesma origem, sem CORS no PWA. Só o APK (Capacitor) chama a API de outra origem.
