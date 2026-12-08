@@ -392,6 +392,9 @@ Cada fase termina com algo utilizável.
 - **Visual:** paleta e forma do Obsidian (seção Visual).
 - **Repertórios compartilhados** com níveis dono / edita / só lê, escolhidos pelo dono por pessoa e por link.
 - **Cifra do Cifra Club** só vai para o banco quando editada (vira fork). Antes disso, o servidor guarda só a referência.
+- **Token no aparelho** fica no IndexedDB do app (no APK, o armazenamento do app já é isolado pelo Android), em vez de Secure Storage.
+- **Sync** por registro (`dirty` + `updatedAt`) com um endpoint só (`POST /api/sync`), last-write-wins por registro e cursor na hora do servidor.
+- **Publicar** só composições próprias. Uma versão de cifra do Cifra Club nunca fica pública.
 
 ## Em aberto
 
