@@ -4,6 +4,7 @@ type SidebarSongLinkProps = {
   songId: string
   title: string
   musicalKey: string
+  isOwnVersion: boolean
 }
 
 function composeSidebarSongLinkClassName({ isActive }: { isActive: boolean }) {
@@ -12,10 +13,13 @@ function composeSidebarSongLinkClassName({ isActive }: { isActive: boolean }) {
   return `${base} text-text-muted hover:bg-surface-hover hover:text-text`
 }
 
-export function SidebarSongLink({ songId, title, musicalKey }: SidebarSongLinkProps) {
+export function SidebarSongLink({ songId, title, musicalKey, isOwnVersion }: SidebarSongLinkProps) {
   return (
     <NavLink to={`/musica/${songId}`} className={composeSidebarSongLinkClassName}>
-      <span className="min-w-0 flex-1 truncate">{title}</span>
+      <span className="min-w-0 flex-1 truncate">
+        {title}
+        {isOwnVersion && <span className="text-text-faint"> · minha</span>}
+      </span>
       <span className="font-mono text-[11px] font-semibold text-text-faint">{musicalKey}</span>
     </NavLink>
   )
