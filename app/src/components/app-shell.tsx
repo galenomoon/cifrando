@@ -20,7 +20,7 @@ export function AppShell() {
     <div className="flex h-full flex-col md:grid md:grid-cols-[46px_256px_minmax(0,1fr)_auto] md:grid-rows-[minmax(0,1fr)_26px]">
       <Ribbon />
       <Sidebar />
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col pt-[var(--safe-area-inset-top,env(safe-area-inset-top))]">
         <TabBar />
         <div data-scroll-container className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
