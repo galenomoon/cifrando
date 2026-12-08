@@ -2,6 +2,8 @@
 
 > **Para agentes:** use superpowers:subagent-driven-development (recomendado) ou superpowers:executing-plans para executar tarefa por tarefa. Os passos usam checkbox (`- [ ]`).
 
+> **Mudança durante a execução (2026-12-08):** o dono decidiu apagar o app antigo inteiro. O app novo foi direto para `/` (não `/v2/`), `api/` virou só backend (auth, Cifra Club, Prisma) e `api/public` passou a ser inteiramente gerado a partir de `app/dist`. As tarefas abaixo que falam de `/v2/` e de "app antigo sem regressão" foram executadas nessa forma nova. A conferência do app antigo (Tarefa 3, passo 5) deixou de existir.
+
 **Spec:** `docs/superpowers/specs/2026-12-08-cifrando-v2-design.md`
 
 **Objetivo:** transformar o repo em monorepo (`api/`, `app/`, `core/`), extrair a lógica de cifra para `core/`, criar o shell do app novo com o visual do Obsidian, instalável como PWA, servido pelo mesmo domínio em `/v2/`, com CI rodando testes de tudo.

@@ -46,7 +46,7 @@ Inspiração: **Obsidian**. Biblioteca local que é sua (um "vault"), sincroniza
 ### Estrutura do monorepo
 
 ```
-api/     Next.js atual, só route handlers + Prisma (+ páginas públicas SSR /[username]/[slug])
+api/     Next.js só como backend: route handlers + Prisma; serve o build do app/ como estático em /
 app/     SPA nova (Vite) + projeto Capacitor (android/ gerado, nunca editado à mão)
 core/    pacote compartilhado: parser de cifra, transposição, acordes, tipos e schemas zod do sync
 ```
@@ -382,13 +382,13 @@ Cada fase termina com algo utilizável.
 5. **Conta + sync**: login uma vez, sessão de 365 dias, push/pull, migração dos dados atuais e upload do conteúdo anônimo.
 6. **Estúdio**: editor, fork, composições, histórico de versões e página pública.
 7. **Repertórios compartilhados**: membros, níveis, convite por link e @usuário, sync dos repertórios compartilhados e acesso às cifras de outros membros.
-8. **Aposentar o frontend antigo** e remover o código morto de `api/`.
 
 ---
 
 ## Decidido
 
-- **Hospedagem:** o app novo fica no mesmo domínio do Cifrando atual e substitui o frontend antigo. O PWA e a API ficam na mesma origem, sem CORS no PWA. Só o APK (Capacitor) chama a API de outra origem.
+- **Hospedagem:** o app novo fica no mesmo domínio, na raiz `/`. O PWA e a API ficam na mesma origem, sem CORS no PWA. Só o APK (Capacitor) chama a API de outra origem.
+- **App antigo apagado** na fase 1 (2026-12-08): frontend inteiro e as rotas de API que só ele usava. Ficaram auth, busca/importação do Cifra Club e o banco intacto. As rotas de dados voltam como o sync da fase 5.
 - **Visual:** paleta e forma do Obsidian (seção Visual).
 - **Repertórios compartilhados** com níveis dono / edita / só lê, escolhidos pelo dono por pessoa e por link.
 - **Cifra do Cifra Club** só vai para o banco quando editada (vira fork). Antes disso, o servidor guarda só a referência.
