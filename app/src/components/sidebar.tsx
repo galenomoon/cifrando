@@ -1,0 +1,31 @@
+import { Search } from 'lucide-react'
+import { Link } from 'react-router'
+import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
+import { SidebarGroup } from './sidebar-group'
+
+export function Sidebar() {
+  return (
+    <aside className="hidden min-w-0 flex-col overflow-hidden border-r border-border bg-surface-secondary md:flex">
+      <div className="flex items-center gap-2 px-3.5 pt-3 pb-2 font-semibold tracking-tight">
+        <span className="grid size-[18px] place-items-center rounded-[5px] bg-interactive font-mono text-[11px] font-bold text-on-interactive">C</span>
+        Cifrando
+      </div>
+      <Link
+        to="/buscar"
+        className="mx-2.5 mb-2.5 flex h-8 items-center gap-2 rounded-md bg-surface-hover px-2.5 text-[13px] text-text-faint hover:text-text-muted"
+      >
+        <Search size={15} strokeWidth={ICON_STROKE_WIDTH} />
+        Buscar música
+        <kbd className="ml-auto rounded border border-border px-1.5 font-mono text-[11px]">⌘K</kbd>
+      </Link>
+      <div className="flex-1 overflow-y-auto pb-4">
+        <SidebarGroup title="Biblioteca">
+          <p className="px-3.5 py-1 text-[13px] text-text-faint">Nada salvo ainda.</p>
+        </SidebarGroup>
+        <SidebarGroup title="Repertórios">
+          <p className="px-3.5 py-1 text-[13px] text-text-faint">Nenhum repertório.</p>
+        </SidebarGroup>
+      </div>
+    </aside>
+  )
+}
