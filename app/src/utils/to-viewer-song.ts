@@ -5,6 +5,7 @@ import type { PreviewSong } from '../stores/preview-songs-store'
 export function convertLibrarySongToViewerSong(song: LibrarySong): ViewerSong {
   return {
     preferenceKey: song.id,
+    origin: song.origin,
     title: song.title,
     artist: song.artist,
     originalKey: song.originalKey,
@@ -20,5 +21,5 @@ export function convertSetlistSongToViewerSong(song: LibrarySong, setlistItemId:
 }
 
 export function convertPreviewSongToViewerSong(song: PreviewSong): ViewerSong {
-  return { ...song, preferenceKey: song.sourceUrl, isSaved: false, setlistItemId: null }
+  return { ...song, origin: 'import', preferenceKey: song.sourceUrl, isSaved: false, setlistItemId: null }
 }

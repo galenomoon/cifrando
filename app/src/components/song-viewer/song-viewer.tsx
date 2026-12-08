@@ -5,6 +5,7 @@ import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { useAutoScroll } from '../../hooks/use-auto-scroll'
 import { useSongSettings } from '../../hooks/use-song-settings'
 import { toggleInspectorVisibility } from '../../stores/inspector-visibility-store'
+import { describeSongOriginDetail } from '../../utils/describe-song-origin'
 import { PageContainer } from '../page-container'
 import { ChordDiagramPopover } from './chord-diagram-popover'
 import { SectionChips } from './section-chips'
@@ -43,7 +44,7 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
           <div className="min-w-0 flex-1">
             <h1 className="text-[26px] font-semibold tracking-tight text-balance md:text-[28px]">{song.title}</h1>
             <p className="mt-1 text-[13.5px] text-text-faint">
-              {song.artist} · {song.isSaved ? 'Cifra Club · leitura' : 'Prévia do Cifra Club, ainda não salva'}
+              {song.artist} · {song.isSaved ? describeSongOriginDetail(song.origin) : 'Prévia do Cifra Club, ainda não salva'}
             </p>
           </div>
           <div className="flex items-center gap-1.5">

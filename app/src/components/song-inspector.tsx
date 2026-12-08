@@ -1,6 +1,7 @@
 import { listChords, renderChord } from '@cifrando/core'
 import { useMemo } from 'react'
 import { useSongSettings } from '../hooks/use-song-settings'
+import { describeSongOrigin } from '../utils/describe-song-origin'
 import { ChordDiagram } from './chord-diagram'
 import type { ViewerSong } from './song-viewer/viewer-song'
 
@@ -32,7 +33,7 @@ export function SongInspector({ song }: SongInspectorProps) {
         <dt className="text-text-faint">Capo</dt>
         <dd className="font-mono text-[12.5px]">{preference.capo > 0 ? `${preference.capo}ª casa` : 'sem'}</dd>
         <dt className="text-text-faint">Origem</dt>
-        <dd>Cifra Club</dd>
+        <dd>{describeSongOrigin(song.origin)}</dd>
       </dl>
       <h2 className={HEADING_CLASS_NAME}>{preference.capo > 0 ? 'Acordes (formas com capo)' : 'Acordes'}</h2>
       <div className="grid grid-cols-3 gap-1.5 text-text-muted">

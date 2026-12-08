@@ -6,6 +6,7 @@ import { PageHeader } from '../../components/page-header'
 import { SongListItem } from '../../components/song-list-item'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { useLibrarySongs } from '../../hooks/use-library-songs'
+import { describeSongOrigin } from '../../utils/describe-song-origin'
 
 export function BibliotecaPage() {
   const songs = useLibrarySongs()
@@ -31,7 +32,7 @@ export function BibliotecaPage() {
             key={song.id}
             to={`/musica/${song.id}`}
             title={song.title}
-            subtitle={`${song.artist} · Cifra Club`}
+            subtitle={`${song.artist} · ${describeSongOrigin(song.origin)}`}
             musicalKey={song.playingKey}
             isTransposed={song.isTransposed}
           />
