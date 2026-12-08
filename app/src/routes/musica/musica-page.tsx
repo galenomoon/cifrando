@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useParams } from 'react-router'
+import { useRegisterTab } from '../../hooks/use-register-tab'
 import { EmptyState } from '../../components/empty-state'
 import { SongViewer } from '../../components/song-viewer/song-viewer'
 import { findSongById } from '../../database/songs-repository'
@@ -10,6 +11,7 @@ import { RemoveSongButton } from './_components/remove-song-button'
 export function MusicaPage() {
   const { songId = '' } = useParams()
   const song = useLiveQuery(async () => (await findSongById(songId)) ?? null, [songId])
+  useRegisterTab(song?.title ?? null)
   if (song === undefined) return null
   if (song === null) {
     return <EmptyState title="Música não encontrada" description="Ela pode ter sido removida da biblioteca neste aparelho." />

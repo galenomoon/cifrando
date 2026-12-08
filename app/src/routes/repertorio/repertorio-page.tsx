@@ -1,5 +1,6 @@
 import { Play } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
+import { useRegisterTab } from '../../hooks/use-register-tab'
 import { EmptyState } from '../../components/empty-state'
 import { PageContainer } from '../../components/page-container'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
@@ -14,6 +15,7 @@ export function RepertorioPage() {
   const { setlistId = '' } = useParams()
   const navigate = useNavigate()
   const detail = useSetlistDetail(setlistId)
+  useRegisterTab(detail?.setlist.name ?? null)
   if (detail === undefined) return null
   if (detail === null) return <EmptyState title="Repertório não encontrado" description="Ele pode ter sido apagado neste aparelho." />
   const { setlist, items, songCount } = detail

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../../../constants/navigation-items'
 import { countSetlistsWithSong } from '../../../database/setlists-repository'
 import { deleteSong } from '../../../database/songs-repository'
+import { closeTabsMatching } from '../../../stores/open-tabs-store'
 
 type RemoveSongButtonProps = {
   songId: string
@@ -23,6 +24,7 @@ export function RemoveSongButton({ songId }: RemoveSongButtonProps) {
 
   async function removeSongAndLeave() {
     await deleteSong(songId)
+    closeTabsMatching(tab => tab.path === `/musica/${songId}`)
     navigate('/', { replace: true })
   }
 

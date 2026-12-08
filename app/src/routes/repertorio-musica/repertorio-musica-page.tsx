@@ -2,6 +2,7 @@ import { Play } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { useRegisterTab } from '../../hooks/use-register-tab'
 import { EmptyState } from '../../components/empty-state'
 import { SongViewer } from '../../components/song-viewer/song-viewer'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
@@ -21,6 +22,7 @@ export function RepertorioMusicaPage() {
   const { setlistId = '', itemId = '' } = useParams()
   const navigate = useNavigate()
   const setlistSong = useLiveQuery(() => readSetlistSong(setlistId, itemId), [setlistId, itemId])
+  useRegisterTab(setlistSong ? `${setlistSong.song.title} · ${setlistSong.setlist.name}` : null, `repertorio-musica:${setlistId}`)
   usePageKeyNavigation(buildItemPath(setlistId, setlistSong?.previous?.itemId), buildItemPath(setlistId, setlistSong?.next?.itemId))
 
   useEffect(() => {

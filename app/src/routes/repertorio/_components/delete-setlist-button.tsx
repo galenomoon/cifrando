@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../../../constants/navigation-items'
 import { deleteSetlist } from '../../../database/setlists-repository'
+import { closeTabsMatching } from '../../../stores/open-tabs-store'
 
 type DeleteSetlistButtonProps = {
   setlistId: string
@@ -14,6 +15,7 @@ export function DeleteSetlistButton({ setlistId }: DeleteSetlistButtonProps) {
 
   async function deleteAndLeave() {
     await deleteSetlist(setlistId)
+    closeTabsMatching(tab => tab.path.startsWith(`/repertorios/${setlistId}`))
     navigate('/repertorios', { replace: true })
   }
 
