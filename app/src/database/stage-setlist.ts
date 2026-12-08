@@ -11,6 +11,7 @@ export type StageEntry = SetlistItem & {
   songTransposeOffset: number
   capo: number
   simplify: boolean
+  scrollSpeed: number
 }
 
 export type StageSetlist = {
@@ -37,6 +38,7 @@ export async function readStageSetlist(setlistId: string): Promise<StageSetlist 
         songTransposeOffset: preference.transposeOffset,
         capo: preference.capo,
         simplify: preference.simplify,
+        scrollSpeed: preference.scrollSpeed,
       }
     })
   return { setlist, entries }

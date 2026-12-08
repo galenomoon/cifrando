@@ -1,6 +1,6 @@
 import { numberSetlistSongs } from '@cifrando/core'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { readStageSetlist } from '../../database/stage-setlist'
 import { useWakeLock } from '../../hooks/use-wake-lock'
@@ -26,22 +26,32 @@ export function PalcoPage() {
   const [openPanel, setOpenPanel] = useState<OpenPanel>(null)
   const [fontBias, setFontBias] = useState(0)
   const [enterDirection, setEnterDirection] = useState<'forward' | 'backward' | null>(null)
+  const [currentNeedsScroll, setCurrentNeedsScroll] = useState(false)
+  const [isAutoScrolling, setIsAutoScrolling] = useState(false)
+  const stopAutoScroll = useCallback(() => setIsAutoScrolling(false), [])
   useWakeLock()
 
   const entryCount = stage?.entries.length ?? 0
   const currentIndex = Math.min(Math.max(0, Number(itemIndex) || 0), Math.max(0, entryCount - 1))
+  const latestIndexRef = useRef(currentIndex)
+
+  useEffect(() => {
+    latestIndexRef.current = currentIndex
+  }, [currentIndex])
 
   const goToIndex = useCallback(
     (targetIndex: number) => {
       if (targetIndex < 0 || targetIndex >= entryCount) return
-      setEnterDirection(targetIndex > currentIndex ? 'forward' : 'backward')
+      setEnterDirection(targetIndex > latestIndexRef.current ? 'forward' : 'backward')
+      latestIndexRef.current = targetIndex
       setOpenPanel(null)
+      setIsAutoScrolling(false)
       playHapticTap()
       navigate(`/palco/${setlistId}/${targetIndex}`, { replace: true })
     },
-    [entryCount, currentIndex, navigate, setlistId],
+    [entryCount, navigate, setlistId],
   )
-  const stepStage = useCallback((direction: 1 | -1) => goToIndex(currentIndex + direction), [goToIndex, currentIndex])
+  const stepStage = useCallback((direction: 1 | -1) => goToIndex(latestIndexRef.current + direction), [goToIndex])
   const exitStage = useCallback(() => {
     leaveFullscreen()
     navigate(`/repertorios/${setlistId}`, { replace: true })
@@ -80,7 +90,16 @@ export function PalcoPage() {
       >
         <div className="relative h-full">
           {renderedIndexes.map(index => (
-            <StageSlide key={stage.entries[index].id} entry={stage.entries[index]} isCurrent={index === currentIndex} fontBias={fontBias} enterDirection={enterDirection} />
+            <StageSlide
+              key={stage.entries[index].id}
+              entry={stage.entries[index]}
+              isCurrent={index === currentIndex}
+              fontBias={fontBias}
+              enterDirection={enterDirection}
+              isAutoScrolling={isAutoScrolling}
+              onScrollNeedChange={setCurrentNeedsScroll}
+              onAutoScrollStop={stopAutoScroll}
+            />
           ))}
         </div>
       </div>
@@ -91,6 +110,9 @@ export function PalcoPage() {
         songTotal={songNumbers.size}
         onOpenList={() => setOpenPanel(openPanel === 'list' ? null : 'list')}
         onOpenSettings={() => setOpenPanel(openPanel === 'settings' ? null : 'settings')}
+        canAutoScroll={currentEntry.kind === 'song' && currentNeedsScroll}
+        isAutoScrolling={isAutoScrolling}
+        onToggleAutoScroll={() => setIsAutoScrolling(current => !current)}
       />
       {openPanel === 'settings' && <StageSettingsMenu entry={currentEntry} fontBias={fontBias} onFontBiasChange={setFontBias} onExit={exitStage} />}
       {openPanel === 'list' && (

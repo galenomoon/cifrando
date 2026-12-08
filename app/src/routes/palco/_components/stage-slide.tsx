@@ -7,6 +7,9 @@ type StageSlideProps = {
   isCurrent: boolean
   fontBias: number
   enterDirection: 'forward' | 'backward' | null
+  isAutoScrolling: boolean
+  onScrollNeedChange: (needsScroll: boolean) => void
+  onAutoScrollStop: () => void
 }
 
 const ENTER_ANIMATION_CLASS_NAMES = {
@@ -14,7 +17,11 @@ const ENTER_ANIMATION_CLASS_NAMES = {
   backward: 'animate-[stage-enter-backward_160ms_ease-out]',
 }
 
-export function StageSlide({ entry, isCurrent, fontBias, enterDirection }: StageSlideProps) {
+function ignoreScrollNeed() {
+  return undefined
+}
+
+export function StageSlide({ entry, isCurrent, fontBias, enterDirection, isAutoScrolling, onScrollNeedChange, onAutoScrollStop }: StageSlideProps) {
   const visibilityClassName = isCurrent ? '' : 'invisible'
   const animationClassName = isCurrent && enterDirection ? ENTER_ANIMATION_CLASS_NAMES[enterDirection] : ''
   return (
@@ -25,7 +32,17 @@ export function StageSlide({ entry, isCurrent, fontBias, enterDirection }: Stage
     >
       {entry.kind === 'break' && <StageBreak label={entry.label} />}
       {entry.kind === 'song' && entry.song && (
-        <StageSheet song={entry.song} transposeOffset={entry.transposeOffset} capo={entry.capo} simplify={entry.simplify} fontBias={isCurrent ? fontBias : 0} />
+        <StageSheet
+          song={entry.song}
+          transposeOffset={entry.transposeOffset}
+          capo={entry.capo}
+          simplify={entry.simplify}
+          fontBias={isCurrent ? fontBias : 0}
+          scrollSpeed={entry.scrollSpeed}
+          isAutoScrolling={isCurrent && isAutoScrolling}
+          onScrollNeedChange={isCurrent ? onScrollNeedChange : ignoreScrollNeed}
+          onAutoScrollStop={onAutoScrollStop}
+        />
       )}
     </section>
   )

@@ -27,6 +27,14 @@ describe('Modo Palco', () => {
     expect(await within(readCurrentSlide()).findByText('Segunda')).toBeInTheDocument()
   })
 
+  it('dois toques rápidos no pedal avançam duas posições', async () => {
+    const { setlist } = await seedShow()
+    renderAppAt(`/palco/${setlist.id}/0`)
+    await screen.findByRole('region', { name: 'Música atual' })
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}', { delay: null })
+    expect(await within(readCurrentSlide()).findByText('Set 2')).toBeInTheDocument()
+  })
+
   it('já deixa a próxima música montada', async () => {
     const { setlist } = await seedShow()
     renderAppAt(`/palco/${setlist.id}/0`)

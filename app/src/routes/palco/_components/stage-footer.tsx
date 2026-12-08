@@ -1,5 +1,5 @@
 import { describeUpcoming, transposeKey } from '@cifrando/core'
-import { List, SlidersHorizontal } from 'lucide-react'
+import { ArrowDownToLine, List, Pause, SlidersHorizontal } from 'lucide-react'
 import { ICON_STROKE_WIDTH } from '../../../constants/navigation-items'
 import type { StageEntry } from '../../../database/stage-setlist'
 
@@ -10,6 +10,9 @@ type StageFooterProps = {
   songTotal: number
   onOpenList: () => void
   onOpenSettings: () => void
+  canAutoScroll: boolean
+  isAutoScrolling: boolean
+  onToggleAutoScroll: () => void
 }
 
 const STAGE_BUTTON_CLASS_NAME = 'grid size-11 shrink-0 place-items-center rounded-xl bg-stage-raised text-stage-muted hover:text-stage-text'
@@ -40,7 +43,7 @@ function UpcomingText({ entries, currentIndex }: { entries: StageEntry[]; curren
   )
 }
 
-export function StageFooter({ entries, currentIndex, songNumber, songTotal, onOpenList, onOpenSettings }: StageFooterProps) {
+export function StageFooter({ entries, currentIndex, songNumber, songTotal, onOpenList, onOpenSettings, canAutoScroll, isAutoScrolling, onToggleAutoScroll }: StageFooterProps) {
   const currentNote = entries[currentIndex]?.note
   return (
     <footer className="flex min-h-[54px] items-center gap-2.5 border-t border-stage-line px-4 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] text-[13px] text-stage-muted">
@@ -51,6 +54,11 @@ export function StageFooter({ entries, currentIndex, songNumber, songTotal, onOp
         {currentNote && <i className="text-stage-text/80">{currentNote} · </i>}
         <UpcomingText entries={entries} currentIndex={currentIndex} />
       </span>
+      {canAutoScroll && (
+        <button type="button" aria-label={isAutoScrolling ? 'Pausar rolagem' : 'Rolar sozinho'} aria-pressed={isAutoScrolling} onClick={onToggleAutoScroll} className={STAGE_BUTTON_CLASS_NAME}>
+          {isAutoScrolling ? <Pause size={18} strokeWidth={ICON_STROKE_WIDTH} /> : <ArrowDownToLine size={18} strokeWidth={ICON_STROKE_WIDTH} />}
+        </button>
+      )}
       <button type="button" aria-label="Lista do show" onClick={onOpenList} className={STAGE_BUTTON_CLASS_NAME}>
         <List size={18} strokeWidth={ICON_STROKE_WIDTH} />
       </button>

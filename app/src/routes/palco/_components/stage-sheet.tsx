@@ -1,7 +1,8 @@
 import { describePlayback, renderSheetLine, splitSheetIntoBlocks } from '@cifrando/core'
 import type { RenderedLine } from '@cifrando/core'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { LibrarySong } from '../../../database/library-song'
+import { useScrollAnimation } from '../../../hooks/use-scroll-animation'
 import { useStageFit } from '../../../hooks/use-stage-fit'
 
 type StageSheetProps = {
@@ -10,6 +11,10 @@ type StageSheetProps = {
   capo: number
   simplify: boolean
   fontBias: number
+  scrollSpeed: number
+  isAutoScrolling: boolean
+  onScrollNeedChange: (needsScroll: boolean) => void
+  onAutoScrollStop: () => void
 }
 
 const STAGE_LINE_CLASS_NAMES: Record<RenderedLine['type'], string> = {
@@ -21,20 +26,27 @@ const STAGE_LINE_CLASS_NAMES: Record<RenderedLine['type'], string> = {
   lyric: '',
 }
 
-export function StageSheet({ song, transposeOffset, capo, simplify, fontBias }: StageSheetProps) {
+export function StageSheet({ song, transposeOffset, capo, simplify, fontBias, scrollSpeed, isAutoScrolling, onScrollNeedChange, onAutoScrollStop }: StageSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null)
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
   const playback = describePlayback(song.originalKey, transposeOffset, capo)
   const contentKey = `${song.id}:${transposeOffset}:${capo}:${simplify}`
   const fit = useStageFit(sheetRef, contentKey, fontBias)
   const blocks = useMemo(() => splitSheetIntoBlocks(song.content), [song.content])
   const renderOptions = { semitones: playback.shapeSemitones, useFlats: playback.useFlats, simplify }
+  useScrollAnimation(() => scrollContainerRef.current, isAutoScrolling && fit.needsScroll, scrollSpeed, onAutoScrollStop)
+
+  useEffect(() => {
+    onScrollNeedChange(fit.needsScroll)
+  }, [fit.needsScroll, onScrollNeedChange])
 
   return (
+    <div ref={scrollContainerRef} className={`h-full ${fit.needsScroll ? 'overflow-y-auto' : 'overflow-hidden'}`}>
     <div
       ref={sheetRef}
       data-testid="stage-sheet"
-      className={`h-full gap-x-12 font-mono leading-[1.42] [column-fill:auto] ${fit.needsScroll ? 'overflow-y-auto [column-fill:balance]' : 'overflow-hidden'}`}
-      style={{ fontSize: fit.fontSize, columnCount: fit.columnCount }}
+      className="gap-x-12 font-mono leading-[1.42] [column-fill:auto]"
+      style={{ fontSize: fit.fontSize, columnCount: fit.columnCount, height: fit.needsScroll ? 'auto' : '100%' }}
     >
       <div className="mb-[0.6em] flex items-baseline gap-3 font-sans break-inside-avoid">
         <strong className="text-[1.25em] font-bold tracking-tight">{song.title}</strong>
@@ -56,6 +68,7 @@ export function StageSheet({ song, transposeOffset, capo, simplify, fontBias }: 
           })}
         </div>
       ))}
+    </div>
     </div>
   )
 }

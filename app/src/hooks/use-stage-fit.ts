@@ -10,8 +10,9 @@ export type StageFit = {
 const LARGEST_FONT_SIZE = 34
 const SMALLEST_FONT_SIZE = 14
 const SMALLEST_BIASED_FONT_SIZE = 12
-const SCROLL_FALLBACK_FONT_SIZE = 16
+const SCROLL_FONT_SIZE = 18
 const OVERFLOW_TOLERANCE = 1
+const SCROLL_FIT: StageFit = { fontSize: SCROLL_FONT_SIZE, columnCount: 1, needsScroll: true }
 
 function listColumnOptions(width: number) {
   if (width > 900) return [1, 2, 3]
@@ -23,7 +24,8 @@ function fitsWithoutScroll(element: HTMLElement) {
   return element.scrollHeight <= element.clientHeight + OVERFLOW_TOLERANCE && element.scrollWidth <= element.clientWidth + OVERFLOW_TOLERANCE
 }
 
-function measureBestFit(element: HTMLElement): StageFit {
+function searchBestFit(element: HTMLElement): StageFit {
+  element.style.height = '100%'
   const columnOptions = listColumnOptions(element.clientWidth)
   for (let fontSize = LARGEST_FONT_SIZE; fontSize >= SMALLEST_FONT_SIZE; fontSize--) {
     for (const columnCount of columnOptions) {
@@ -32,25 +34,49 @@ function measureBestFit(element: HTMLElement): StageFit {
       if (fitsWithoutScroll(element)) return { fontSize, columnCount, needsScroll: false }
     }
   }
-  return { fontSize: SCROLL_FALLBACK_FONT_SIZE, columnCount: columnOptions[columnOptions.length - 1], needsScroll: true }
+  return SCROLL_FIT
+}
+
+function measureBestFit(element: HTMLElement): StageFit {
+  const { fontSize, columnCount, height } = element.style
+  const bestFit = searchBestFit(element)
+  Object.assign(element.style, { fontSize, columnCount, height })
+  return bestFit
+}
+
+function isSameFit(first: StageFit, second: StageFit) {
+  return first.fontSize === second.fontSize && first.columnCount === second.columnCount && first.needsScroll === second.needsScroll
+}
+
+function applyFontBias(measuredFit: StageFit, fontBias: number): StageFit {
+  if (measuredFit.needsScroll || fontBias > 0) {
+    const baseFontSize = measuredFit.needsScroll ? SCROLL_FONT_SIZE : measuredFit.fontSize
+    return { ...SCROLL_FIT, fontSize: Math.max(SMALLEST_BIASED_FONT_SIZE, baseFontSize + fontBias) }
+  }
+  return { ...measuredFit, fontSize: Math.max(SMALLEST_BIASED_FONT_SIZE, measuredFit.fontSize + fontBias) }
 }
 
 export function useStageFit(sheetRef: RefObject<HTMLElement | null>, contentKey: string, fontBias: number): StageFit {
-  const [measuredFit, setMeasuredFit] = useState<StageFit>({ fontSize: SCROLL_FALLBACK_FONT_SIZE, columnCount: 1, needsScroll: false })
+  const [measuredFit, setMeasuredFit] = useState<StageFit>({ fontSize: SCROLL_FONT_SIZE, columnCount: 1, needsScroll: false })
 
   useLayoutEffect(() => {
     const element = sheetRef.current
-    if (!element) return
-    const measure = () => setMeasuredFit(measureBestFit(element))
+    const container = element?.parentElement
+    if (!element || !container) return
+    const measure = () => {
+      const nextFit = measureBestFit(element)
+      setMeasuredFit(currentFit => (isSameFit(currentFit, nextFit) ? currentFit : nextFit))
+    }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(element.parentElement ?? element)
-    return () => observer.disconnect()
+    observer.observe(container)
+    document.fonts?.addEventListener('loadingdone', measure)
+    document.fonts?.ready.then(measure)
+    return () => {
+      observer.disconnect()
+      document.fonts?.removeEventListener('loadingdone', measure)
+    }
   }, [sheetRef, contentKey])
 
-  return {
-    ...measuredFit,
-    fontSize: Math.max(SMALLEST_BIASED_FONT_SIZE, measuredFit.fontSize + fontBias),
-    needsScroll: measuredFit.needsScroll || fontBias > 0,
-  }
+  return applyFontBias(measuredFit, fontBias)
 }
