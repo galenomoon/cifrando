@@ -43,13 +43,9 @@ next-env.d.ts
 
 /api/app/generated/prisma
 
-# service worker generated files
-api/public/sw.js
-api/public/workbox-*.js
-api/public/swe-worker-*.js
 
 # v2
 /app/dist
-/api/public/v2
 .swc
 coverage/
+/api/public

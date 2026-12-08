@@ -5,8 +5,6 @@ import { BibliotecaPage } from './routes/biblioteca/biblioteca-page'
 import { BuscarPage } from './routes/buscar/buscar-page'
 import { RepertoriosPage } from './routes/repertorios/repertorios-page'
 
-export const APP_BASENAME = '/v2'
-
 export const routes: RouteObject[] = [
   {
     path: '/',
@@ -20,5 +18,5 @@ export const routes: RouteObject[] = [
 ]
 
 export function createAppRouter() {
-  return createBrowserRouter(routes, { basename: APP_BASENAME })
+  return createBrowserRouter(routes)
 }
