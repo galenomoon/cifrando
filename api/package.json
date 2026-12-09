@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run build:app && prisma generate && prisma migrate deploy && next build",
+    "build": "npm run build:app && prisma generate && npm run migrate:production && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
     "build:next": "npm run build:app && prisma generate && next build",
     "typecheck": "tsc --noEmit",
-    "build:app": "npm --prefix .. run build:app && node scripts/copy-app-build.mjs"
+    "build:app": "npm --prefix .. run build:app && node scripts/copy-app-build.mjs",
+    "migrate:production": "if [ \"$VERCEL_ENV\" = \"production\" ]; then prisma migrate deploy; fi"
   },
   "dependencies": {
     "@cifrando/core": "*",
