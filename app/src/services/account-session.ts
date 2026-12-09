@@ -3,6 +3,7 @@ export type AccountUser = {
   email: string
   username: string
   artistName: string
+  avatarUrl?: string | null
 }
 
 export type AccountSession = {

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { respondFieldErrors } from '@/lib/api-errors'
 import { hashPassword } from '@/lib/password'
 import { prisma } from '@/lib/prisma'
-import { PUBLIC_USER_SELECT } from '@/lib/public-user'
+import { PUBLIC_USER_SELECT, toAccountUser } from '@/lib/public-user'
 import { createSession } from '@/lib/session'
 
 export async function POST(request: NextRequest) {
@@ -31,5 +31,5 @@ export async function POST(request: NextRequest) {
     select: PUBLIC_USER_SELECT,
   })
   const token = await createSession(user.id, request.headers.get('user-agent') ?? '')
-  return NextResponse.json({ token, user }, { status: 201 })
+  return NextResponse.json({ token, user: toAccountUser(user) }, { status: 201 })
 }

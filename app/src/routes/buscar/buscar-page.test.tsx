@@ -6,6 +6,12 @@ import { AQUARELA_SONG, AQUARELA_URL, mockCifraClubOffline, mockCifraClubOnline 
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 
+const TUA_EXCECAO_DO_GALENO = { id: 'do-galeno', title: 'Tua Exceção', artist: 'Galeno', originalKey: 'G', authorName: 'Galeno', authorUsername: 'galeno' }
+
+function respondWithJson(body: unknown) {
+  return Promise.resolve({ ok: true, status: 200, json: async () => body })
+}
+
 describe('Busca universal', () => {
   beforeEach(resetDatabase)
   afterEach(() => vi.unstubAllGlobals())
@@ -44,5 +50,52 @@ describe('Busca universal', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('')
     expect(screen.getByRole('searchbox')).toHaveFocus()
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'No Cifra Club' })).not.toBeInTheDocument())
+  })
+
+  it('acha cifras públicas e pessoas na mesma busca', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.startsWith('/api/public/songs')) return respondWithJson({ songs: [TUA_EXCECAO_DO_GALENO] })
+        if (url.startsWith('/api/public/users')) return respondWithJson({ users: [{ username: 'galeno', artistName: 'Galeno', publicSongCount: 3 }] })
+        return respondWithJson({ docs: [] })
+      }),
+    )
+    renderAppAt('/buscar?q=tua exceçsdao galeno')
+    const publicSection = (await screen.findByRole('heading', { name: 'Cifras públicas' })).closest('section')!
+    expect(await within(publicSection).findByRole('link', { name: /Tua Exceção.*@galeno/ })).toHaveAttribute('href', '/p/do-galeno')
+    const peopleSection = screen.getByRole('heading', { name: 'Pessoas' }).closest('section')!
+    expect(await within(peopleSection).findByRole('link', { name: /3 cifras públicas/ })).toHaveAttribute('href', '/u/galeno')
+  })
+
+  it('com @ busca só pessoas e cifras públicas', async () => {
+    const fetchMock = mockCifraClubOnline()
+    renderAppAt('/buscar?q=@galeno')
+    expect(await screen.findByRole('heading', { name: 'Pessoas' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Na sua biblioteca' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'No Cifra Club' })).not.toBeInTheDocument()
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(fetchMock.mock.calls.some(([url]) => url.startsWith('/api/search/cifra-club'))).toBe(false)
+  })
+
+  it('mostra a foto do artista do Cifra Club e um ícone quando não tem foto', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.startsWith('/api/search/cifra-club')) {
+          return respondWithJson({
+            docs: [
+              { txt: 'Aquarela', art: 'Toquinho', dns: 'toquinho', url: 'aquarela', imgm: 'https://akamai.sscdn.co/toquinho.jpg' },
+              { txt: 'Sem Foto', art: 'Anônimo', dns: 'anonimo', url: 'sem-foto', imgm: '' },
+            ],
+          })
+        }
+        return respondWithJson({ songs: [], users: [] })
+      }),
+    )
+    renderAppAt('/buscar?q=aquarela')
+    expect(await screen.findByRole('img', { name: 'Toquinho' })).toHaveAttribute('src', 'https://akamai.sscdn.co/toquinho.jpg')
+    expect(screen.queryByRole('img', { name: 'Anônimo' })).not.toBeInTheDocument()
+    expect(screen.getByTitle('Anônimo').querySelector('svg')).toBeInTheDocument()
   })
 })

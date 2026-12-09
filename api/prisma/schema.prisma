@@ -25,6 +25,24 @@ model User {
   songNotes        SongNote[]
   setlists         Setlist[]
   setlistMembers   SetlistMember[]
+  avatar           UserAvatar?
+  profileLinks     ProfileLink[]
+}
+
+model UserAvatar {
+  userId    String   @id
+  image     Bytes
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ProfileLink {
+  userId     String
+  platform   String
+  identifier String
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, platform])
 }
 
 model Cifra {

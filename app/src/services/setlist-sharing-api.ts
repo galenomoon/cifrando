@@ -16,6 +16,7 @@ export type UserSuggestion = {
   userId: string
   username: string
   artistName: string
+  avatarUrl: string | null
 }
 
 const SIGNED_OUT_MESSAGE = 'Entre na sua conta para compartilhar repertórios'

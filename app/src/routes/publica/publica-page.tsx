@@ -1,45 +1,40 @@
-import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
-import { EmptyState } from '../../components/empty-state'
+import { Link, useParams } from 'react-router'
 import { PageContainer } from '../../components/page-container'
+import { PublicResourceFailure } from '../../components/public-resource-failure'
 import { SongSheet } from '../../components/song-viewer/song-sheet'
+import { usePublicResource } from '../../hooks/use-public-resource'
 import { fetchPublicSong } from '../../services/public-song-api'
-import type { PublicSong } from '../../services/public-song-api'
-import { describeRequestFailure } from '../../utils/describe-request-failure'
-
-type PublicSongState = { status: 'loading' } | { status: 'ready'; song: PublicSong } | { status: 'missing' } | { status: 'offline' } | { status: 'error' }
+import { buildProfilePath } from '../../utils/build-profile-path'
 
 export function PublicaPage() {
   const { songId = '' } = useParams()
-  const [state, setState] = useState<PublicSongState>({ status: 'loading' })
-
-  useEffect(() => {
-    let isCurrent = true
-    fetchPublicSong(songId)
-      .then(song => {
-        if (isCurrent) setState(song ? { status: 'ready', song } : { status: 'missing' })
-      })
-      .catch((error: unknown) => {
-        if (isCurrent) setState({ status: describeRequestFailure(error) === 'offline' ? 'offline' : 'error' })
-      })
-    return () => {
-      isCurrent = false
-    }
-  }, [songId])
+  const state = usePublicResource(songId, fetchPublicSong)
 
   if (state.status === 'loading') return null
-  if (state.status === 'missing') return <EmptyState title="Música não encontrada" description="Ela não existe ou o autor deixou de compartilhar." />
-  if (state.status === 'offline') return <EmptyState title="Sem conexão" description="Conecte-se para abrir uma música compartilhada." />
-  if (state.status === 'error') return <EmptyState title="Não deu para abrir" description="O servidor não respondeu como esperado. Tente de novo em instantes." />
+  if (state.status !== 'ready') {
+    return (
+      <PublicResourceFailure
+        status={state.status}
+        missingTitle="Música não encontrada"
+        missingDescription="Ela não existe ou o autor deixou de compartilhar."
+        offlineDescription="Conecte-se para abrir uma música compartilhada."
+      />
+    )
+  }
+  const song = state.resource
   return (
     <PageContainer isWide>
       <header className="pt-6 pb-2 md:pt-8">
-        <h1 className="text-[26px] font-semibold tracking-tight md:text-[28px]">{state.song.title}</h1>
+        <h1 className="text-[26px] font-semibold tracking-tight md:text-[28px]">{song.title}</h1>
         <p className="mt-1 text-[13.5px] text-text-faint">
-          {state.song.artist} · composição de {state.song.authorName} (@{state.song.authorUsername}) · tom {state.song.originalKey}
+          {song.artist} · composição de{' '}
+          <Link to={buildProfilePath(song.authorUsername)} className="text-text-muted hover:text-accent">
+            {song.authorName} (@{song.authorUsername})
+          </Link>{' '}
+          · tom {song.originalKey}
         </p>
       </header>
-      <SongSheet content={state.song.content} renderOptions={{ semitones: 0, useFlats: false, simplify: false }} fontSize={16} columns="auto" onChordSelect={() => undefined} />
+      <SongSheet content={song.content} renderOptions={{ semitones: 0, useFlats: false, simplify: false }} fontSize={16} columns="auto" onChordSelect={() => undefined} />
     </PageContainer>
   )
 }
