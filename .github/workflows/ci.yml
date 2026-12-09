@@ -133,16 +133,23 @@ jobs:
             --latest
       - name: Publicar no repositório público de releases
         env:
-          GH_TOKEN: ${{ secrets.PUBLIC_RELEASES_TOKEN }}
+          RELEASES_DEPLOY_KEY: ${{ secrets.RELEASES_DEPLOY_KEY }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::warning::Sem PUBLIC_RELEASES_TOKEN: APK não publicado em galenomoon/cifrando-releases"
+          if [ -z "$RELEASES_DEPLOY_KEY" ]; then
+            echo "::warning::Sem RELEASES_DEPLOY_KEY: APK não publicado em galenomoon/cifrando-releases"
             exit 0
           fi
-          cp "$RUNNER_TEMP/app-release.apk" cifrando.apk
-          cp app/assets/icon-only.png icon.png
-          gh release create "build-${GITHUB_RUN_NUMBER}" cifrando.apk icon.png \
-            --repo galenomoon/cifrando-releases \
-            --title "Cifrando 1.0.${GITHUB_RUN_NUMBER}" \
-            --notes "Instale baixando cifrando.apk no celular Android." \
-            --latest
+          key_path="$RUNNER_TEMP/releases_key"
+          printf '%s\n' "$RELEASES_DEPLOY_KEY" > "$key_path"
+          chmod 600 "$key_path"
+          outgoing="$RUNNER_TEMP/outgoing"
+          mkdir -p "$outgoing"
+          cp "$RUNNER_TEMP/app-release.apk" "$outgoing/cifrando.apk"
+          cp app/assets/icon-only.png "$outgoing/icon.png"
+          printf '%s\n' "$GITHUB_RUN_NUMBER" > "$outgoing/BUILD"
+          cd "$outgoing"
+          git init -q -b incoming
+          git add .
+          git -c user.name="cifrando-ci" -c user.email="ci@cifrando.invalid" commit -qm "build ${GITHUB_RUN_NUMBER}"
+          GIT_SSH_COMMAND="ssh -i $key_path -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            git push --force git@github.com:galenomoon/cifrando-releases.git incoming
