@@ -142,14 +142,14 @@ jobs:
           key_path="$RUNNER_TEMP/releases_key"
           printf '%s\n' "$RELEASES_DEPLOY_KEY" > "$key_path"
           chmod 600 "$key_path"
+          export GIT_SSH_COMMAND="ssh -i $key_path -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           outgoing="$RUNNER_TEMP/outgoing"
-          mkdir -p "$outgoing"
+          git clone -q --depth 1 --branch main git@github.com:galenomoon/cifrando-releases.git "$outgoing"
           cp "$RUNNER_TEMP/app-release.apk" "$outgoing/cifrando.apk"
           cp app/assets/icon-only.png "$outgoing/icon.png"
           printf '%s\n' "$GITHUB_RUN_NUMBER" > "$outgoing/BUILD"
           cd "$outgoing"
-          git init -q -b incoming
-          git add .
+          git checkout -q --orphan incoming
+          git add -A
           git -c user.name="cifrando-ci" -c user.email="ci@cifrando.invalid" commit -qm "build ${GITHUB_RUN_NUMBER}"
-          GIT_SSH_COMMAND="ssh -i $key_path -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-            git push --force git@github.com:galenomoon/cifrando-releases.git incoming
+          git push -q --force origin incoming
