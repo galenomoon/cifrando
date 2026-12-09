@@ -11,7 +11,7 @@
     "build:next": "npm run build:app && prisma generate && next build",
     "typecheck": "tsc --noEmit",
     "build:app": "npm --prefix .. run build:app && node scripts/copy-app-build.mjs",
-    "migrate:production": "if [ \"$VERCEL_ENV\" = \"production\" ]; then prisma migrate deploy; fi"
+    "migrate:production": "if [ \"$VERCEL_ENV\" = \"production\" ]; then PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1 prisma migrate deploy; fi"
   },
   "dependencies": {
     "@cifrando/core": "*",
