@@ -3,9 +3,10 @@ import type { SyncChanges } from '@cifrando/core'
 import { database } from '../database/cifrando-database'
 
 export async function collectLocalChanges(): Promise<SyncChanges> {
-  const [songs, preferences, setlists, setlistItems, deletions, songIds, sharedSongIds, allSetlists] = await Promise.all([
+  const [songs, preferences, songNotes, setlists, setlistItems, deletions, songIds, sharedSongIds, allSetlists] = await Promise.all([
     database.songs.where('dirty').equals(1).toArray(),
     database.preferences.where('dirty').equals(1).toArray(),
+    database.songNotes.where('dirty').equals(1).toArray(),
     database.setlists.where('dirty').equals(1).toArray(),
     database.setlistItems.where('dirty').equals(1).toArray(),
     database.deletions.toArray(),
@@ -34,6 +35,7 @@ export async function collectLocalChanges(): Promise<SyncChanges> {
     preferences: preferences
       .filter(preference => knownSongIds.has(preference.songId))
       .map(({ dirty: _dirty, ...preference }) => preference),
+    songNotes: songNotes.filter(note => knownSongIds.has(note.songId)).map(({ dirty: _dirty, ...note }) => note),
     setlists: setlists.filter(setlist => editableSetlistIds.has(setlist.id)).map(({ dirty: _dirty, ...setlist }) => setlist),
     setlistItems: setlistItems.filter(item => editableSetlistIds.has(item.setlistId)).map(({ dirty: _dirty, ...item }) => item),
     setlistSongs: [],

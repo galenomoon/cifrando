@@ -22,6 +22,7 @@ model User {
   sessions         Session[]
   librarySongs     LibrarySong[]
   songPreferences  SongPreference[]
+  songNotes        SongNote[]
   setlists         Setlist[]
   setlistMembers   SetlistMember[]
 }
@@ -137,6 +138,18 @@ model SongPreference {
   deletedAt       DateTime?
   serverUpdatedAt DateTime  @default(now()) @updatedAt
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, songId])
+  @@index([userId, serverUpdatedAt])
+}
+
+model SongNote {
+  userId          String
+  songId          String
+  content         String
+  updatedAt       DateTime
+  serverUpdatedAt DateTime @default(now()) @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, songId])
   @@index([userId, serverUpdatedAt])

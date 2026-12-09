@@ -50,6 +50,8 @@ npm run build:app
 - Conteúdo de cifra do Cifra Club **nunca** é gravado no Postgres; só a referência. Vira registro no banco quando editado (fork).
 - Uma única cópia de React no monorepo: `app/` e `api/` usam a mesma versão exata.
 - **Sync:** todo registro sincronizado tem `updatedAt` (relógio monotônico, `utils/read-monotonic-time.ts`) e `dirty`; exclusões vão para a tabela `deletions`. Escrever sempre pelos repositórios em `app/src/database/`, nunca direto no Dexie, para não perder o rastreamento. Um endpoint só: `POST /api/sync` (last-write-wins por registro, cursor na hora do servidor).
+- **Notas da música** (`songNotes`): registro próprio por usuário e música, em HTML do editor Tiptap (carregado sob demanda), com versão separada das preferências para uma não apagar a outra.
+- **Histórico** (`history`): só no aparelho, não sincroniza; guarda cifras da biblioteca e prévias do Cifra Club.
 - **Sessão:** token bearer aleatório (o servidor guarda só o hash), validade deslizante de 365 dias. Sem cookie, sem JWT.
 - **Repertórios compartilhados:** níveis `owner` / `editor` / `viewer` (`canEditSetlist`, `canManageSetlistMembers` no `core`). O servidor decide; a UI só esconde. Músicas de outros membros ficam na tabela local `sharedSongs`, fora da biblioteca.
 - **Publicar:** só composições próprias (`canPublishSong`). Versão de cifra do Cifra Club nunca é pública.

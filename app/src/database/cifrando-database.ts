@@ -1,9 +1,11 @@
 import Dexie from 'dexie'
 import type { EntityTable, Table } from 'dexie'
+import type { HistoryEntry } from './history-entry'
 import type { LibrarySong } from './library-song'
 import type { MetaEntry } from './meta-entry'
 import type { PendingDeletion } from './pending-deletion'
 import type { Setlist, SetlistItem } from './setlist'
+import type { SongNote } from './song-note'
 import type { SongPreference } from './song-preference'
 import type { SongVersion } from './song-version'
 
@@ -16,6 +18,8 @@ export type CifrandoDatabase = Dexie & {
   meta: EntityTable<MetaEntry, 'key'>
   songVersions: EntityTable<SongVersion, 'id'>
   sharedSongs: EntityTable<LibrarySong, 'id'>
+  history: EntityTable<HistoryEntry, 'key'>
+  songNotes: EntityTable<SongNote, 'songId'>
 }
 
 export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
@@ -73,6 +77,7 @@ export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
         item.addedById = item.addedById ?? null
       })
     })
+  database.version(6).stores({ history: 'key, openedAt', songNotes: 'songId, dirty' })
   return database
 }
 

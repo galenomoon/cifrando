@@ -1,6 +1,7 @@
 import { buildCifraClubUrl } from '@cifrando/core'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Navigate, useParams } from 'react-router'
+import { Navigate, useLocation, useParams } from 'react-router'
+import { useRecordHistory } from '../../hooks/use-record-history'
 import { useRegisterTab } from '../../hooks/use-register-tab'
 import { EmptyState } from '../../components/empty-state'
 import { SongViewer } from '../../components/song-viewer/song-viewer'
@@ -15,7 +16,9 @@ export function CifraClubPage() {
   const sourceUrl = buildCifraClubUrl(artistSlug, songSlug)
   const savedSong = useLiveQuery(async () => (await findSongBySourceUrl(sourceUrl)) ?? null, [sourceUrl])
   const preview = useCifraClubPreview(sourceUrl, savedSong === null)
+  const { pathname } = useLocation()
   useRegisterTab(preview.status === 'ready' ? preview.song.title : null)
+  useRecordHistory(preview.status === 'ready' ? { key: `cifra-club:${sourceUrl}`, kind: 'cifra-club', path: pathname, sourceUrl, title: preview.song.title, artist: preview.song.artist } : null)
 
   if (savedSong) return <Navigate to={`/musica/${savedSong.id}`} replace />
   if (savedSong === undefined) return null

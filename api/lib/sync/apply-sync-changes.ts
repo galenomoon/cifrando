@@ -55,6 +55,20 @@ async function applyPreferences(transaction: Transaction, userId: string, prefer
   }
 }
 
+async function applySongNotes(transaction: Transaction, userId: string, songNotes: SyncPushChanges['songNotes']) {
+  const existingNotes = await transaction.songNote.findMany({ where: { userId, songId: { in: songNotes.map(note => note.songId) } } })
+  const existingBySongId = new Map(existingNotes.map(note => [note.songId, note]))
+  for (const note of songNotes) {
+    if (!isIncomingNewer(note.updatedAt, existingBySongId.get(note.songId)?.updatedAt.getTime() ?? null)) continue
+    const data = { content: note.content, updatedAt: new Date(note.updatedAt) }
+    await transaction.songNote.upsert({
+      where: { userId_songId: { userId, songId: note.songId } },
+      create: { userId, songId: note.songId, ...data },
+      update: data,
+    })
+  }
+}
+
 async function applySetlists(transaction: Transaction, userId: string, setlists: SyncPushChanges['setlists']) {
   const setlistIds = setlists.map(setlist => setlist.id)
   const existingById = indexById(await transaction.setlist.findMany({ where: { id: { in: setlistIds } } }))
@@ -135,6 +149,7 @@ export function applySyncChanges(userId: string, changes: SyncPushChanges) {
   return prisma.$transaction(async transaction => {
     await applySongs(transaction, userId, changes.songs)
     await applyPreferences(transaction, userId, changes.preferences)
+    await applySongNotes(transaction, userId, changes.songNotes)
     await applySetlists(transaction, userId, changes.setlists)
     await applySetlistItems(transaction, userId, changes.setlistItems)
     for (const deletion of changes.deletions) await applyDeletion(transaction, userId, deletion)

@@ -35,6 +35,12 @@ export type SyncPreference = {
   updatedAt: number
 }
 
+export type SyncSongNote = {
+  songId: string
+  content: string
+  updatedAt: number
+}
+
 export type SyncSetlist = {
   id: string
   name: string
@@ -68,6 +74,7 @@ export type SyncDeletion = {
 export type SyncChanges = {
   songs: SyncSong[]
   preferences: SyncPreference[]
+  songNotes: SyncSongNote[]
   setlists: SyncSetlist[]
   setlistItems: SyncSetlistItem[]
   setlistSongs: SyncSong[]
@@ -85,13 +92,14 @@ export type SyncResponse = {
 }
 
 export function createEmptySyncChanges(): SyncChanges {
-  return { songs: [], preferences: [], setlists: [], setlistItems: [], setlistSongs: [], deletions: [] }
+  return { songs: [], preferences: [], songNotes: [], setlists: [], setlistItems: [], setlistSongs: [], deletions: [] }
 }
 
 export function countSyncChanges(changes: SyncChanges): number {
   return (
     changes.songs.length +
     changes.preferences.length +
+    changes.songNotes.length +
     changes.setlists.length +
     changes.setlistItems.length +
     changes.setlistSongs.length +

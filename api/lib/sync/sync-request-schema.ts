@@ -31,6 +31,12 @@ const preferenceSchema = z.object({
   updatedAt: timestamp,
 })
 
+const songNoteSchema = z.object({
+  songId: identifier,
+  content: z.string().max(MAX_TEXT_LENGTH),
+  updatedAt: timestamp,
+})
+
 const setlistSchema = z.object({
   id: identifier,
   name: shortText,
@@ -66,6 +72,7 @@ export const syncRequestSchema = z.object({
   changes: z.object({
     songs: z.array(songSchema).max(MAX_ITEMS_PER_KIND),
     preferences: z.array(preferenceSchema).max(MAX_ITEMS_PER_KIND),
+    songNotes: z.array(songNoteSchema).max(MAX_ITEMS_PER_KIND).default([]),
     setlists: z.array(setlistSchema).max(MAX_ITEMS_PER_KIND),
     setlistItems: z.array(setlistItemSchema).max(MAX_ITEMS_PER_KIND),
     deletions: z.array(deletionSchema).max(MAX_ITEMS_PER_KIND),
