@@ -57,7 +57,7 @@ describe('Modo Palco', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Ajustes do palco' }))
     await userEvent.click(screen.getByRole('button', { name: 'Subir o tom neste show' }))
     await expect.poll(async () => (await listSetlistItems(setlist.id))[0].transposeOverride).toBe(1)
-    expect(await within(readCurrentSlide()).findByText('Ab')).toBeInTheDocument()
+    expect((await within(readCurrentSlide()).findAllByText('Ab')).length).toBeGreaterThan(0)
   })
 
   it('sai do palco com Esc', async () => {

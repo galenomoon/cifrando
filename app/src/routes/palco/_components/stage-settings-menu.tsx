@@ -15,7 +15,7 @@ type StageSettingsMenuProps = {
 const FONT_BIAS_STEP = 2
 
 function describeFontBias(fontBias: number) {
-  if (fontBias === 0) return 'padrão'
+  if (fontBias === 0) return 'da música'
   return formatSemitoneOffset(fontBias)
 }
 

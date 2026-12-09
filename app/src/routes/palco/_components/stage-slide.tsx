@@ -34,11 +34,8 @@ export function StageSlide({ entry, isCurrent, fontBias, enterDirection, isAutoS
       {entry.kind === 'song' && entry.song && (
         <StageSheet
           song={entry.song}
-          transposeOffset={entry.transposeOffset}
-          capo={entry.capo}
-          simplify={entry.simplify}
+          entry={entry}
           fontBias={isCurrent ? fontBias : 0}
-          scrollSpeed={entry.scrollSpeed}
           isAutoScrolling={isCurrent && isAutoScrolling}
           onScrollNeedChange={isCurrent ? onScrollNeedChange : ignoreScrollNeed}
           onAutoScrollStop={onAutoScrollStop}

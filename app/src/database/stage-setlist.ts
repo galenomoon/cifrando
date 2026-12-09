@@ -2,6 +2,7 @@ import { resolveShowTransposeOffset } from '@cifrando/core'
 import { DEFAULT_PREFERENCE } from '../constants/default-preference'
 import { database } from './cifrando-database'
 import type { LibrarySong } from './library-song'
+import type { ColumnMode } from './song-preference'
 import type { Setlist, SetlistItem } from './setlist'
 import { findSongsForSetlist } from './find-songs-for-setlist'
 import { listSetlistItems } from './setlists-repository'
@@ -13,6 +14,8 @@ export type StageEntry = SetlistItem & {
   capo: number
   simplify: boolean
   scrollSpeed: number
+  fontSize: number
+  columns: ColumnMode
 }
 
 export type StageSetlist = {
@@ -39,6 +42,8 @@ export async function readStageSetlist(setlistId: string): Promise<StageSetlist 
         capo: preference.capo,
         simplify: preference.simplify,
         scrollSpeed: preference.scrollSpeed,
+        fontSize: preference.fontSize,
+        columns: preference.columns,
       }
     })
   return { setlist, entries }

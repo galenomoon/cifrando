@@ -6,6 +6,7 @@ import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { useSearchSetlistContext } from '../../hooks/use-search-setlist-context'
 import { CifraClubResults } from './_components/cifra-club-results'
 import { LibraryResults } from './_components/library-results'
+import { RecentHistoryResults } from './_components/recent-history-results'
 
 export function BuscarPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -63,11 +64,7 @@ export function BuscarPage() {
           </p>
         )}
       </div>
-      {!query.trim() && (
-        <p className="mt-4 text-[12.5px] leading-normal text-text-faint">
-          A busca olha primeiro na sua biblioteca, que funciona offline, e depois no Cifra Club.
-        </p>
-      )}
+      {!query.trim() && <RecentHistoryResults />}
       {query.trim() && <LibraryResults query={query} setlist={setlist} />}
       {query.trim() && <CifraClubResults query={query} setlist={setlist} />}
     </PageContainer>

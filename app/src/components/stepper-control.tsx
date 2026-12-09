@@ -10,12 +10,14 @@ type StepperControlProps = {
   onDecrease: () => void
   onIncrease: () => void
   isAccent?: boolean
+  isLabelVisible?: boolean
+  className?: string
 }
 
-export function StepperControl({ label, value, valueTitle, decreaseLabel, increaseLabel, onDecrease, onIncrease, isAccent = false }: StepperControlProps) {
+export function StepperControl({ label, value, valueTitle, decreaseLabel, increaseLabel, onDecrease, onIncrease, isAccent = false, isLabelVisible = true, className = '' }: StepperControlProps) {
   return (
-    <div role="group" aria-label={label} className="flex h-9 shrink-0 items-center rounded-lg bg-surface-hover">
-      <span className="pr-0.5 pl-2.5 text-[11px] font-semibold tracking-wide text-text-faint uppercase">{label}</span>
+    <div role="group" aria-label={label} className={`flex h-9 shrink-0 items-center justify-between rounded-lg bg-surface-hover ${className}`}>
+      {isLabelVisible && <span className="pr-0.5 pl-2.5 text-[11px] font-semibold tracking-wide text-text-faint uppercase">{label}</span>}
       <button type="button" aria-label={decreaseLabel} onClick={onDecrease} className="grid h-9 w-8 place-items-center rounded-lg text-text-muted hover:bg-surface-active hover:text-text">
         <Minus size={15} strokeWidth={ICON_STROKE_WIDTH} />
       </button>

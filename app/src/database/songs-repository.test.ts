@@ -63,7 +63,7 @@ describe('preferences repository', () => {
       transposeOffset: 0,
       capo: 0,
       fontSize: 15,
-      columns: 'auto',
+      columns: 'one',
       simplify: false,
       scrollSpeed: 1,
       updatedAt: 0,

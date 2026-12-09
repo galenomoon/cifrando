@@ -84,7 +84,7 @@ export function PalcoPage() {
 
   return (
     <div className="relative flex h-full flex-col bg-stage text-stage-text select-none" aria-label={`Palco: ${stage.setlist.name}`}>
-      <div className="relative min-h-0 flex-1 touch-pan-y overflow-hidden px-5 pt-[calc(18px+env(safe-area-inset-top))] pb-2" {...pointerHandlers}>
+      <div className="relative min-h-0 flex-1 touch-pan-y overflow-hidden px-4 pt-[calc(14px+var(--safe-area-inset-top,env(safe-area-inset-top)))] pb-2 md:px-10" {...pointerHandlers}>
         <div className="relative h-full">
           {renderedIndexes.map(index => (
             <StageSlide

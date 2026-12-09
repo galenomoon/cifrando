@@ -1,9 +1,9 @@
 import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { EmptyState } from '../../components/empty-state'
+import { HeaderActionButton } from '../../components/header-action-button'
 import { PageContainer } from '../../components/page-container'
 import { PageHeader } from '../../components/page-header'
-import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { createSetlist } from '../../database/setlists-repository'
 import { useSetlistSummaries } from '../../hooks/use-setlist-summaries'
 import { formatEventDate } from '../../utils/format-event-date'
@@ -22,15 +22,11 @@ export function RepertoriosPage() {
 
   return (
     <PageContainer>
-      <div className="flex items-end gap-3">
-        <div className="flex-1">
-          <PageHeader title="Repertórios" description="Monte o show aqui. No palco, uma música leva à próxima." />
-        </div>
-        <button type="button" onClick={createAndOpenSetlist} className="mb-3.5 flex h-9 items-center gap-1.5 rounded-lg bg-interactive px-3 text-[13px] font-medium text-on-interactive hover:brightness-110">
-          <Plus size={16} strokeWidth={ICON_STROKE_WIDTH} />
-          Novo repertório
-        </button>
-      </div>
+      <PageHeader
+        title="Repertórios"
+        description="Monte o show aqui. No palco, uma música leva à próxima."
+        action={<HeaderActionButton icon={Plus} label="Novo repertório" isPrimary onPress={createAndOpenSetlist} />}
+      />
       {setlists?.length === 0 && (
         <EmptyState title="Nenhum repertório ainda" description="Crie um repertório, adicione músicas e toque tudo em sequência no modo palco." />
       )}

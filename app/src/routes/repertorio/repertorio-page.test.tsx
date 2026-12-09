@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { listSetlistItems, listSetlists } from '../../database/setlists-repository'
 import { mockCifraClubOnline } from '../../test/mock-cifra-club'
+import { openSongMoreMenu } from '../../test/song-viewer-actions'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 import { seedShow, seedSong } from '../../test/seed-setlist'
@@ -64,8 +65,8 @@ describe('Repertório', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Duplicar' }))
     await waitFor(() => expect(router.state.location.pathname).not.toBe(`/repertorios/${setlist.id}`))
     expect(await screen.findByDisplayValue('Bar do Zé (cópia)')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Apagar' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Apagar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Apagar repertório' }))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Apagar' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/repertorios'))
     expect((await listSetlists()).map(item => item.name)).toEqual(['Bar do Zé'])
   })
@@ -74,7 +75,7 @@ describe('Repertório', () => {
     const { setlist } = await seedShow()
     const song = await seedSong('Avulsa')
     renderAppAt(`/musica/${song.id}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Repertório' }))
+    await userEvent.click((await openSongMoreMenu()).getByRole('menuitem', { name: 'Adicionar a um repertório' }))
     await userEvent.click(within(screen.getByRole('dialog', { name: 'Adicionar a um repertório' })).getByRole('button', { name: /Bar do Zé/ }))
     expect(await screen.findByText('Avulsa → Bar do Zé')).toBeInTheDocument()
     await expect.poll(async () => (await listSetlistItems(setlist.id)).some(item => item.songId === song.id)).toBe(true)
@@ -83,7 +84,7 @@ describe('Repertório', () => {
   it('ao remover uma música da biblioteca avisa que ela sai do repertório', async () => {
     const { songs } = await seedShow()
     renderAppAt(`/musica/${songs[0].id}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Remover da biblioteca' }))
+    await userEvent.click((await openSongMoreMenu()).getByRole('menuitem', { name: 'Remover da biblioteca' }))
     expect(await screen.findByText('Remover da biblioteca? Ela também sai de 1 repertório.')).toBeInTheDocument()
   })
 })
