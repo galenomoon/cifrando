@@ -1,8 +1,7 @@
-import { listChords, renderChord } from '@cifrando/core'
-import { useMemo } from 'react'
 import { useSongSettings } from '../hooks/use-song-settings'
 import { describeSongOrigin } from '../utils/describe-song-origin'
-import { ChordDiagram } from './chord-diagram'
+import { readNotesSongId } from '../utils/read-notes-song-id'
+import { SongNotes } from './song-notes/song-notes'
 import type { ViewerSong } from './song-viewer/viewer-song'
 
 type SongInspectorProps = {
@@ -13,14 +12,12 @@ const HEADING_CLASS_NAME = 'mt-5 mb-2 text-[11px] font-semibold tracking-wider t
 
 export function SongInspector({ song }: SongInspectorProps) {
   const settings = useSongSettings(song)
-  const originalChords = useMemo(() => listChords(song.content), [song.content])
   if (!settings) return null
   const { preference, playback, isShowKey } = settings
-  const renderOptions = { semitones: playback.shapeSemitones, useFlats: playback.useFlats, simplify: preference.simplify }
-  const shownChords = [...new Set(originalChords.map(chord => renderChord(chord, renderOptions)))]
+  const notesSongId = readNotesSongId(song)
 
   return (
-    <aside aria-label="Detalhes da música" className="hidden w-64 overflow-y-auto border-l border-border bg-surface-secondary px-3.5 pt-3.5 pb-6 md:block">
+    <aside aria-label="Detalhes da música" className="hidden w-72 overflow-y-auto border-l border-border bg-surface-secondary px-3.5 pt-3.5 pb-6 md:block">
       <h2 className={HEADING_CLASS_NAME}>Detalhes</h2>
       <dl className="grid grid-cols-[76px_1fr] gap-y-1.5 text-[13px]">
         <dt className="text-text-faint">Original</dt>
@@ -35,15 +32,9 @@ export function SongInspector({ song }: SongInspectorProps) {
         <dt className="text-text-faint">Origem</dt>
         <dd>{describeSongOrigin(song.origin)}</dd>
       </dl>
-      <h2 className={HEADING_CLASS_NAME}>{preference.capo > 0 ? 'Acordes (formas com capo)' : 'Acordes'}</h2>
-      <div className="grid grid-cols-3 gap-1.5 text-text-muted">
-        {shownChords.map(chord => (
-          <figure key={chord} className="m-0 flex flex-col items-center gap-0.5 py-1.5">
-            <ChordDiagram chord={chord} width={54} />
-            <figcaption className="font-mono text-[12px] font-bold text-accent">{chord}</figcaption>
-          </figure>
-        ))}
-      </div>
+      <h2 className={HEADING_CLASS_NAME}>Notas</h2>
+      {notesSongId && <SongNotes songId={notesSongId} />}
+      {!notesSongId && <p className="text-[13px] leading-normal text-text-faint">Salve a música para escrever notas nela.</p>}
     </aside>
   )
 }

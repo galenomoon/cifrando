@@ -50,6 +50,7 @@ async function markPushedRecordsClean(snapshot: SyncSnapshot) {
   const tables = [
     [database.songs, snapshot.songs],
     [database.preferences, snapshot.preferences],
+    [database.songNotes, snapshot.songNotes],
     [database.setlists, snapshot.setlists],
     [database.setlistItems, snapshot.setlistItems],
   ] as const
@@ -67,7 +68,7 @@ async function markPushedRecordsClean(snapshot: SyncSnapshot) {
 }
 
 export function applyRemoteChanges(changes: SyncChanges, snapshot: SyncSnapshot) {
-  const tables = [database.songs, database.preferences, database.setlists, database.setlistItems, database.deletions, database.songVersions, database.sharedSongs]
+  const tables = [database.songs, database.preferences, database.songNotes, database.setlists, database.setlistItems, database.deletions, database.songVersions, database.sharedSongs]
   return database.transaction('rw', tables, async () => {
     for (const remoteSong of changes.songs) {
       const local = await database.songs.get(remoteSong.id)
@@ -78,6 +79,10 @@ export function applyRemoteChanges(changes: SyncChanges, snapshot: SyncSnapshot)
     for (const remotePreference of changes.preferences) {
       if (hasNewerLocalChange(await database.preferences.get(remotePreference.songId), remotePreference.updatedAt)) continue
       await database.preferences.put({ ...remotePreference, dirty: 0 })
+    }
+    for (const remoteNote of changes.songNotes ?? []) {
+      if (hasNewerLocalChange(await database.songNotes.get(remoteNote.songId), remoteNote.updatedAt)) continue
+      await database.songNotes.put({ ...remoteNote, dirty: 0 })
     }
     for (const remoteSetlist of changes.setlists) {
       if (hasNewerLocalChange(await database.setlists.get(remoteSetlist.id), remoteSetlist.updatedAt)) continue

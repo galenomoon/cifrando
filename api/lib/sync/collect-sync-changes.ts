@@ -66,9 +66,10 @@ export async function collectSyncChanges(userId: string, cursor: number | null):
   const accessibleSetlistIds = [...ownedSetlistIds, ...membership.activeSetlistIds]
   const freshSetlistIds = [...membership.freshSetlistIds]
 
-  const [songs, preferences, setlists, setlistItems] = await Promise.all([
+  const [songs, preferences, songNotes, setlists, setlistItems] = await Promise.all([
     prisma.librarySong.findMany({ where: { userId, serverUpdatedAt: { gt: changedSince } } }),
     prisma.songPreference.findMany({ where: { userId, serverUpdatedAt: { gt: changedSince } } }),
+    prisma.songNote.findMany({ where: { userId, serverUpdatedAt: { gt: changedSince } } }),
     prisma.setlist.findMany({ where: { id: { in: accessibleSetlistIds }, OR: [{ serverUpdatedAt: { gt: changedSince } }, { id: { in: freshSetlistIds } }] } }),
     prisma.setlistItem.findMany({ where: { setlistId: { in: accessibleSetlistIds }, OR: [{ serverUpdatedAt: { gt: changedSince } }, { setlistId: { in: freshSetlistIds } }] } }),
   ])
@@ -97,6 +98,8 @@ export async function collectSyncChanges(userId: string, cursor: number | null):
       updatedAt: preference.updatedAt.getTime(),
     })
   }
+
+  for (const note of songNotes) changes.songNotes.push({ songId: note.songId, content: note.content, updatedAt: note.updatedAt.getTime() })
 
   const membersBySetlistId = await describeSetlistMembers(setlists.map(setlist => setlist.id))
   for (const setlist of setlists) {

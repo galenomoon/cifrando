@@ -13,7 +13,7 @@ export async function registerUser(username: string) {
 
 export async function runSync(token: string, cursor: number | null, changes: Partial<SyncChanges> = {}) {
   const merged = { ...createEmptySyncChanges(), ...changes }
-  const pushableChanges = { songs: merged.songs, preferences: merged.preferences, setlists: merged.setlists, setlistItems: merged.setlistItems, deletions: merged.deletions }
+  const pushableChanges = { songs: merged.songs, preferences: merged.preferences, songNotes: merged.songNotes, setlists: merged.setlists, setlistItems: merged.setlistItems, deletions: merged.deletions }
   const response = await sync(buildJsonRequest('/api/sync', { cursor, changes: pushableChanges }, token))
   return { status: response.status, body: await response.json() }
 }

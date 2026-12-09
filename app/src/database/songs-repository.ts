@@ -31,10 +31,11 @@ export async function saveImportedSong(input: ImportedSongInput): Promise<Librar
 }
 
 export function deleteSong(songId: string) {
-  return database.transaction('rw', [database.songs, database.preferences, database.setlistItems, database.deletions], async () => {
+  return database.transaction('rw', [database.songs, database.preferences, database.songNotes, database.setlistItems, database.deletions], async () => {
     const removedItemIds = (await database.setlistItems.where('songId').equals(songId).primaryKeys()) as string[]
     await database.songs.delete(songId)
     await database.preferences.delete(songId)
+    await database.songNotes.delete(songId)
     await database.setlistItems.bulkDelete(removedItemIds)
     await recordDeletions('song', [songId])
     await recordDeletions('preference', [songId])

@@ -41,12 +41,12 @@ export function StageSheet({ song, transposeOffset, capo, simplify, fontBias, sc
   }, [fit.needsScroll, onScrollNeedChange])
 
   return (
-    <div ref={scrollContainerRef} className={`h-full ${fit.needsScroll ? 'overflow-y-auto' : 'overflow-hidden'}`}>
+    <div ref={scrollContainerRef} className="h-full overflow-y-auto overscroll-contain">
     <div
       ref={sheetRef}
       data-testid="stage-sheet"
-      className="gap-x-12 font-mono leading-[1.42] [column-fill:auto]"
-      style={{ fontSize: fit.fontSize, columnCount: fit.columnCount, height: fit.needsScroll ? 'auto' : '100%' }}
+      className="gap-x-12 font-mono leading-[1.42]"
+      style={{ fontSize: fit.fontSize, columnCount: fit.columnCount }}
     >
       <div className="mb-[0.6em] flex items-baseline gap-3 font-sans break-inside-avoid">
         <strong className="text-[1.25em] font-bold tracking-tight">{song.title}</strong>

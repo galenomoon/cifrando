@@ -5,6 +5,8 @@ import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { useAutoScroll } from '../../hooks/use-auto-scroll'
 import { useSongSettings } from '../../hooks/use-song-settings'
 import { toggleInspectorVisibility } from '../../stores/inspector-visibility-store'
+import { readNotesSongId } from '../../utils/read-notes-song-id'
+import { MobileNotesButton } from './mobile-notes-button'
 import { describeSongOriginDetail } from '../../utils/describe-song-origin'
 import { PageContainer } from '../page-container'
 import { ChordDiagramPopover } from './chord-diagram-popover'
@@ -49,6 +51,7 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
           </div>
           <div className="flex items-center gap-1.5">
             {actions}
+            {readNotesSongId(song) && <MobileNotesButton songId={readNotesSongId(song) ?? ''} songTitle={song.title} />}
             <button
               type="button"
               onClick={toggleInspectorVisibility}

@@ -26,6 +26,17 @@
   --color-stage-text: #ece9e2;
   --color-stage-muted: #8b8a86;
   --color-stage-chord: #a68af9;
+  --color-note-red: #fb464c;
+  --color-note-orange: #e9973f;
+  --color-note-yellow: #e0de71;
+  --color-note-green: #44cf6e;
+  --color-note-blue: #53a8ff;
+  --color-note-purple: #a882ff;
+  --color-highlight-yellow: rgb(255 208 0 / 0.4);
+  --color-highlight-red: rgb(251 70 76 / 0.3);
+  --color-highlight-green: rgb(68 207 110 / 0.3);
+  --color-highlight-blue: rgb(2 122 255 / 0.3);
+  --color-highlight-purple: rgb(168 130 255 / 0.3);
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -42,6 +53,8 @@
     --color-text-faint: #ababab;
     --color-accent: #705dcf;
     --color-danger: #c93c37;
+    --color-note-yellow: #b8a700;
+    --color-note-blue: #027aff;
   }
 }
 
@@ -99,4 +112,104 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.song-notes .ProseMirror {
+  min-height: 160px;
+  outline: none;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-text);
+}
+
+.song-notes .ProseMirror > * + * {
+  margin-top: 0.45em;
+}
+
+.song-notes .ProseMirror h1 {
+  font-size: 1.45em;
+  font-weight: 650;
+}
+
+.song-notes .ProseMirror h2 {
+  font-size: 1.25em;
+  font-weight: 650;
+}
+
+.song-notes .ProseMirror h3 {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+.song-notes .ProseMirror ul {
+  list-style: disc;
+  padding-left: 1.3em;
+}
+
+.song-notes .ProseMirror ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+
+.song-notes .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.1em;
+}
+
+.song-notes .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+}
+
+.song-notes .ProseMirror ul[data-type="taskList"] li > label {
+  margin-top: 0.2em;
+}
+
+.song-notes .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+}
+
+.song-notes .ProseMirror input[type="checkbox"] {
+  accent-color: var(--color-interactive);
+}
+
+.song-notes .ProseMirror mark {
+  border-radius: 3px;
+  padding: 0 2px;
+  color: inherit;
+  background-color: var(--color-highlight-yellow);
+}
+
+.song-notes .ProseMirror blockquote {
+  border-left: 2px solid var(--color-interactive);
+  padding-left: 0.8em;
+  color: var(--color-text-muted);
+}
+
+.song-notes .ProseMirror code {
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-surface-active);
+}
+
+.song-notes .ProseMirror a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.song-notes .ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.song-notes .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-text-faint);
 }

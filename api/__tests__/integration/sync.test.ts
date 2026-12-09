@@ -25,6 +25,20 @@ describeWithDatabase('sync', () => {
     expect(otherDevice.body.changes.setlistItems).toEqual([buildSetlistItem({ addedById: expect.any(String) })])
   })
 
+  it('as notas da música chegam no outro aparelho e a mais recente vence', async () => {
+    const token = await registerUser('ana')
+    await runSync(token, null, { songs: [buildSong()], songNotes: [{ songId: 'song-1', content: '<p><strong>Bateria</strong> começa</p>', updatedAt: 2000 }] })
+    await runSync(token, null, { songNotes: [{ songId: 'song-1', content: '<p>versão antiga</p>', updatedAt: 1500 }] })
+    const otherDevice = await runSync(token, null)
+    expect(otherDevice.body.changes.songNotes).toEqual([{ songId: 'song-1', content: '<p><strong>Bateria</strong> começa</p>', updatedAt: 2000 }])
+  })
+
+  it('um aparelho antigo, que não envia notas, continua sincronizando', async () => {
+    const token = await registerUser('ana')
+    const response = await sync(buildJsonRequest('/api/sync', { cursor: null, changes: { songs: [], preferences: [], setlists: [], setlistItems: [], deletions: [] } }, token))
+    expect(response.status).toBe(200)
+  })
+
   it('nunca guarda o texto de uma cifra do Cifra Club, mas guarda o de música própria', async () => {
     const token = await registerUser('ana')
     await runSync(token, null, { songs: [buildSong(), buildSong({ id: 'song-own', origin: 'own', sourceUrl: null, content: 'C  F\nminha letra' })] })
