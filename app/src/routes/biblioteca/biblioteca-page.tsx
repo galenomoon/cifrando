@@ -38,7 +38,7 @@ export function BibliotecaPage() {
         {songs?.map(song => (
           <SongListItem
             key={song.id}
-            to={`/musica/${song.id}`}
+            songId={song.id}
             title={song.title}
             subtitle={`${song.artist} · ${describeSongOrigin(song.origin)}`}
             musicalKey={song.playingKey}
