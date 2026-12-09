@@ -64,7 +64,7 @@ export function RepertorioPage() {
           Tocar
         </button>
       </header>
-      {canEdit && <SetlistTools setlistId={setlist.id} breakCount={items.filter(item => item.kind === 'break').length} />}
+      {canEdit && <SetlistTools setlistId={setlist.id} setlistName={setlist.name} breakCount={items.filter(item => item.kind === 'break').length} />}
       {!canEdit && (
         <p className="mt-3.5 mb-1.5 flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-3 py-2.5 text-[12.5px] text-text-muted">
           <Eye size={15} strokeWidth={ICON_STROKE_WIDTH} />

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { readPreference } from '../../database/preferences-repository'
 import { findSongById, saveImportedSong } from '../../database/songs-repository'
 import { AQUARELA_SONG, AQUARELA_URL } from '../../test/mock-cifra-club'
+import { openSongMoreMenu, openSongSettings } from '../../test/song-viewer-actions'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 
@@ -22,8 +23,9 @@ describe('Viewer de música salva', () => {
     const song = await saveAquarela()
     renderAppAt(`/musica/${song.id}`)
     await screen.findByRole('heading', { name: 'Aquarela' })
-    await userEvent.click(screen.getAllByRole('button', { name: 'Meio tom acima' })[0])
-    await userEvent.click(screen.getAllByRole('button', { name: 'Meio tom acima' })[0])
+    const settings = await openSongSettings()
+    await userEvent.click(settings.getByRole('button', { name: 'Meio tom acima' }))
+    await userEvent.click(settings.getByRole('button', { name: 'Meio tom acima' }))
     expect(await within(readSheet()).findByRole('button', { name: 'Bm' })).toBeInTheDocument()
     expect(await readPreference(song.id)).toMatchObject({ transposeOffset: 2 })
   })
@@ -32,8 +34,10 @@ describe('Viewer de música salva', () => {
     const song = await saveAquarela()
     renderAppAt(`/musica/${song.id}`)
     await screen.findByRole('heading', { name: 'Aquarela' })
-    await userEvent.click(screen.getByRole('button', { name: 'Capo uma casa acima' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Capo uma casa acima' }))
+    const settings = await openSongSettings()
+    await userEvent.click(settings.getByRole('button', { name: 'Capo uma casa acima' }))
+    await userEvent.click(settings.getByRole('button', { name: 'Capo uma casa acima' }))
+    await userEvent.keyboard('{Escape}')
     expect(await screen.findByText('Capo na 2ª casa: formas de F, soando em G.')).toBeInTheDocument()
     expect(within(readSheet()).getByRole('button', { name: 'Gm' })).toBeInTheDocument()
   })
@@ -42,7 +46,9 @@ describe('Viewer de música salva', () => {
     const song = await saveAquarela('Am7(9)  G/B\nletra')
     renderAppAt(`/musica/${song.id}`)
     await screen.findByRole('heading', { name: 'Aquarela' })
-    await userEvent.click(screen.getByRole('button', { name: 'Simplificar' }))
+    const settings = await openSongSettings()
+    await userEvent.click(settings.getByRole('button', { name: 'Simplificar' }))
+    await userEvent.keyboard('{Escape}')
     expect(await within(readSheet()).findByRole('button', { name: 'Am' })).toBeInTheDocument()
     expect(within(readSheet()).getByRole('button', { name: 'G' })).toBeInTheDocument()
   })
@@ -51,8 +57,10 @@ describe('Viewer de música salva', () => {
     const song = await saveAquarela()
     renderAppAt(`/musica/${song.id}`)
     await screen.findByRole('heading', { name: 'Aquarela' })
-    await userEvent.click(screen.getByRole('radio', { name: '2 col' }))
-    await expect.poll(() => screen.getByRole('radio', { name: '2 col' }).getAttribute('aria-checked')).toBe('true')
+    const settings = await openSongSettings()
+    expect(settings.getByRole('radio', { name: '1 coluna' })).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(settings.getByRole('radio', { name: '2 colunas' }))
+    await expect.poll(() => settings.getByRole('radio', { name: '2 colunas' }).getAttribute('aria-checked')).toBe('true')
     await expect.poll(async () => (await readPreference(song.id)).columns).toBe('two')
   })
 
@@ -70,8 +78,10 @@ describe('Viewer de música salva', () => {
   it('remove da biblioteca depois de confirmar', async () => {
     const song = await saveAquarela()
     const router = renderAppAt(`/musica/${song.id}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Remover da biblioteca' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Remover' }))
+    const menu = await openSongMoreMenu()
+    await userEvent.click(menu.getByRole('menuitem', { name: 'Remover da biblioteca' }))
+    const confirmation = await screen.findByRole('dialog', { name: 'Aquarela' })
+    await userEvent.click(within(confirmation).getByRole('button', { name: 'Remover' }))
     await expect.poll(() => router.state.location.pathname).toBe('/')
     expect(await findSongById(song.id)).toBeUndefined()
   })

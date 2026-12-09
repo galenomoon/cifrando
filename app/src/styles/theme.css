@@ -20,12 +20,12 @@
   --color-danger: #f47067;
   --color-success: #44cf6e;
   --color-warning: #e0ac00;
-  --color-stage: #000000;
-  --color-stage-raised: #121212;
-  --color-stage-line: #262626;
-  --color-stage-text: #ece9e2;
-  --color-stage-muted: #8b8a86;
-  --color-stage-chord: #a68af9;
+  --color-stage: var(--color-surface);
+  --color-stage-raised: var(--color-surface-secondary);
+  --color-stage-line: var(--color-border);
+  --color-stage-text: var(--color-text);
+  --color-stage-muted: var(--color-text-muted);
+  --color-stage-chord: var(--color-accent);
   --color-note-red: #fb464c;
   --color-note-orange: #e9973f;
   --color-note-yellow: #e0de71;

@@ -1,17 +1,19 @@
-import { PanelRight } from 'lucide-react'
+import { ArrowDownToLine, PanelRight, Pause } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { useAutoScroll } from '../../hooks/use-auto-scroll'
 import { useSongSettings } from '../../hooks/use-song-settings'
 import { toggleInspectorVisibility } from '../../stores/inspector-visibility-store'
-import { readNotesSongId } from '../../utils/read-notes-song-id'
-import { MobileNotesButton } from './mobile-notes-button'
 import { describeSongOriginDetail } from '../../utils/describe-song-origin'
+import { readNotesSongId } from '../../utils/read-notes-song-id'
 import { PageContainer } from '../page-container'
+import { ToggleChip } from '../toggle-chip'
 import { ChordDiagramPopover } from './chord-diagram-popover'
+import { MobileNotesButton } from './mobile-notes-button'
+import { ScrollSpeedControl } from './scroll-speed-control'
 import { SectionChips } from './section-chips'
-import { SongControls } from './song-controls'
+import { SongSettingsButton } from './song-settings-button'
 import { SongSheet } from './song-sheet'
 import type { ViewerSong } from './viewer-song'
 
@@ -38,20 +40,21 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
   )
   if (!settings) return <div ref={viewerRef} />
   const { preference, playback } = settings
+  const notesSongId = readNotesSongId(song)
 
   return (
     <div ref={viewerRef}>
       <PageContainer isWide hasBottomSpace={false}>
-        <header className="flex flex-wrap items-end gap-3 pt-6 pb-2.5 md:pt-8">
+        <header className="flex items-start gap-2 pt-4 pb-2 md:pt-8">
           <div className="min-w-0 flex-1">
-            <h1 className="text-[26px] font-semibold tracking-tight text-balance md:text-[28px]">{song.title}</h1>
-            <p className="mt-1 text-[13.5px] text-text-faint">
-              {song.artist} · {song.isSaved ? describeSongOriginDetail(song.origin) : 'Prévia do Cifra Club, ainda não salva'}
+            <h1 className="text-[22px] leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] md:text-[28px]">{song.title}</h1>
+            <p className="mt-1 truncate text-[13px] text-text-faint">
+              {song.artist} · {song.isSaved ? describeSongOriginDetail(song.origin) : 'Prévia do Cifra Club'}
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             {actions}
-            {readNotesSongId(song) && <MobileNotesButton songId={readNotesSongId(song) ?? ''} songTitle={song.title} />}
+            {notesSongId && <MobileNotesButton songId={notesSongId} songTitle={song.title} />}
             <button
               type="button"
               onClick={toggleInspectorVisibility}
@@ -67,7 +70,11 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
       <div className="sticky top-0 z-10 border-b border-border bg-surface">
         <div className="mx-auto w-full max-w-6xl px-4 md:px-10">
           {contextBar}
-          <SongControls originalKey={song.originalKey} settings={settings} isAutoScrolling={isScrolling} onToggleAutoScroll={toggleAutoScroll} />
+          <div className="flex items-center gap-1.5 py-2 md:max-w-xl">
+            <SongSettingsButton originalKey={song.originalKey} settings={settings} />
+            <ToggleChip label="Rolagem" icon={isScrolling ? Pause : ArrowDownToLine} isActive={isScrolling} onToggle={toggleAutoScroll} className="flex-1" />
+            <ScrollSpeedControl settings={settings} />
+          </div>
           <SectionChips content={song.content} />
         </div>
       </div>

@@ -1,15 +1,17 @@
 import { Trash } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { ConfirmDialog } from '../../../components/confirm-dialog'
 import { ICON_STROKE_WIDTH } from '../../../constants/navigation-items'
 import { deleteSetlist } from '../../../database/setlists-repository'
 import { closeTabsMatching } from '../../../stores/open-tabs-store'
 
 type DeleteSetlistButtonProps = {
   setlistId: string
+  setlistName: string
 }
 
-export function DeleteSetlistButton({ setlistId }: DeleteSetlistButtonProps) {
+export function DeleteSetlistButton({ setlistId, setlistName }: DeleteSetlistButtonProps) {
   const navigate = useNavigate()
   const [isConfirming, setIsConfirming] = useState(false)
 
@@ -19,23 +21,26 @@ export function DeleteSetlistButton({ setlistId }: DeleteSetlistButtonProps) {
     navigate('/repertorios', { replace: true })
   }
 
-  if (!isConfirming) {
-    return (
-      <button type="button" onClick={() => setIsConfirming(true)} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] text-text-muted hover:bg-surface-hover hover:text-text">
-        <Trash size={15} strokeWidth={ICON_STROKE_WIDTH} />
-        Apagar
-      </button>
-    )
-  }
   return (
-    <span className="flex items-center gap-1.5 text-[13px]">
-      <span className="text-text-muted">Apagar o repertório? As músicas continuam na biblioteca.</span>
-      <button type="button" onClick={deleteAndLeave} className="h-9 rounded-lg bg-surface-hover px-3 font-medium hover:bg-surface-active">
-        Apagar
+    <>
+      <button
+        type="button"
+        aria-label="Apagar repertório"
+        title="Apagar repertório"
+        onClick={() => setIsConfirming(true)}
+        className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-hover text-text-muted hover:bg-surface-active hover:text-danger"
+      >
+        <Trash size={15} strokeWidth={ICON_STROKE_WIDTH} />
       </button>
-      <button type="button" onClick={() => setIsConfirming(false)} className="h-9 rounded-lg px-3 text-text-muted hover:bg-surface-hover">
-        Cancelar
-      </button>
-    </span>
+      {isConfirming && (
+        <ConfirmDialog
+          title={`Apagar ${setlistName}?`}
+          description="O repertório some de todos os seus aparelhos. As músicas continuam na biblioteca."
+          confirmLabel="Apagar"
+          onConfirm={deleteAndLeave}
+          onClose={() => setIsConfirming(false)}
+        />
+      )}
+    </>
   )
 }

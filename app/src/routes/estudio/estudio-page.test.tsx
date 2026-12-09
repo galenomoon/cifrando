@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { database } from '../../database/cifrando-database'
 import { saveSession } from '../../database/meta-repository'
 import { createFork, findForkOf } from '../../database/studio-repository'
+import { openSongMoreMenu } from '../../test/song-viewer-actions'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 import { seedSong } from '../../test/seed-setlist'
@@ -28,7 +29,7 @@ describe('Estúdio', () => {
       }),
     )
     const router = renderAppAt(`/musica/${original.id}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }))
+    await userEvent.click((await openSongMoreMenu()).getByRole('menuitem', { name: /Criar minha versão|Editar/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Entre para sincronizar' })
     expect(within(dialog).getByText(/cria a sua versão dela/)).toBeInTheDocument()
     await userEvent.type(within(dialog).getByLabelText('Email'), 'ana@exemplo.com')
@@ -45,7 +46,7 @@ describe('Estúdio', () => {
     await saveSession({ token: 't', user: ANA })
     const original = await seedSong('Aquarela', 'G', 'G  D\noriginal')
     const router = renderAppAt(`/musica/${original.id}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }))
+    await userEvent.click((await openSongMoreMenu()).getByRole('menuitem', { name: /Criar minha versão|Editar/ }))
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/estudio\//))
     const editor = await screen.findByRole('textbox', { name: 'Texto da cifra' })
     await userEvent.click(editor)
@@ -96,6 +97,8 @@ describe('Estúdio', () => {
     const original = await seedSong('Aquarela')
     const fork = await createFork(original.id)
     renderAppAt(`/musica/${original.id}`)
-    expect(await screen.findByRole('link', { name: 'Minha versão' })).toHaveAttribute('href', `/musica/${fork.id}`)
+    const menu = await openSongMoreMenu()
+    await userEvent.click(await menu.findByRole('menuitem', { name: 'Abrir minha versão' }))
+    expect(await screen.findByRole('heading', { name: fork.title })).toBeInTheDocument()
   })
 })

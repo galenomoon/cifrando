@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { database } from '../../database/cifrando-database'
 import { collectLocalChanges } from '../../sync/collect-local-changes'
+import { openSongSettings } from '../../test/song-viewer-actions'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 import { seedSharedSetlist } from '../../test/seed-shared-setlist'
@@ -38,7 +39,8 @@ describe('Repertório compartilhado', () => {
     stubSharingApi({})
     await seedSharedSetlist('viewer')
     renderAppAt('/repertorios/sarau/musica/item-luar')
-    const keyGroup = await screen.findByRole('group', { name: 'Tom do show' })
+    const settings = await openSongSettings()
+    const keyGroup = settings.getByRole('group', { name: 'Tom do show' })
     await userEvent.click(within(keyGroup).getByRole('button', { name: 'Meio tom acima' }))
     expect(await screen.findByText('O tom deste show é definido por quem edita o repertório')).toBeInTheDocument()
     expect((await database.setlistItems.get('item-luar'))?.transposeOverride).toBe(2)

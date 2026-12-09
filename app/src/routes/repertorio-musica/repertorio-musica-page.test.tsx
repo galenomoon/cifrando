@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { readPreference } from '../../database/preferences-repository'
 import { listSetlistItems } from '../../database/setlists-repository'
+import { openSongSettings } from '../../test/song-viewer-actions'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 import { seedShow } from '../../test/seed-setlist'
@@ -29,7 +30,8 @@ describe('Música dentro do repertório', () => {
     const { setlist, songs } = await seedShow()
     const [firstItem] = await listSetlistItems(setlist.id)
     renderAppAt(`/repertorios/${setlist.id}/musica/${firstItem.id}`)
-    const keyGroup = await screen.findByRole('group', { name: 'Tom do show' })
+    const settings = await openSongSettings()
+    const keyGroup = settings.getByRole('group', { name: 'Tom do show' })
     await userEvent.click(within(keyGroup).getByRole('button', { name: 'Meio tom acima' }))
     await expect.poll(async () => (await listSetlistItems(setlist.id))[0].transposeOverride).toBe(1)
     expect((await readPreference(songs[0].id)).transposeOffset).toBe(0)

@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
-import { SongThumb } from '../../../components/song-thumb'
-import type { HistoryEntry } from '../../../database/history-entry'
-import { useSongMenuTrigger } from '../../../hooks/use-song-menu-trigger'
+import { SongThumb } from './song-thumb'
+import type { HistoryEntry } from '../database/history-entry'
+import { useSongMenuTrigger } from '../hooks/use-song-menu-trigger'
 
 type HistoryRowProps = {
   entry: HistoryEntry

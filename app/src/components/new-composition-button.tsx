@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
 import { createComposition } from '../database/studio-repository'
 import { requireAccount } from '../services/require-account'
+import { HeaderActionButton } from './header-action-button'
 
 type NewCompositionButtonProps = {
   isCompact?: boolean
@@ -25,10 +26,5 @@ export function NewCompositionButton({ isCompact = false }: NewCompositionButton
       </button>
     )
   }
-  return (
-    <button type="button" onClick={startComposition} className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-surface-hover px-3 text-[13px] font-medium hover:bg-surface-active">
-      <Feather size={15} strokeWidth={ICON_STROKE_WIDTH} />
-      Nova composição
-    </button>
-  )
+  return <HeaderActionButton icon={Feather} label="Nova composição" onPress={startComposition} />
 }

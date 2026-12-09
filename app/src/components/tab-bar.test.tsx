@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { listSetlistItems } from '../database/setlists-repository'
+import { openSongMoreMenu } from '../test/song-viewer-actions'
 import { renderAppAt } from '../test/render-app-at'
 import { resetDatabase } from '../test/reset-database'
 import { seedShow } from '../test/seed-setlist'
@@ -25,7 +26,8 @@ describe('Abas', () => {
     renderAppAt(`/musica/${songs[0].id}`)
     const tabs = await screen.findByRole('navigation', { name: 'Abas abertas' })
     await within(tabs).findByRole('link', { name: 'Primeira' })
-    await userEvent.click(await screen.findByRole('button', { name: 'Remover da biblioteca' }))
+    const menu = await openSongMoreMenu()
+    await userEvent.click(menu.getByRole('menuitem', { name: 'Remover da biblioteca' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Remover' }))
     await expect.poll(() => screen.queryByRole('navigation', { name: 'Abas abertas' })).toBeNull()
   })

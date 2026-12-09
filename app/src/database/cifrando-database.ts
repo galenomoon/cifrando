@@ -78,6 +78,18 @@ export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
       })
     })
   database.version(6).stores({ history: 'key, openedAt', songNotes: 'songId, dirty' })
+  database
+    .version(7)
+    .stores({})
+    .upgrade(async transaction => {
+      const now = Date.now()
+      await transaction.table('preferences').toCollection().modify(preference => {
+        if (preference.columns !== 'auto') return
+        preference.columns = 'one'
+        preference.updatedAt = Math.max(preference.updatedAt ?? 0, now)
+        preference.dirty = 1
+      })
+    })
   return database
 }
 
