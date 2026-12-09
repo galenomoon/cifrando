@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { isDesktopShell } from './is-desktop-shell'
+import { readAppVersion } from './read-app-version'
 
 function describePlatform() {
   if (Capacitor.isNativePlatform()) return 'Android'
@@ -8,5 +9,5 @@ function describePlatform() {
 }
 
 export function describeAppVersion() {
-  return `Cifrando ${__APP_VERSION__} · ${describePlatform()}`
+  return `Cifrando ${readAppVersion()} · ${describePlatform()}`
 }

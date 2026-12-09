@@ -5,7 +5,7 @@ import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { removeProfilePhoto, uploadProfilePhoto } from '../../services/profile-photo-api'
 import { showToast } from '../../stores/toast-store'
 import { cropImageToJpeg } from '../../utils/crop-image-to-jpeg'
-import { describeAccountChangeError } from '../../utils/describe-account-change-error'
+import { describeActionError } from '../../utils/describe-action-error'
 import { PrimaryButton } from '../primary-button'
 import { ProfilePhotoCropper } from './profile-photo-cropper'
 import { ProfilePhotoPicker } from './profile-photo-picker'
@@ -42,7 +42,7 @@ export function ProfilePhotoEditor({ hasPhoto, onClose }: ProfilePhotoEditorProp
       showToast(successMessage)
       onClose()
     } catch (changeError) {
-      setError(describeAccountChangeError(changeError, OFFLINE_MESSAGE))
+      setError(describeActionError(changeError, OFFLINE_MESSAGE))
     }
     setIsSaving(false)
   }

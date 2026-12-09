@@ -28,3 +28,4 @@ export { MINIMUM_PASSWORD_LENGTH, hasFieldErrors, normalizeEmail, normalizeUsern
 export type { FieldErrors, LoginInput, RegistrationInput } from './account-validation'
 export { PROFILE_LINK_PLATFORMS, buildPublicProfileLinks, describeProfileLinkPlatform, isProfileLinkPlatform, parseProfileLink, parseProfileLinkList } from './profile-links'
 export type { ProfileLink, ProfileLinkParseResult, ProfileLinkPlatform, PublicProfileLink } from './profile-links'
+export { formatAppVersion, isNewerBuild, readBuildNumberFromReleaseTag, readBuildNumberFromVersion } from './app-release'

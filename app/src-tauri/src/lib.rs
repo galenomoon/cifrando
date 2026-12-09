@@ -44,6 +44,8 @@ fn build_menu_without_close_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Res
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .menu(build_menu_without_close_window)
         .run(tauri::generate_context!())
         .expect("o Cifrando não conseguiu abrir a janela");

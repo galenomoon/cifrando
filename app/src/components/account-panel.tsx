@@ -7,6 +7,7 @@ import type { AccountSession } from '../services/account-session'
 import { requestSync } from '../sync/sync-scheduler'
 import { describeSyncStatus } from '../utils/describe-sync-status'
 import { AccountProfileHeader } from './account-profile-header'
+import { AppUpdateButton } from './app-update-button'
 import { PrimaryButton } from './primary-button'
 
 type AccountPanelProps = {
@@ -45,6 +46,7 @@ export function AccountPanel({ session, onSignedOut }: AccountPanelProps) {
           <LogOut size={16} strokeWidth={ICON_STROKE_WIDTH} />
           {pendingWarning !== null ? 'Sair mesmo assim' : 'Sair deste aparelho'}
         </PrimaryButton>
+        <AppUpdateButton />
       </div>
     </div>
   )

@@ -75,6 +75,14 @@ async function writeMonochromeIcon() {
   await sharp(resolveAppPath('assets/icon-monochrome.png')).resize(MONOCHROME_ICON_SIZE, MONOCHROME_ICON_SIZE).png().toFile(target)
 }
 
+const INSTALL_PACKAGES_PERMISSION = '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />'
+
+function addInstallPackagesPermission(content) {
+  if (content.includes('REQUEST_INSTALL_PACKAGES')) return content
+  requireMatch(content, /<\/manifest>/, 'o fim do AndroidManifest')
+  return content.replace('</manifest>', `    ${INSTALL_PACKAGES_PERMISSION}\n</manifest>`)
+}
+
 function addMonochromeLayer(content) {
   if (content.includes('<monochrome')) return content
   const monochromeLayer = [
@@ -93,4 +101,5 @@ for (const fileName of readdirSync(resolveAppPath(adaptiveIconFolder))) {
   patchFile(`${adaptiveIconFolder}/${fileName}`, addMonochromeLayer)
 }
 patchFile('android/app/build.gradle', patchAppBuildGradle)
+patchFile('android/app/src/main/AndroidManifest.xml', addInstallPackagesPermission)
 run('npx cap sync android')
