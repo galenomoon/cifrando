@@ -10,11 +10,11 @@ type LibraryResultRowProps = {
 }
 
 export function LibraryResultRow({ song, setlist }: LibraryResultRowProps) {
-  if (!setlist) return <SongListItem songId={song.id} title={song.title} subtitle={song.artist} />
+  if (!setlist) return <SongListItem songId={song.id} title={song.title} subtitle={song.artist} isPublic={song.isPublic} />
   return (
     <div className="flex items-center gap-2">
       <div className="min-w-0 flex-1">
-        <SongListItem songId={song.id} title={song.title} subtitle={song.artist} />
+        <SongListItem songId={song.id} title={song.title} subtitle={song.artist} isPublic={song.isPublic} />
       </div>
       <AddToSetlistButton songTitle={song.title} onAdd={() => addSongToSetlistWithFeedback(setlist, song.id, song.title)} />
     </div>

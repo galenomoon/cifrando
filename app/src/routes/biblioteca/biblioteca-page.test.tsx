@@ -1,7 +1,6 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { updatePreference } from '../../database/preferences-repository'
 import { saveImportedSong } from '../../database/songs-repository'
 import { createComposition, setSongPublic, updateSongDraft } from '../../database/studio-repository'
 import { AQUARELA_SONG, AQUARELA_URL } from '../../test/mock-cifra-club'
@@ -18,13 +17,18 @@ function readLibraryOrder() {
 describe('Biblioteca', () => {
   beforeEach(resetDatabase)
 
-  it('lista as músicas salvas com o tom em que você toca', async () => {
-    const song = await saveImportedSong({ sourceUrl: AQUARELA_URL, title: 'Aquarela', artist: 'Toquinho', originalKey: 'G', content: AQUARELA_SONG.content })
-    await updatePreference(song.id, { transposeOffset: 2 })
+  it('lista as músicas com o ícone de pública ou privada no lugar do tom', async () => {
+    const composition = await createComposition('GVLENO')
+    await updateSongDraft(composition.id, { title: 'Tua Exceção' })
+    await setSongPublic(composition.id, true)
+    await saveImportedSong({ sourceUrl: AQUARELA_URL, title: 'Aquarela', artist: 'Toquinho', originalKey: 'G', content: AQUARELA_SONG.content })
     renderAppAt('/')
-    const links = await screen.findAllByRole('link', { name: /Aquarela/ })
-    expect(links.length).toBeGreaterThan(0)
-    expect(screen.getAllByText('A').length).toBeGreaterThan(0)
+    const main = screen.getByRole('main')
+    const publicSong = await within(main).findByRole('link', { name: /Tua Exceção/ })
+    expect(within(publicSong).getByRole('img', { name: 'Pública' })).toBeInTheDocument()
+    const privateSong = within(main).getByRole('link', { name: /Aquarela/ })
+    expect(within(privateSong).getByRole('img', { name: 'Privada' })).toBeInTheDocument()
+    expect(within(privateSong).queryByText('G')).not.toBeInTheDocument()
   })
 
   it('mostra estado vazio sem músicas', async () => {
