@@ -23,7 +23,7 @@ export { generatePositionAfter, generatePositionBetween } from './fractional-ind
 export { describeUpcoming, findNeighborSongItems, numberSetlistSongs, resolveShowTransposeOffset } from './setlist'
 export type { SetlistItemKind, SongNeighbors, Upcoming } from './setlist'
 export { canEditSetlist, canManageSetlistMembers, canPublishSong, countSyncChanges, createEmptySyncChanges, isIncomingNewer, stripImportedContent } from './sync-protocol'
-export type { ColumnMode, SetlistRole, SongOrigin, SyncChanges, SyncSetlistMember, SyncDeletion, SyncEntity, SyncPreference, SyncRequest, SyncSongNote, SyncResponse, SyncSetlist, SyncSetlistItem, SyncSong } from './sync-protocol'
+export type { ColumnMode, SetlistRole, SongOrigin, SyncChanges, SyncSetlistMember, SyncDeletion, SyncEntity, SyncPreference, SyncRequest, SyncSongNote, SyncAccount, SyncResponse, SyncSetlist, SyncSetlistItem, SyncSong } from './sync-protocol'
 export { MINIMUM_PASSWORD_LENGTH, hasFieldErrors, normalizeEmail, normalizeUsername, validateLogin, validateRegistration } from './account-validation'
 export type { FieldErrors, LoginInput, RegistrationInput } from './account-validation'
 export { PROFILE_LINK_PLATFORMS, buildPublicProfileLinks, describeProfileLinkPlatform, isProfileLinkPlatform, parseProfileLink, parseProfileLinkList } from './profile-links'

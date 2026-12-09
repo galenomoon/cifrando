@@ -1,5 +1,5 @@
 import { DEFAULT_LIBRARY_SORT_MODE, isLibrarySortMode } from '@cifrando/core'
-import type { LibrarySortMode } from '@cifrando/core'
+import type { LibrarySortMode, SyncAccount } from '@cifrando/core'
 import type { AccountSession } from '../services/account-session'
 import { database } from './cifrando-database'
 
@@ -14,6 +14,14 @@ export async function readSession(): Promise<AccountSession | null> {
 
 export function saveSession(session: AccountSession) {
   return database.meta.put({ key: SESSION_KEY, value: session })
+}
+
+export async function refreshSessionAccount(account: SyncAccount) {
+  const session = await readSession()
+  if (!session) return
+  const isUnchanged = session.user.username === account.username && session.user.artistName === account.artistName && session.user.avatarUrl === account.avatarUrl
+  if (isUnchanged) return
+  await saveSession({ ...session, user: { ...session.user, ...account } })
 }
 
 export function clearSession() {
