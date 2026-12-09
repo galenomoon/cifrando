@@ -1,18 +1,27 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
+import { refreshCurrentPage } from '../stores/page-refresh-store'
+import { showToast } from '../stores/toast-store'
+import { isRefreshShortcut } from '../utils/is-refresh-shortcut'
 
 export function useGlobalShortcuts() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    function handleSearchShortcut(event: KeyboardEvent) {
+    function handleShortcut(event: KeyboardEvent) {
+      if (isRefreshShortcut(event)) {
+        event.preventDefault()
+        refreshCurrentPage()
+        showToast('Página atualizada')
+        return
+      }
       if (!(event.metaKey || event.ctrlKey)) return
       if (event.key.toLowerCase() !== 'k') return
       event.preventDefault()
       navigate('/buscar')
     }
 
-    window.addEventListener('keydown', handleSearchShortcut)
-    return () => window.removeEventListener('keydown', handleSearchShortcut)
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
   }, [navigate])
 }

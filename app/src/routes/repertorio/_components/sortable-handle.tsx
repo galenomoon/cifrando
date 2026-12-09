@@ -13,6 +13,7 @@ export function SortableHandle({ label, attributes, listeners }: SortableHandleP
     <button
       type="button"
       aria-label={label}
+      data-no-pull-refresh
       {...attributes}
       {...listeners}
       className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-text-muted hover:bg-surface-hover hover:text-text active:cursor-grabbing"
