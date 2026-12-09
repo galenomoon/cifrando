@@ -153,3 +153,65 @@ jobs:
           git add -A
           git -c user.name="cifrando-ci" -c user.email="ci@cifrando.invalid" commit -qm "build ${GITHUB_RUN_NUMBER}"
           git push -q --force origin incoming
+
+  mac-app:
+    name: App para Mac
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    env:
+      VITE_API_ORIGIN: ${{ vars.API_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - run: npm ci
+      - name: Numerar a versão do app
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "app/src-tauri/tauri.conf.json";
+            const config = JSON.parse(fs.readFileSync(path, "utf8"));
+            config.version = `1.0.${process.env.GITHUB_RUN_NUMBER}`;
+            fs.writeFileSync(path, JSON.stringify(config, null, 2));
+          '
+      - name: Gerar Cifrando.app e .dmg
+        working-directory: app
+        run: npx tauri build
+      - name: Conferir assinatura do pacote
+        run: codesign --verify --deep --strict app/src-tauri/target/release/bundle/macos/Cifrando.app
+      - name: Abrir o app e falhar se crashar
+        run: |
+          ./app/src-tauri/target/release/bundle/macos/Cifrando.app/Contents/MacOS/cifrando-desktop &
+          app_pid=$!
+          sleep 20
+          kill -0 "$app_pid" || (echo "o app fechou sozinho" && exit 1)
+          kill "$app_pid"
+      - name: Publicar no repositório público de releases do Mac
+        env:
+          MAC_RELEASES_DEPLOY_KEY: ${{ secrets.MAC_RELEASES_DEPLOY_KEY }}
+        run: |
+          if [ -z "$MAC_RELEASES_DEPLOY_KEY" ]; then
+            echo "::warning::Sem MAC_RELEASES_DEPLOY_KEY: .dmg não publicado em galenomoon/cifrando-mac-releases"
+            exit 0
+          fi
+          key_path="$RUNNER_TEMP/mac_releases_key"
+          printf '%s\n' "$MAC_RELEASES_DEPLOY_KEY" > "$key_path"
+          chmod 600 "$key_path"
+          export GIT_SSH_COMMAND="ssh -i $key_path -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          outgoing="$RUNNER_TEMP/outgoing-mac"
+          git clone -q --depth 1 --branch main git@github.com:galenomoon/cifrando-mac-releases.git "$outgoing"
+          cp app/src-tauri/target/release/bundle/dmg/*.dmg "$outgoing/cifrando.dmg"
+          cp app/assets/icon-only.png "$outgoing/icon.png"
+          printf '%s\n' "$GITHUB_RUN_NUMBER" > "$outgoing/BUILD"
+          cd "$outgoing"
+          git checkout -q --orphan incoming
+          git add -A
+          git -c user.name="cifrando-ci" -c user.email="ci@cifrando.invalid" commit -qm "build ${GITHUB_RUN_NUMBER}"
+          git push -q --force origin incoming
