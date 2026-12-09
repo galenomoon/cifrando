@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AppUpdateButton } from './app-update-button'
 import { AppVersionLabel } from './app-version-label'
 import { useSession } from '../hooks/use-session'
 import type { AccountDialogRequest } from '../stores/account-dialog-store'
@@ -49,6 +50,9 @@ export function AccountDialog({ request }: AccountDialogProps) {
       </div>
       {mode === 'sign-in' && <SignInForm onSignedIn={finishSignIn} />}
       {mode === 'sign-up' && <SignUpForm onSignedUp={finishSignIn} />}
+      <div className="mt-4">
+        <AppUpdateButton />
+      </div>
       <AppVersionLabel />
       <p className="mt-3.5 text-[12px] leading-normal text-text-faint">O que você já salvou neste aparelho sobe para a sua conta automaticamente.</p>
     </SheetDialog>

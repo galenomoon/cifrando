@@ -184,7 +184,25 @@ jobs:
           '
       - name: Gerar Cifrando.app e .dmg
         working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npx tauri build
+      - name: Gerar o manifesto de atualização (latest.json)
+        run: |
+          bundle=app/src-tauri/target/release/bundle/macos
+          test -s "$bundle/Cifrando.app.tar.gz.sig" || (echo "Pacote de atualização sem assinatura: confira os secrets TAURI_SIGNING_PRIVATE_KEY" && exit 1)
+          RELEASE_URL="https://github.com/galenomoon/cifrando-mac-releases/releases/download/build-${GITHUB_RUN_NUMBER}/Cifrando.app.tar.gz" \
+          SIGNATURE="$(cat "$bundle/Cifrando.app.tar.gz.sig")" \
+          node -e '
+            const manifest = {
+              version: `1.0.${process.env.GITHUB_RUN_NUMBER}`,
+              notes: `Cifrando 1.0.${process.env.GITHUB_RUN_NUMBER}`,
+              pub_date: new Date().toISOString(),
+              platforms: { "darwin-aarch64": { signature: process.env.SIGNATURE, url: process.env.RELEASE_URL } },
+            };
+            require("fs").writeFileSync(`${process.env.RUNNER_TEMP}/latest.json`, JSON.stringify(manifest, null, 2));
+          '
       - name: Conferir assinatura do pacote
         run: codesign --verify --deep --strict app/src-tauri/target/release/bundle/macos/Cifrando.app
       - name: Abrir o app e falhar se crashar
@@ -209,6 +227,8 @@ jobs:
           outgoing="$RUNNER_TEMP/outgoing-mac"
           git clone -q --depth 1 --branch main git@github.com:galenomoon/cifrando-mac-releases.git "$outgoing"
           cp app/src-tauri/target/release/bundle/dmg/*.dmg "$outgoing/cifrando.dmg"
+          cp app/src-tauri/target/release/bundle/macos/Cifrando.app.tar.gz "$outgoing/Cifrando.app.tar.gz"
+          cp "$RUNNER_TEMP/latest.json" "$outgoing/latest.json"
           cp app/assets/icon-only.png "$outgoing/icon.png"
           printf '%s\n' "$GITHUB_RUN_NUMBER" > "$outgoing/BUILD"
           cd "$outgoing"

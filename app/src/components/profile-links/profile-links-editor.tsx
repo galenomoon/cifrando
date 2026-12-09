@@ -6,7 +6,7 @@ import { usePublicResource } from '../../hooks/use-public-resource'
 import { saveProfileLinks } from '../../services/profile-links-api'
 import { fetchPublicProfile } from '../../services/public-profile-api'
 import { showToast } from '../../stores/toast-store'
-import { describeAccountChangeError } from '../../utils/describe-account-change-error'
+import { describeActionError } from '../../utils/describe-action-error'
 import { PrimaryButton } from '../primary-button'
 import { ProfileLinkItem } from './profile-link-item'
 
@@ -32,7 +32,7 @@ export function ProfileLinksEditor({ username }: ProfileLinksEditorProps) {
       setInput('')
       showToast(successMessage)
     } catch (saveError) {
-      setError(describeAccountChangeError(saveError, OFFLINE_MESSAGE))
+      setError(describeActionError(saveError, OFFLINE_MESSAGE))
     }
     setIsSaving(false)
   }
