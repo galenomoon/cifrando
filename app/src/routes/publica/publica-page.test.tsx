@@ -16,7 +16,7 @@ describe('Página pública', () => {
     )
     renderAppAt('/p/x')
     expect(await screen.findByRole('heading', { name: 'Maré' })).toBeInTheDocument()
-    expect(screen.getByText('Ana · composição de Ana Lima (@ana) · tom Em')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ana Lima (@ana)' })).toHaveAttribute('href', '/u/ana')
     expect(screen.getByText('letra')).toBeInTheDocument()
   })
 

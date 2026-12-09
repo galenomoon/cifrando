@@ -20,7 +20,7 @@ export function SongThumb({ title }: SongThumbProps) {
   return (
     <span
       aria-hidden
-      className="grid size-10 shrink-0 place-items-center rounded-lg font-mono text-[13px] font-bold"
+      className="grid aspect-square size-10 shrink-0 place-items-center rounded-full font-mono text-[13px] font-bold"
       style={{ background: `hsl(${hue} 22% 30% / 0.55)`, color: `hsl(${hue} 40% 82%)` }}
     >
       {extractInitials(title)}

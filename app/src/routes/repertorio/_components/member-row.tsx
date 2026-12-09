@@ -19,7 +19,7 @@ export function MemberRow({ setlistId, member, isCurrentUser, canManage }: Membe
   const isManageable = canManage && member.role !== 'owner'
   return (
     <li className="flex min-h-[52px] items-center gap-3">
-      <MemberAvatar name={member.artistName} isLarge />
+      <MemberAvatar name={member.artistName} size="large" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14.5px] font-medium">
           {member.artistName}

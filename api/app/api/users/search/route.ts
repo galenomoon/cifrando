@@ -1,6 +1,7 @@
 import { normalizeUsername } from '@cifrando/core'
 import { NextRequest, NextResponse } from 'next/server'
 import { respondUnauthorized } from '@/lib/api-errors'
+import { AVATAR_VERSION_SELECT, buildAvatarPath } from '@/lib/avatar-path'
 import { prisma } from '@/lib/prisma'
 import { authenticateRequest } from '@/lib/session'
 
@@ -17,9 +18,9 @@ export async function GET(request: NextRequest) {
       id: { not: session.userId },
       OR: [{ username: { startsWith: query, mode: 'insensitive' } }, { artistName: { contains: query, mode: 'insensitive' } }],
     },
-    select: { id: true, username: true, artistName: true },
+    select: { id: true, username: true, artistName: true, ...AVATAR_VERSION_SELECT },
     orderBy: { username: 'asc' },
     take: MAXIMUM_RESULTS,
   })
-  return NextResponse.json({ users: users.map(user => ({ userId: user.id, username: user.username, artistName: user.artistName })) })
+  return NextResponse.json({ users: users.map(user => ({ userId: user.id, username: user.username, artistName: user.artistName, avatarUrl: buildAvatarPath(user) })) })
 }

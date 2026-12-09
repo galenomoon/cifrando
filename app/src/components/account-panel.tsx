@@ -6,6 +6,7 @@ import { signOut } from '../services/account-actions'
 import type { AccountSession } from '../services/account-session'
 import { requestSync } from '../sync/sync-scheduler'
 import { describeSyncStatus } from '../utils/describe-sync-status'
+import { AccountProfileHeader } from './account-profile-header'
 import { PrimaryButton } from './primary-button'
 
 type AccountPanelProps = {
@@ -28,10 +29,7 @@ export function AccountPanel({ session, onSignedOut }: AccountPanelProps) {
 
   return (
     <div>
-      <p className="mb-1 text-[15px] font-semibold">{session.user.artistName}</p>
-      <p className="mb-4 text-[13px] text-text-muted">
-        @{session.user.username} · {session.user.email}
-      </p>
+      <AccountProfileHeader user={session.user} />
       <p className="mb-4 text-[13px] text-text-muted">{describeSyncStatus(state, pendingCount, true).label}. Este aparelho fica conectado até você sair.</p>
       {pendingWarning !== null && (
         <p role="alert" className="mb-3 text-[13px] leading-snug text-danger">

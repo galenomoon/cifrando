@@ -6,6 +6,8 @@ import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { useSearchSetlistContext } from '../../hooks/use-search-setlist-context'
 import { CifraClubResults } from './_components/cifra-club-results'
 import { LibraryResults } from './_components/library-results'
+import { PeopleResults } from './_components/people-results'
+import { PublicSongResults } from './_components/public-song-results'
 import { RecentHistoryResults } from './_components/recent-history-results'
 
 export function BuscarPage() {
@@ -13,6 +15,8 @@ export function BuscarPage() {
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const setlist = useSearchSetlistContext()
+  const trimmedQuery = query.trim()
+  const hasSongQuery = Boolean(trimmedQuery) && !trimmedQuery.startsWith('@')
 
   function changeQuery(nextQuery: string) {
     setQuery(nextQuery)
@@ -37,7 +41,7 @@ export function BuscarPage() {
             type="search"
             autoFocus
             aria-label="Buscar"
-            placeholder="Música, artista ou trecho"
+            placeholder="Música, artista, trecho ou @pessoa"
             autoComplete="off"
             value={query}
             onChange={event => changeQuery(event.target.value)}
@@ -64,9 +68,11 @@ export function BuscarPage() {
           </p>
         )}
       </div>
-      {!query.trim() && <RecentHistoryResults />}
-      {query.trim() && <LibraryResults query={query} setlist={setlist} />}
-      {query.trim() && <CifraClubResults query={query} setlist={setlist} />}
+      {!trimmedQuery && <RecentHistoryResults />}
+      {hasSongQuery && <LibraryResults query={query} setlist={setlist} />}
+      {!setlist && <PeopleResults query={query} />}
+      {!setlist && <PublicSongResults query={query} />}
+      {hasSongQuery && <CifraClubResults query={query} setlist={setlist} />}
     </PageContainer>
   )
 }

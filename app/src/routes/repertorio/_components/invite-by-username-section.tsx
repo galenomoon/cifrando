@@ -42,7 +42,7 @@ export function InviteByUsernameSection({ setlistId, memberIds }: InviteByUserna
           {suggestions.map(user => (
             <li key={user.userId}>
               <button type="button" onClick={() => inviteUser(user.username)} className="flex min-h-12 w-full items-center gap-3 rounded-lg px-1.5 text-left hover:bg-surface-secondary">
-                <MemberAvatar name={user.artistName} isLarge />
+                <MemberAvatar name={user.artistName} avatarUrl={user.avatarUrl} size="large" />
                 <span className="min-w-0 flex-1 truncate text-[14px]">
                   {user.artistName} <span className="text-text-faint">@{user.username}</span>
                 </span>

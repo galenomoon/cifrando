@@ -18,6 +18,8 @@ function respondWithJson(body: unknown) {
 export function mockCifraClubOnline() {
   const fetchMock = vi.fn((url: string) => {
     if (url.startsWith('/api/search/cifra-club')) return respondWithJson({ docs: [AQUARELA_SEARCH_DOC] })
+    if (url.startsWith('/api/public/users')) return respondWithJson({ users: [] })
+    if (url.startsWith('/api/public/songs')) return respondWithJson({ songs: [] })
     return respondWithJson(AQUARELA_SONG)
   })
   vi.stubGlobal('fetch', fetchMock)

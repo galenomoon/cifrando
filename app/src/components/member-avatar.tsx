@@ -1,31 +1,35 @@
+import { UserRound } from 'lucide-react'
+import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
+import { buildApiUrl } from '../services/api-origin'
+import { CirclePhoto } from './circle-photo'
+
+export type AvatarSize = 'stacked' | 'large' | 'profile'
+
 type MemberAvatarProps = {
   name: string
-  isLarge?: boolean
+  avatarUrl?: string | null
+  size?: AvatarSize
 }
 
-function computeNameHue(name: string) {
-  return [...name].reduce((sum, character) => sum + character.charCodeAt(0), 0) * 47 % 360
+const SIZE_CLASS_NAMES: Record<AvatarSize, string> = {
+  stacked: '-ml-1.5 size-[26px] border-2 border-surface first:ml-0',
+  large: 'size-[34px]',
+  profile: 'size-[72px]',
 }
 
-function extractInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(word => word[0].toUpperCase())
-    .join('')
+const ICON_SIZES: Record<AvatarSize, number> = {
+  stacked: 14,
+  large: 18,
+  profile: 34,
 }
 
-export function MemberAvatar({ name, isLarge = false }: MemberAvatarProps) {
-  const hue = computeNameHue(name)
-  const sizeClassName = isLarge ? 'size-[34px] text-[12px]' : '-ml-1.5 size-[26px] text-[10.5px] first:ml-0'
+export function MemberAvatar({ name, avatarUrl = null, size = 'stacked' }: MemberAvatarProps) {
   return (
-    <span
-      title={name}
-      className={`grid shrink-0 place-items-center rounded-full border-2 border-surface font-semibold ${sizeClassName}`}
-      style={{ background: `hsl(${hue} 45% 32%)`, color: `hsl(${hue} 70% 88%)` }}
-    >
-      {extractInitials(name)}
-    </span>
+    <CirclePhoto
+      source={avatarUrl ? buildApiUrl(avatarUrl) : null}
+      label={name}
+      sizeClassName={SIZE_CLASS_NAMES[size]}
+      fallback={<UserRound aria-hidden size={ICON_SIZES[size]} strokeWidth={ICON_STROKE_WIDTH} />}
+    />
   )
 }
