@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AppVersionLabel } from './app-version-label'
 import { useSession } from '../hooks/use-session'
 import type { AccountDialogRequest } from '../stores/account-dialog-store'
 import { closeAccountDialog } from '../stores/account-dialog-store'
@@ -37,6 +38,7 @@ export function AccountDialog({ request }: AccountDialogProps) {
     return (
       <SheetDialog title="Sua conta" onClose={closeAccountDialog}>
         <AccountPanel session={session} onSignedOut={closeAccountDialog} />
+        <AppVersionLabel />
       </SheetDialog>
     )
   }
@@ -47,6 +49,7 @@ export function AccountDialog({ request }: AccountDialogProps) {
       </div>
       {mode === 'sign-in' && <SignInForm onSignedIn={finishSignIn} />}
       {mode === 'sign-up' && <SignUpForm onSignedUp={finishSignIn} />}
+      <AppVersionLabel />
       <p className="mt-3.5 text-[12px] leading-normal text-text-faint">O que você já salvou neste aparelho sobe para a sua conta automaticamente.</p>
     </SheetDialog>
   )
