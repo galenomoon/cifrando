@@ -86,9 +86,16 @@ export type SyncRequest = {
   changes: SyncChanges
 }
 
+export type SyncAccount = {
+  username: string
+  artistName: string
+  avatarUrl: string | null
+}
+
 export type SyncResponse = {
   cursor: number
   changes: SyncChanges
+  account?: SyncAccount
 }
 
 export function createEmptySyncChanges(): SyncChanges {

@@ -35,6 +35,9 @@ describeWithDatabase('foto de perfil', () => {
     expect((await searchResponse.json()).users[0].avatarUrl).toBe(avatarUrl)
     expect((await (await readMe(buildAuthorizedRequest('/api/auth/me', token))).json()).user.avatarUrl).toBe(avatarUrl)
 
+    const sync = await runSync(token, null)
+    expect(sync.body.account).toEqual({ username: 'galeno', artistName: 'galeno', avatarUrl })
+
     const image = await requestAvatar('galeno')
     expect(image.headers.get('content-type')).toBe('image/jpeg')
     expect(Buffer.from(await image.arrayBuffer())).toEqual(JPEG_BYTES)

@@ -1,7 +1,7 @@
 import { AVATAR_SIZE_PIXELS, MAXIMUM_AVATAR_BYTES } from '@cifrando/core'
 import type { Area } from 'react-easy-crop'
 
-const JPEG_QUALITIES = [0.85, 0.7, 0.55]
+const JPEG_QUALITIES = [0.8, 0.7, 0.55]
 
 function loadImage(source: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {

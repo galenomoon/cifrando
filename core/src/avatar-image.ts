@@ -1,4 +1,4 @@
-export const AVATAR_SIZE_PIXELS = 320
+export const AVATAR_SIZE_PIXELS = 256
 export const MAXIMUM_AVATAR_BYTES = 150 * 1024
 export const AVATAR_CONTENT_TYPE = 'image/jpeg'
 

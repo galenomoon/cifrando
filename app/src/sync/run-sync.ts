@@ -1,4 +1,4 @@
-import { readSession, readSyncCursor, saveSyncCursor } from '../database/meta-repository'
+import { readSession, readSyncCursor, refreshSessionAccount, saveSyncCursor } from '../database/meta-repository'
 import { postSync } from '../services/account-api'
 import { OfflineError } from '../services/offline-error'
 import { SessionExpiredError } from '../services/session-expired-error'
@@ -24,6 +24,7 @@ export async function runSync(): Promise<SyncOutcome> {
     const response = await postSync(session.token, { cursor: await readSyncCursor(), changes })
     await applyRemoteChanges(response.changes, snapshot)
     await saveSyncCursor(response.cursor)
+    if (response.account) await refreshSessionAccount(response.account)
   } catch (error) {
     return describeSyncFailure(error)
   }

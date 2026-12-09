@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { database } from '../database/cifrando-database'
-import { readSyncCursor, saveSession } from '../database/meta-repository'
+import { readSession, readSyncCursor, saveSession } from '../database/meta-repository'
 import { listSetlistItems, updateSetlist } from '../database/setlists-repository'
 import { deleteSong } from '../database/songs-repository'
 import { installFakeSyncServer } from '../test/fake-sync-server'
@@ -139,5 +139,12 @@ describe('runSync', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     expect(await runSync()).toBe('offline')
     expect(await database.songs.where('dirty').equals(1).count()).toBe(3)
+  })
+
+  it('atualiza o nome e a foto da conta com o que o servidor manda', async () => {
+    await saveSession(SESSION)
+    installFakeSyncServer({ account: { username: 'ana', artistName: 'Ana Lima', avatarUrl: '/api/public/users/ana/avatar?v=9' } })
+    expect(await runSync()).toBe('synced')
+    expect(await readSession()).toEqual({ token: 'token-ana', user: { ...SESSION.user, artistName: 'Ana Lima', avatarUrl: '/api/public/users/ana/avatar?v=9' } })
   })
 })
