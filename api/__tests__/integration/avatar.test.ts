@@ -1,12 +1,14 @@
 import { NextRequest } from 'next/server'
 import { DELETE as removeAvatar, PUT as uploadAvatar } from '@/app/api/account/avatar/route'
 import { GET as readMe } from '@/app/api/auth/me/route'
+import { GET as readPublicSong } from '@/app/api/public/songs/[songId]/route'
+import { GET as searchPublicSongs } from '@/app/api/public/songs/route'
 import { GET as readAvatar } from '@/app/api/public/users/[username]/avatar/route'
 import { GET as searchUsers } from '@/app/api/public/users/route'
 import { prisma } from '@/lib/prisma'
 import { describeWithDatabase, resetTestDatabase } from '../support/database'
 import { buildAuthorizedRequest, buildJsonRequest } from '../support/requests'
-import { registerUser } from '../support/sync-fixtures'
+import { buildSong, registerUser, runSync } from '../support/sync-fixtures'
 
 const JPEG_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10])
 
@@ -36,6 +38,19 @@ describeWithDatabase('foto de perfil', () => {
     const image = await requestAvatar('galeno')
     expect(image.headers.get('content-type')).toBe('image/jpeg')
     expect(Buffer.from(await image.arrayBuffer())).toEqual(JPEG_BYTES)
+  })
+
+  it('cifras públicas mostram a foto de quem postou', async () => {
+    const token = await registerUser('galeno')
+    await runSync(token, null, { songs: [buildSong({ id: 'tua-excecao', origin: 'own', sourceUrl: null, title: 'Tua Exceção', isPublic: true })] })
+    const searchBeforePhoto = await searchPublicSongs(new NextRequest('http://localhost/api/public/songs?q=tua%20excecao'))
+    expect((await searchBeforePhoto.json()).songs[0].authorAvatarUrl).toBeNull()
+
+    const { avatarUrl } = await (await sendAvatar(token, JPEG_BYTES.toString('base64'))).json()
+    const search = await searchPublicSongs(new NextRequest('http://localhost/api/public/songs?q=tua%20excecao'))
+    expect((await search.json()).songs[0].authorAvatarUrl).toBe(avatarUrl)
+    const song = await readPublicSong(new NextRequest('http://localhost/api/public/songs/tua-excecao'), { params: Promise.resolve({ songId: 'tua-excecao' }) })
+    expect((await song.json()).song.authorAvatarUrl).toBe(avatarUrl)
   })
 
   it('recusa o que não é JPEG e explica por quê', async () => {

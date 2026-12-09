@@ -6,7 +6,15 @@ import { AQUARELA_SONG, AQUARELA_URL, mockCifraClubOffline, mockCifraClubOnline 
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 
-const TUA_EXCECAO_DO_GALENO = { id: 'do-galeno', title: 'Tua Exceção', artist: 'Galeno', originalKey: 'G', authorName: 'Galeno', authorUsername: 'galeno' }
+const TUA_EXCECAO_DO_GALENO = {
+  id: 'do-galeno',
+  title: 'Tua Exceção',
+  artist: 'Galeno',
+  originalKey: 'G',
+  authorName: 'Galeno',
+  authorUsername: 'galeno',
+  authorAvatarUrl: '/api/public/users/galeno/avatar?v=7',
+}
 
 function respondWithJson(body: unknown) {
   return Promise.resolve({ ok: true, status: 200, json: async () => body })
@@ -63,7 +71,9 @@ describe('Busca universal', () => {
     )
     renderAppAt('/buscar?q=tua exceçsdao galeno')
     const publicSection = (await screen.findByRole('heading', { name: 'Cifras públicas' })).closest('section')!
-    expect(await within(publicSection).findByRole('link', { name: /Tua Exceção.*@galeno/ })).toHaveAttribute('href', '/p/do-galeno')
+    const publicSong = await within(publicSection).findByRole('link', { name: /Tua Exceção.*@galeno/ })
+    expect(publicSong).toHaveAttribute('href', '/p/do-galeno')
+    expect(within(publicSong).getByRole('img', { name: 'Galeno' })).toHaveAttribute('src', '/api/public/users/galeno/avatar?v=7')
     const peopleSection = screen.getByRole('heading', { name: 'Pessoas' }).closest('section')!
     expect(await within(peopleSection).findByRole('link', { name: /3 cifras públicas/ })).toHaveAttribute('href', '/u/galeno')
   })
