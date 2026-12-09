@@ -1,5 +1,6 @@
 import { canEditSetlist } from '@cifrando/core'
 import { Eye, Play } from 'lucide-react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useRegisterTab } from '../../hooks/use-register-tab'
 import { EmptyState } from '../../components/empty-state'
@@ -10,6 +11,7 @@ import { useSetlistDetail } from '../../hooks/use-setlist-detail'
 import { requestStageFullscreen } from '../../utils/enter-stage'
 import { formatSongCount } from '../../utils/format-song-count'
 import { PeopleButton } from './_components/people-button'
+import { ReorderBar } from './_components/reorder-bar'
 import { SetlistItems } from './_components/setlist-items'
 import { SetlistTools } from './_components/setlist-tools'
 
@@ -17,6 +19,7 @@ export function RepertorioPage() {
   const { setlistId = '' } = useParams()
   const navigate = useNavigate()
   const detail = useSetlistDetail(setlistId)
+  const [isReordering, setIsReordering] = useState(false)
   useRegisterTab(detail?.setlist.name ?? null)
   if (detail === undefined) return null
   if (detail === null) return <EmptyState title="Repertório não encontrado" description="Ele pode ter sido apagado neste aparelho." />
@@ -72,7 +75,8 @@ export function RepertorioPage() {
         </p>
       )}
       {items.length === 0 && <EmptyState title="Repertório vazio" description="Toque em “+ Música” para buscar e adicionar. Cada toque adiciona no fim." />}
-      <SetlistItems items={items} members={setlist.members} canEdit={canEdit} onPlayFrom={playFrom} />
+      {canEdit && items.length > 1 && <ReorderBar isReordering={isReordering} onToggle={() => setIsReordering(current => !current)} />}
+      <SetlistItems items={items} members={setlist.members} canEdit={canEdit} isReordering={canEdit && isReordering} onPlayFrom={playFrom} />
       {items.some(item => item.transposeOverride !== null) && (
         <p className="mt-3.5 text-[12.5px] leading-normal text-text-faint">* tom definido só para este repertório. A música continua no tom salvo nela.</p>
       )}

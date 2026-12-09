@@ -15,9 +15,9 @@ export function SortableHandle({ label, attributes, listeners }: SortableHandleP
       aria-label={label}
       {...attributes}
       {...listeners}
-      className="grid h-11 w-7 shrink-0 cursor-grab touch-none place-items-center text-text-faint hover:text-text active:cursor-grabbing"
+      className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-text-muted hover:bg-surface-hover hover:text-text active:cursor-grabbing"
     >
-      <GripVertical size={16} strokeWidth={ICON_STROKE_WIDTH} />
+      <GripVertical size={20} strokeWidth={ICON_STROKE_WIDTH} />
     </button>
   )
 }
