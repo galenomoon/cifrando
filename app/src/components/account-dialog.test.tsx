@@ -33,6 +33,13 @@ describe('Conta', () => {
   beforeEach(resetDatabase)
   afterEach(() => vi.unstubAllGlobals())
 
+  it('mostra a versão do app no rodapé da conta', async () => {
+    renderAppAt('/')
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Entrar' }))[0])
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Cifrando dev · Web')).toBeInTheDocument()
+  })
+
   it('explica o campo ao sair dele', async () => {
     renderAppAt('/')
     const dialog = await openAccountDialogFromRibbon()

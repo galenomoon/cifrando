@@ -4,7 +4,14 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+function resolveAppVersion() {
+  if (process.env.APP_VERSION_NAME) return process.env.APP_VERSION_NAME
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return `web · ${process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7)}`
+  return 'dev'
+}
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(resolveAppVersion()) },
   plugins: [
     react(),
     tailwindcss(),

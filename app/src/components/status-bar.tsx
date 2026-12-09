@@ -1,6 +1,7 @@
 import { useOpenSong } from '../hooks/use-open-song'
 import { StatusBarSongControls } from './status-bar-song-controls'
 import { SyncIndicator } from './sync-indicator'
+import { describeAppVersion } from '../utils/describe-app-version'
 
 export function StatusBar() {
   const openSong = useOpenSong()
@@ -10,6 +11,7 @@ export function StatusBar() {
       <span className="flex-1" />
       {openSong && <StatusBarSongControls song={openSong} />}
       <span className="ml-2">⌘K buscar</span>
+      <span className="ml-3 font-mono text-[10.5px] opacity-70" title={describeAppVersion()}>{__APP_VERSION__}</span>
     </footer>
   )
 }

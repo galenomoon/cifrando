@@ -161,6 +161,7 @@ jobs:
     runs-on: macos-15
     env:
       VITE_API_ORIGIN: ${{ vars.API_ORIGIN }}
+      APP_VERSION_NAME: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
