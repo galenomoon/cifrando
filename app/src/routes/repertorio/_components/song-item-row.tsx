@@ -4,6 +4,7 @@ import { Play, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../../../constants/navigation-items'
 import { removeSetlistItem } from '../../../database/setlists-repository'
+import { useSongMenuTrigger } from '../../../hooks/use-song-menu-trigger'
 import type { SetlistDetailItem } from '../../../database/setlist-detail'
 import { ItemNoteField } from './item-note-field'
 import { ShowKeyStepper } from './show-key-stepper'
@@ -19,6 +20,7 @@ type SongItemRowProps = {
 export function SongItemRow({ item, canEdit, addedByName, onPlayFromHere }: SongItemRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id, disabled: !canEdit })
   const title = item.song?.title ?? 'Música removida'
+  const songMenuTrigger = useSongMenuTrigger(item.song?.id ?? '')
   return (
     <li
       ref={setNodeRef}
@@ -29,7 +31,7 @@ export function SongItemRow({ item, canEdit, addedByName, onPlayFromHere }: Song
       {!canEdit && <span className="w-7" />}
       <span className="w-5 text-right font-mono text-[12px] text-text-faint">{item.songNumber}</span>
       <div className="min-w-0 flex-1 py-1">
-        <Link to={`/repertorios/${item.setlistId}/musica/${item.id}`} className="block truncate text-[15px] font-medium hover:underline">
+        <Link to={`/repertorios/${item.setlistId}/musica/${item.id}`} {...songMenuTrigger} className="block truncate [-webkit-touch-callout:none] text-[15px] font-medium hover:underline">
           {title}
         </Link>
         <span className="block truncate text-[12.5px] text-text-faint">{item.song?.artist}</span>

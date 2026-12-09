@@ -6,6 +6,7 @@ import { AccountDialogHost } from './account-dialog-host'
 import { BottomTabs } from './bottom-tabs'
 import { Ribbon } from './ribbon'
 import { Sidebar } from './sidebar'
+import { SongMenuHost } from './song-menu-host'
 import { SongInspector } from './song-inspector'
 import { StatusBar } from './status-bar'
 import { TabBar } from './tab-bar'
@@ -31,6 +32,7 @@ export function AppShell() {
       <BottomTabs />
       <ToastViewport />
       <AccountDialogHost />
+      <SongMenuHost />
     </div>
   )
 }

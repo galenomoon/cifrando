@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router'
+import { useSongMenuTrigger } from '../hooks/use-song-menu-trigger'
 
 type SidebarSongLinkProps = {
   songId: string
@@ -14,8 +15,9 @@ function composeSidebarSongLinkClassName({ isActive }: { isActive: boolean }) {
 }
 
 export function SidebarSongLink({ songId, title, musicalKey, isOwnVersion }: SidebarSongLinkProps) {
+  const songMenuTrigger = useSongMenuTrigger(songId)
   return (
-    <NavLink to={`/musica/${songId}`} className={composeSidebarSongLinkClassName}>
+    <NavLink to={`/musica/${songId}`} {...songMenuTrigger} className={composeSidebarSongLinkClassName}>
       <span className="min-w-0 flex-1 truncate">
         {title}
         {isOwnVersion && <span className="text-text-faint"> · minha</span>}

@@ -1,17 +1,11 @@
 import { Globe, Link } from 'lucide-react'
 import { ICON_STROKE_WIDTH } from '../../../constants/navigation-items'
 import { setSongPublic } from '../../../database/studio-repository'
-import { showToast } from '../../../stores/toast-store'
+import { copyPublicSongLink } from '../../../utils/copy-public-song-link'
 
 type PublicToggleProps = {
   songId: string
   isPublic: boolean
-}
-
-async function copyPublicLink(songId: string) {
-  const link = `${window.location.origin}/p/${songId}`
-  await navigator.clipboard?.writeText(link).catch(() => undefined)
-  showToast('Link público copiado')
 }
 
 export function PublicToggle({ songId, isPublic }: PublicToggleProps) {
@@ -27,7 +21,7 @@ export function PublicToggle({ songId, isPublic }: PublicToggleProps) {
         {isPublic ? 'Pública' : 'Privada'}
       </button>
       {isPublic && (
-        <button type="button" aria-label="Copiar link público" title="Copiar link público" onClick={() => copyPublicLink(songId)} className="grid size-9 place-items-center rounded-lg text-text-muted hover:bg-surface-hover hover:text-text">
+        <button type="button" aria-label="Copiar link público" title="Copiar link público" onClick={() => copyPublicSongLink(songId)} className="grid size-9 place-items-center rounded-lg text-text-muted hover:bg-surface-hover hover:text-text">
           <Link size={15} strokeWidth={ICON_STROKE_WIDTH} />
         </button>
       )}
