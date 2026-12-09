@@ -16,7 +16,7 @@ export function TabBarItem({ tab, isActive, onClose }: TabBarItemProps) {
       <Link to={tab.path} aria-current={isActive ? 'page' : undefined} className="truncate">
         {tab.title}
       </Link>
-      <button type="button" aria-label={`Fechar aba ${tab.title}`} onClick={onClose} className="grid size-5 place-items-center rounded opacity-60 hover:bg-surface-hover hover:opacity-100">
+      <button type="button" aria-label={`Fechar aba ${tab.title}`} title="Fechar aba (Ctrl+W)" onClick={onClose} className="grid size-5 place-items-center rounded opacity-60 hover:bg-surface-hover hover:opacity-100">
         <X size={13} strokeWidth={ICON_STROKE_WIDTH} />
       </button>
     </div>

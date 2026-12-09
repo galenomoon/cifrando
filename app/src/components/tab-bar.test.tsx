@@ -44,6 +44,19 @@ describe('Abas', () => {
     expect(within(tabs).queryByRole('link', { name: 'Bar do Zé' })).not.toBeInTheDocument()
   })
 
+  it('Cmd/Ctrl+W fecha a aba ativa e leva à vizinha', async () => {
+    const { songs } = await seedShow()
+    const router = renderAppAt(`/musica/${songs[0].id}`)
+    const tabs = await screen.findByRole('navigation', { name: 'Abas abertas' })
+    await router.navigate(`/musica/${songs[1].id}`)
+    expect(await within(tabs).findByRole('link', { name: 'Segunda' })).toHaveAttribute('aria-current', 'page')
+    await userEvent.keyboard('{Control>}w{/Control}')
+    await expect.poll(() => router.state.location.pathname).toBe(`/musica/${songs[0].id}`)
+    expect(within(tabs).queryByRole('link', { name: 'Segunda' })).not.toBeInTheDocument()
+    await userEvent.keyboard('{Meta>}w{/Meta}')
+    await expect.poll(() => router.state.location.pathname).toBe('/')
+  })
+
   it('abrir a mesma música de novo não duplica a aba', async () => {
     const { songs } = await seedShow()
     const router = renderAppAt(`/musica/${songs[0].id}`)
