@@ -1,3 +1,4 @@
+import { buildAvatarPath } from '@/lib/avatar-path'
 import { prisma } from '@/lib/prisma'
 
 const MINIMUM_WORD_SIMILARITY = 0.4
@@ -10,10 +11,15 @@ export type PublicSongSearchResult = {
   originalKey: string
   authorName: string
   authorUsername: string
+  authorAvatarUrl: string | null
 }
 
-export function searchPublicSongs(tokens: string[]) {
-  return prisma.$queryRaw<PublicSongSearchResult[]>`
+type PublicSongSearchRow = Omit<PublicSongSearchResult, 'authorAvatarUrl'> & {
+  authorAvatarUpdatedAt: Date | null
+}
+
+export async function searchPublicSongs(tokens: string[]): Promise<PublicSongSearchResult[]> {
+  const rows = await prisma.$queryRaw<PublicSongSearchRow[]>`
     WITH candidates AS (
       SELECT
         song.id,
@@ -22,11 +28,13 @@ export function searchPublicSongs(tokens: string[]) {
         song."originalKey",
         author."artistName" AS "authorName",
         author.username AS "authorUsername",
+        avatar."updatedAt" AS "authorAvatarUpdatedAt",
         lower(unaccent(song.title || ' ' || song.artist)) AS song_text,
         lower(unaccent(author.username || ' ' || author."artistName")) AS author_text,
         lower(unaccent(coalesce(song.content, ''))) AS lyrics_text
       FROM "LibrarySong" song
       JOIN "User" author ON author.id = song."userId"
+      LEFT JOIN "UserAvatar" avatar ON avatar."userId" = author.id
       WHERE song.origin = 'own' AND song."isPublic" AND song."deletedAt" IS NULL
     ),
     token_matches AS (
@@ -43,10 +51,14 @@ export function searchPublicSongs(tokens: string[]) {
       GROUP BY id
       HAVING min(similarity) >= ${MINIMUM_WORD_SIMILARITY}
     )
-    SELECT candidates.id, candidates.title, candidates.artist, candidates."originalKey", candidates."authorName", candidates."authorUsername"
+    SELECT candidates.id, candidates.title, candidates.artist, candidates."originalKey", candidates."authorName", candidates."authorUsername", candidates."authorAvatarUpdatedAt"
     FROM ranked
     JOIN candidates ON candidates.id = ranked.id
     ORDER BY ranked.score DESC, candidates.title ASC
     LIMIT ${MAXIMUM_RESULTS}
   `
+  return rows.map(({ authorAvatarUpdatedAt, ...song }) => ({
+    ...song,
+    authorAvatarUrl: buildAvatarPath({ username: song.authorUsername, avatar: authorAvatarUpdatedAt ? { updatedAt: authorAvatarUpdatedAt } : null }),
+  }))
 }

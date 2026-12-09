@@ -18,6 +18,7 @@ export type PublicProfileSong = {
 export type PublicSongSearchResult = PublicProfileSong & {
   authorName: string
   authorUsername: string
+  authorAvatarUrl: string | null
 }
 
 export type PublicProfile = {

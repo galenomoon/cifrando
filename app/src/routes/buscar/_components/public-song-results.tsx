@@ -15,7 +15,15 @@ export function PublicSongResults({ query }: PublicSongResultsProps) {
       offlineMessage="Sem conexão para buscar cifras públicas."
       errorMessage="O servidor não respondeu. Tente de novo em instantes."
       renderResult={song => (
-        <PublicSongRow key={song.id} songId={song.id} title={song.title} subtitle={`${song.artist} · cifra de ${song.authorName} (@${song.authorUsername})`} musicalKey={song.originalKey} />
+        <PublicSongRow
+          key={song.id}
+          songId={song.id}
+          title={song.title}
+          subtitle={`${song.artist} · cifra de ${song.authorName} (@${song.authorUsername})`}
+          musicalKey={song.originalKey}
+          authorName={song.authorName}
+          authorAvatarUrl={song.authorAvatarUrl}
+        />
       )}
     />
   )

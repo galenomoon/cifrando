@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router'
+import { MemberAvatar } from '../../components/member-avatar'
 import { PageContainer } from '../../components/page-container'
 import { PublicResourceFailure } from '../../components/public-resource-failure'
 import { SongSheet } from '../../components/song-viewer/song-sheet'
@@ -28,7 +29,8 @@ export function PublicaPage() {
         <h1 className="text-[26px] font-semibold tracking-tight md:text-[28px]">{song.title}</h1>
         <p className="mt-1 text-[13.5px] text-text-faint">
           {song.artist} · composição de{' '}
-          <Link to={buildProfilePath(song.authorUsername)} className="text-text-muted hover:text-accent">
+          <Link to={buildProfilePath(song.authorUsername)} className="inline-flex items-center gap-1.5 align-middle text-text-muted hover:text-accent">
+            <MemberAvatar name={song.authorName} avatarUrl={song.authorAvatarUrl} size="inline" />
             {song.authorName} (@{song.authorUsername})
           </Link>{' '}
           · tom {song.originalKey}

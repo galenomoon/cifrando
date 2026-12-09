@@ -39,7 +39,15 @@ export function PerfilPage() {
       <ProfileLinksRow links={profile.links} />
       {profile.songs.length === 0 && <EmptyState title="Nenhuma cifra pública" description={`${profile.artistName} ainda não publicou composições.`} />}
       {profile.songs.map(song => (
-        <PublicSongRow key={song.id} songId={song.id} title={song.title} subtitle={song.artist} musicalKey={song.originalKey} />
+        <PublicSongRow
+          key={song.id}
+          songId={song.id}
+          title={song.title}
+          subtitle={song.artist}
+          musicalKey={song.originalKey}
+          authorName={profile.artistName}
+          authorAvatarUrl={profile.avatarUrl}
+        />
       ))}
     </PageContainer>
   )

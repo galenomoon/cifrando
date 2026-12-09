@@ -8,6 +8,7 @@ export type PublicSong = {
   content: string
   authorName: string
   authorUsername: string
+  authorAvatarUrl: string | null
 }
 
 export async function fetchPublicSong(songId: string): Promise<PublicSong | null> {

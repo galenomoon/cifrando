@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderAppAt } from '../../test/render-app-at'
 
@@ -16,7 +16,10 @@ describe('Perfil público', () => {
     expect(screen.getByText('@galeno · 1 cifra pública')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Tua Exceção/ })).toHaveAttribute('href', '/p/do-galeno')
     expect(screen.queryByRole('button', { name: /Salvar/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Galeno' })).toHaveAttribute('src', '/api/public/users/galeno/avatar?v=1')
+    const photos = screen.getAllByRole('img', { name: 'Galeno' })
+    expect(photos).toHaveLength(2)
+    photos.forEach(photo => expect(photo).toHaveAttribute('src', '/api/public/users/galeno/avatar?v=1'))
+    expect(within(screen.getByRole('link', { name: /Tua Exceção/ })).getByRole('img', { name: 'Galeno' })).toBeInTheDocument()
     const instagram = screen.getByRole('link', { name: 'Instagram' })
     expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/galeno')
     expect(instagram).toHaveAttribute('rel', 'noopener noreferrer nofollow')
