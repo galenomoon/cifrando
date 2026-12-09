@@ -44,7 +44,7 @@ export function Sidebar() {
         <SidebarGroup title="Biblioteca" count={songs?.length}>
           {songs?.length === 0 && <p className="px-3.5 py-1 text-[13px] text-text-faint">Nada salvo ainda.</p>}
           {songs?.map(song => (
-            <SidebarSongLink key={song.id} songId={song.id} title={song.title} musicalKey={song.playingKey} isOwnVersion={song.origin === 'fork'} />
+            <SidebarSongLink key={song.id} songId={song.id} title={song.title} isPublic={song.isPublic} isOwnVersion={song.origin === 'fork'} />
           ))}
         </SidebarGroup>
         <SidebarGroup title="Repertórios" count={setlists?.length}>

@@ -1,8 +1,11 @@
+import { DEFAULT_LIBRARY_SORT_MODE, isLibrarySortMode } from '@cifrando/core'
+import type { LibrarySortMode } from '@cifrando/core'
 import type { AccountSession } from '../services/account-session'
 import { database } from './cifrando-database'
 
 const SESSION_KEY = 'session'
 const SYNC_CURSOR_KEY = 'syncCursor'
+const LIBRARY_SORT_KEY = 'librarySort'
 
 export async function readSession(): Promise<AccountSession | null> {
   const entry = await database.meta.get(SESSION_KEY)
@@ -24,6 +27,15 @@ export async function readSyncCursor(): Promise<number | null> {
 
 export function saveSyncCursor(cursor: number) {
   return database.meta.put({ key: SYNC_CURSOR_KEY, value: cursor })
+}
+
+export async function readLibrarySortMode(): Promise<LibrarySortMode> {
+  const entry = await database.meta.get(LIBRARY_SORT_KEY)
+  return isLibrarySortMode(entry?.value) ? entry.value : DEFAULT_LIBRARY_SORT_MODE
+}
+
+export function saveLibrarySortMode(mode: LibrarySortMode) {
+  return database.meta.put({ key: LIBRARY_SORT_KEY, value: mode })
 }
 
 export async function countPendingChanges() {

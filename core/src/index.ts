@@ -29,3 +29,7 @@ export type { FieldErrors, LoginInput, RegistrationInput } from './account-valid
 export { PROFILE_LINK_PLATFORMS, buildPublicProfileLinks, describeProfileLinkPlatform, isProfileLinkPlatform, parseProfileLink, parseProfileLinkList } from './profile-links'
 export type { ProfileLink, ProfileLinkParseResult, ProfileLinkPlatform, PublicProfileLink } from './profile-links'
 export { formatAppVersion, isNewerBuild, readBuildNumberFromReleaseTag, readBuildNumberFromVersion } from './app-release'
+export { DEFAULT_LIBRARY_SORT_MODE, LIBRARY_SORT_MODES, isLibrarySortMode, sortLibrarySongs } from './library-sort'
+export type { LibrarySortMode } from './library-sort'
+export { LIBRARY_VISIBILITY_FILTERS, filterLibrarySongsByVisibility, isLibraryVisibilityFilter, readSongVisibility } from './library-visibility'
+export type { LibraryVisibilityFilter, SongVisibility } from './library-visibility'

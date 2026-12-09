@@ -1,10 +1,11 @@
 import { NavLink } from 'react-router'
 import { useSongMenuTrigger } from '../hooks/use-song-menu-trigger'
+import { SongVisibilityIcon } from './song-visibility-icon'
 
 type SidebarSongLinkProps = {
   songId: string
   title: string
-  musicalKey: string
+  isPublic: boolean
   isOwnVersion: boolean
 }
 
@@ -14,7 +15,7 @@ function composeSidebarSongLinkClassName({ isActive }: { isActive: boolean }) {
   return `${base} text-text-muted hover:bg-surface-hover hover:text-text`
 }
 
-export function SidebarSongLink({ songId, title, musicalKey, isOwnVersion }: SidebarSongLinkProps) {
+export function SidebarSongLink({ songId, title, isPublic, isOwnVersion }: SidebarSongLinkProps) {
   const songMenuTrigger = useSongMenuTrigger(songId)
   return (
     <NavLink to={`/musica/${songId}`} {...songMenuTrigger} className={composeSidebarSongLinkClassName}>
@@ -22,7 +23,7 @@ export function SidebarSongLink({ songId, title, musicalKey, isOwnVersion }: Sid
         {title}
         {isOwnVersion && <span className="text-text-faint"> · minha</span>}
       </span>
-      <span className="font-mono text-[11px] font-semibold text-text-faint">{musicalKey}</span>
+      <SongVisibilityIcon isPublic={isPublic} />
     </NavLink>
   )
 }
