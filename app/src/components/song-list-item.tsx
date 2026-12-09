@@ -1,17 +1,16 @@
 import { Link } from 'react-router'
 import { useSongMenuTrigger } from '../hooks/use-song-menu-trigger'
-import { KeyPill } from './key-pill'
 import { SongThumb } from './song-thumb'
+import { SongVisibilityIcon } from './song-visibility-icon'
 
 type SongListItemProps = {
   songId: string
   title: string
   subtitle: string
-  musicalKey?: string
-  isTransposed?: boolean
+  isPublic: boolean
 }
 
-export function SongListItem({ songId, title, subtitle, musicalKey = '', isTransposed = false }: SongListItemProps) {
+export function SongListItem({ songId, title, subtitle, isPublic }: SongListItemProps) {
   const songMenuTrigger = useSongMenuTrigger(songId)
   return (
     <Link
@@ -24,7 +23,7 @@ export function SongListItem({ songId, title, subtitle, musicalKey = '', isTrans
         <span className="block truncate text-[15px] font-medium">{title}</span>
         <span className="block truncate text-[12.5px] text-text-faint">{subtitle}</span>
       </span>
-      <KeyPill musicalKey={musicalKey} isTransposed={isTransposed} />
+      <SongVisibilityIcon isPublic={isPublic} />
     </Link>
   )
 }
