@@ -1,5 +1,6 @@
 import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import type { DragEndEvent } from '@dnd-kit/core'
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { SyncSetlistMember } from '@cifrando/core'
 import { moveSetlistItem } from '../../../database/setlists-repository'
@@ -11,17 +12,16 @@ type SetlistItemsProps = {
   items: SetlistDetailItem[]
   members: SyncSetlistMember[]
   canEdit: boolean
+  isReordering: boolean
   onPlayFrom: (itemIndex: number) => void
 }
 
-const TOUCH_HOLD_DELAY_MS = 180
-
-export function SetlistItems({ items, members, canEdit, onPlayFrom }: SetlistItemsProps) {
+export function SetlistItems({ items, members, canEdit, isReordering, onPlayFrom }: SetlistItemsProps) {
   const firstNameByUserId = new Map(members.map(member => [member.userId, member.artistName.split(' ')[0]]))
   const isShared = members.length > 1
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: TOUCH_HOLD_DELAY_MS, tolerance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
@@ -32,13 +32,13 @@ export function SetlistItems({ items, members, canEdit, onPlayFrom }: SetlistIte
   }
 
   return (
-    <DndContext sensors={canEdit ? sensors : undefined} collisionDetection={closestCenter} onDragEnd={moveDroppedItem}>
+    <DndContext sensors={isReordering ? sensors : undefined} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragEnd={moveDroppedItem}>
       <SortableContext items={items.map(item => item.id)} strategy={verticalListSortingStrategy}>
-        <ol className="mt-1.5 flex flex-col">
+        <ol aria-label={isReordering ? 'Músicas do repertório, organizando' : 'Músicas do repertório'} className="mt-1.5 flex flex-col">
           {items.map((item, index) => {
-            if (item.kind === 'break') return <BreakItemRow key={item.id} item={item} canEdit={canEdit} />
+            if (item.kind === 'break') return <BreakItemRow key={item.id} item={item} canEdit={canEdit} isReordering={isReordering} />
             const addedByName = isShared && item.addedById ? (firstNameByUserId.get(item.addedById) ?? null) : null
-            return <SongItemRow key={item.id} item={item} canEdit={canEdit} addedByName={addedByName} onPlayFromHere={() => onPlayFrom(index)} />
+            return <SongItemRow key={item.id} item={item} canEdit={canEdit} isReordering={isReordering} addedByName={addedByName} onPlayFromHere={() => onPlayFrom(index)} />
           })}
         </ol>
       </SortableContext>

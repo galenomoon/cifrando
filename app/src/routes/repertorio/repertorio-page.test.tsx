@@ -42,8 +42,24 @@ describe('Repertório', () => {
     renderAppAt(`/repertorios/${setlist.id}`)
     await userEvent.click(await screen.findByRole('button', { name: 'Divisória' }))
     await expect.poll(async () => (await listSetlistItems(setlist.id)).at(-1)?.label).toBe('Set 3')
+    expect(screen.queryByRole('button', { name: 'Tirar Primeira do repertório' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Organizar' }))
     await userEvent.click(screen.getByRole('button', { name: 'Tirar Primeira do repertório' }))
     await expect.poll(async () => (await listSetlistItems(setlist.id)).length).toBe(4)
+  })
+
+  it('só reordena no modo Organizar, e Concluir volta ao normal', async () => {
+    const { setlist } = await seedShow()
+    renderAppAt(`/repertorios/${setlist.id}`)
+    await screen.findByRole('link', { name: 'Primeira' })
+    expect(screen.queryByRole('button', { name: 'Mover Primeira' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Organizar' }))
+    expect(screen.queryByRole('link', { name: 'Primeira' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mover Primeira' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tirar Primeira do repertório' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Concluir' }))
+    expect(await screen.findByRole('link', { name: 'Primeira' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mover Primeira' })).not.toBeInTheDocument()
   })
 
   it('adiciona pela busca no contexto do repertório', async () => {
