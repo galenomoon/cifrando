@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-export const NATIVE_APP_ORIGINS = ['https://localhost', 'capacitor://localhost']
+export const NATIVE_APP_ORIGINS = ['https://localhost', 'capacitor://localhost', 'tauri://localhost', 'http://tauri.localhost']
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',

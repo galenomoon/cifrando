@@ -1,0 +1,19 @@
+[package]
+name = "cifrando-desktop"
+version = "1.0.0"
+edition = "2024"
+
+[lib]
+name = "cifrando_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
