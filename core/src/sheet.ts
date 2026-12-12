@@ -1,8 +1,10 @@
 import { CHORD_TOKEN_RE } from './chord-token'
 import { classifyLine } from './classify-line'
+import { parseSectionHeader } from './section-header'
 
 export type SheetSection = {
   name: string
+  bar: number | null
   blockIndex: number
 }
 
@@ -33,8 +35,9 @@ export function splitSheetIntoBlocks(content: string): string[][] {
 
 export function listSections(content: string): SheetSection[] {
   return splitSheetIntoBlocks(content).flatMap((block, blockIndex) => {
-    if (classifyLine(block[0]) !== 'section') return []
-    return [{ name: block[0].trim().slice(1, -1), blockIndex }]
+    const header = parseSectionHeader(block[0])
+    if (!header) return []
+    return [{ ...header, blockIndex }]
   })
 }
 
@@ -50,11 +53,11 @@ export function listSectionSnippets(content: string): SectionSnippet[] {
   const snippets = new Map<string, string[]>()
   let currentLines: string[] | null = null
   for (const line of splitLines(content)) {
-    const header = line.trim()
-    const isSection = classifyLine(line) === 'section'
-    if (isSection) currentLines = snippets.has(header) ? null : [header]
-    if (isSection && currentLines) snippets.set(header, currentLines)
-    if (!isSection && currentLines) currentLines.push(line)
+    const section = parseSectionHeader(line)
+    const header = section ? `[${section.name}]` : ''
+    if (section) currentLines = snippets.has(header) ? null : [header]
+    if (section && currentLines) snippets.set(header, currentLines)
+    if (!section && currentLines) currentLines.push(line)
   }
   return [...snippets].map(([header, lines]) => ({ header, snippet: lines.join('\n').trimEnd() }))
 }

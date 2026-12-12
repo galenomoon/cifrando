@@ -1,5 +1,7 @@
 import { classifyLine } from './classify-line'
 import type { LineType } from './classify-line'
+import { parseSectionHeader } from './section-header'
+import type { SectionHeader } from './section-header'
 import { simplifyChord } from './simplify-chord'
 import { mapChordLine, transposeChord } from './transpose'
 
@@ -12,6 +14,7 @@ export type RenderLineOptions = {
 export type RenderedLine = {
   type: LineType
   text: string
+  bar?: number
 }
 
 export function renderChord(chord: string, options: RenderLineOptions): string {
@@ -31,6 +34,12 @@ export function renderSheetLine(line: string, options: RenderLineOptions): Rende
   const type = classifyLine(line)
   if (type === 'chord') return { type, text: mapChordLine(line, chord => renderChord(chord, options)) }
   if (type === 'chord-annotation') return { type, text: renderChordAnnotation(line, options) }
-  if (type === 'section') return { type, text: line.trim().slice(1, -1) }
+  if (type === 'section') return renderSectionLine(line)
   return { type, text: line }
+}
+
+function renderSectionLine(line: string): RenderedLine {
+  const { name, bar } = parseSectionHeader(line) as SectionHeader
+  if (bar === null) return { type: 'section', text: name }
+  return { type: 'section', text: name, bar }
 }

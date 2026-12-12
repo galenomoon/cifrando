@@ -61,8 +61,10 @@ describe('Foto de perfil', () => {
     const [, init] = fetchMock.mock.calls.find(([url]) => url.includes('/api/account/avatar'))!
     expect(init).toMatchObject({ method: 'PUT', body: JSON.stringify({ image: '/9j/AAAA' }) })
     expect(await within(dialog).findByRole('img', { name: 'Galeno' })).toHaveAttribute('src', AVATAR_URL)
-    const accountButtons = screen.getAllByRole('button', { name: 'Conta de Galeno' })
-    accountButtons.forEach(button => expect(within(button).getByRole('img', { name: 'Galeno' })).toHaveAttribute('src', AVATAR_URL))
+    await waitFor(() => {
+      const accountButtons = screen.getAllByRole('button', { name: 'Conta de Galeno' })
+      accountButtons.forEach(button => expect(within(button).getByRole('img', { name: 'Galeno' })).toHaveAttribute('src', AVATAR_URL))
+    })
   })
 
   it('explica quando o arquivo não é imagem', async () => {

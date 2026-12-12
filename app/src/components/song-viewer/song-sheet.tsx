@@ -11,10 +11,11 @@ type SongSheetProps = {
   renderOptions: RenderLineOptions
   fontSize: number
   columns: ColumnMode
+  activeBlockIndex?: number | null
   onChordSelect: (chord: string, element: HTMLElement) => void
 }
 
-export function SongSheet({ content, renderOptions, fontSize, columns, onChordSelect }: SongSheetProps) {
+export function SongSheet({ content, renderOptions, fontSize, columns, activeBlockIndex = null, onChordSelect }: SongSheetProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const blocks = useMemo(() => splitSheetIntoBlocks(content), [content])
   const longestLineLength = useMemo(() => findLongestLineLength(content), [content])
@@ -28,7 +29,12 @@ export function SongSheet({ content, renderOptions, fontSize, columns, onChordSe
         style={{ fontSize: layout.fontSize, columnCount: layout.columnCount }}
       >
         {blocks.map((block, blockIndex) => (
-          <div key={blockIndex} id={buildSheetBlockId(blockIndex)} className="mb-[1.1em] scroll-mt-40 break-inside-avoid">
+          <div
+            key={blockIndex}
+            id={buildSheetBlockId(blockIndex)}
+            aria-current={blockIndex === activeBlockIndex ? 'step' : undefined}
+            className={`-mx-3 mb-[1.1em] scroll-mt-40 break-inside-avoid rounded-lg border-l-2 px-3 transition-colors duration-300 ${blockIndex === activeBlockIndex ? 'border-accent bg-accent/10' : 'border-transparent'}`}
+          >
             {block.map((line, lineIndex) => (
               <SheetLine key={lineIndex} line={renderSheetLine(line, renderOptions)} onChordSelect={onChordSelect} />
             ))}

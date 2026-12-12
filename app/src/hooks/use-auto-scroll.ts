@@ -11,5 +11,5 @@ export function useAutoScroll(anchorRef: RefObject<HTMLElement | null>, speed: n
   const stopAutoScroll = useCallback(() => setIsScrolling(false), [])
   useScrollAnimation(() => findScrollContainer(anchorRef.current), isScrolling, speed, stopAutoScroll)
   const toggleAutoScroll = useCallback(() => setIsScrolling(current => !current), [])
-  return { isScrolling, toggleAutoScroll }
+  return { isScrolling, toggleAutoScroll, setAutoScroll: setIsScrolling }
 }

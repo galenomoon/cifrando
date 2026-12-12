@@ -34,14 +34,18 @@ describe('splitSheetIntoBlocks', () => {
 describe('listSections', () => {
   it('lista as seções com o índice do bloco', () => {
     expect(listSections(SHEET)).toEqual([
-      { name: 'Intro', blockIndex: 0 },
-      { name: 'Verso', blockIndex: 1 },
-      { name: 'Refrão', blockIndex: 2 },
+      { name: 'Intro', bar: null, blockIndex: 0 },
+      { name: 'Verso', bar: null, blockIndex: 1 },
+      { name: 'Refrão', bar: null, blockIndex: 2 },
     ])
   })
 
   it('ignora blocos sem seção', () => {
-    expect(listSections('Am  G\nletra\n\n[Final]\nC')).toEqual([{ name: 'Final', blockIndex: 1 }])
+    expect(listSections('Am  G\nletra\n\n[Final]\nC')).toEqual([{ name: 'Final', bar: null, blockIndex: 1 }])
+  })
+
+  it('inclui o compasso marcado na seção', () => {
+    expect(listSections('[Refrão] @33\nC')).toEqual([{ name: 'Refrão', bar: 33, blockIndex: 0 }])
   })
 })
 
@@ -65,6 +69,10 @@ describe('listSectionSnippets', () => {
       { header: '[Refrão]', snippet: '[Refrão]\nC' },
       { header: '[Verso]', snippet: '[Verso]\nD' },
     ])
+  })
+
+  it('cola a seção sem o compasso, que muda a cada repetição', () => {
+    expect(listSectionSnippets('[Refrão] @9\nC\n\n[Refrão] @33\nD')).toEqual([{ header: '[Refrão]', snippet: '[Refrão]\nC' }])
   })
 
   it('ignora o que vem antes da primeira seção', () => {
