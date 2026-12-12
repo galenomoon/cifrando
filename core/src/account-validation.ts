@@ -5,6 +5,13 @@ export type RegistrationInput = {
   password: string
 }
 
+export type AccountProfileInput = Omit<RegistrationInput, 'password'>
+
+export type PasswordChangeInput = {
+  currentPassword: string
+  newPassword: string
+}
+
 export type LoginInput = {
   email: string
   password: string
@@ -54,12 +61,25 @@ function removeEmptyErrors<Field extends string>(errors: Record<Field, string | 
   return Object.fromEntries(Object.entries(errors).filter(([, message]) => message !== undefined)) as FieldErrors<Field>
 }
 
-export function validateRegistration(input: RegistrationInput): FieldErrors<keyof RegistrationInput> {
+export function validateAccountProfile(input: AccountProfileInput): FieldErrors<keyof AccountProfileInput> {
   return removeEmptyErrors({
     email: validateEmail(input.email),
     username: validateUsername(input.username),
     artistName: validateArtistName(input.artistName),
-    password: validateNewPassword(input.password),
+  })
+}
+
+export function validateRegistration(input: RegistrationInput): FieldErrors<keyof RegistrationInput> {
+  return {
+    ...validateAccountProfile(input),
+    ...removeEmptyErrors({ password: validateNewPassword(input.password) }),
+  }
+}
+
+export function validatePasswordChange(input: PasswordChangeInput): FieldErrors<keyof PasswordChangeInput> {
+  return removeEmptyErrors({
+    currentPassword: input.currentPassword ? undefined : 'Informe a senha atual para confirmar que é você',
+    newPassword: validateNewPassword(input.newPassword),
   })
 }
 

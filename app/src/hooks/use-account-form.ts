@@ -10,15 +10,18 @@ type AccountFormOptions<Values extends Record<string, string>> = {
   validate: (values: Values) => FieldErrors<Extract<keyof Values, string>>
   submit: (values: Values) => Promise<unknown>
   onSuccess: () => void
+  offlineMessage?: string
 }
 
-function describeSubmitFailure(error: unknown) {
-  if (error instanceof OfflineError) return 'Sem conexão. Conecte-se para entrar; o que está no aparelho continua aqui.'
+const DEFAULT_OFFLINE_MESSAGE = 'Sem conexão. Conecte-se para entrar; o que está no aparelho continua aqui.'
+
+function describeSubmitFailure(error: unknown, offlineMessage: string) {
+  if (error instanceof OfflineError) return offlineMessage
   if (error instanceof AccountRequestError) return error.message
   return 'Não deu para completar agora. Tente de novo em instantes.'
 }
 
-export function useAccountForm<Values extends Record<string, string>>({ initialValues, validate, submit, onSuccess }: AccountFormOptions<Values>) {
+export function useAccountForm<Values extends Record<string, string>>({ initialValues, validate, submit, onSuccess, offlineMessage = DEFAULT_OFFLINE_MESSAGE }: AccountFormOptions<Values>) {
   const [values, setValues] = useState(initialValues)
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set())
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
@@ -55,7 +58,7 @@ export function useAccountForm<Values extends Record<string, string>>({ initialV
     } catch (error) {
       const fieldErrors = error instanceof AccountRequestError ? error.fieldErrors : {}
       setServerErrors(fieldErrors)
-      if (Object.keys(fieldErrors).length === 0) setFormError(describeSubmitFailure(error))
+      if (Object.keys(fieldErrors).length === 0) setFormError(describeSubmitFailure(error, offlineMessage))
     }
     setIsSubmitting(false)
   }

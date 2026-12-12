@@ -29,9 +29,8 @@ function readSentLinks(fetchMock: ReturnType<typeof stubLinksApi>) {
 }
 
 async function openAccount() {
-  renderAppAt('/')
-  await userEvent.click((await screen.findAllByRole('button', { name: 'Conta de Galeno' }))[0])
-  return screen.findByRole('dialog', { name: 'Sua conta' })
+  renderAppAt('/ajustes')
+  return screen.findByRole('region', { name: 'Links do perfil' })
 }
 
 describe('Links do perfil', () => {

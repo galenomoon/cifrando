@@ -4,6 +4,7 @@ import { SongSheet } from '../../../components/song-viewer/song-sheet'
 import { FONT_SIZE_RANGE } from '../../../constants/default-preference'
 import type { StageEntry } from '../../../database/stage-setlist'
 import type { LibrarySong } from '../../../database/library-song'
+import { useDisplayedContent } from '../../../hooks/use-displayed-content'
 import { useScrollAnimation } from '../../../hooks/use-scroll-animation'
 import { useVerticalOverflow } from '../../../hooks/use-vertical-overflow'
 
@@ -23,8 +24,9 @@ function ignoreChordSelection() {
 export function StageSheet({ song, entry, fontBias, isAutoScrolling, onScrollNeedChange, onAutoScrollStop }: StageSheetProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const playback = describePlayback(song.originalKey, entry.transposeOffset, entry.capo)
+  const displayedContent = useDisplayedContent(song.content)
   const fontSize = Math.min(FONT_SIZE_RANGE.max, Math.max(FONT_SIZE_RANGE.min, entry.fontSize + fontBias))
-  const needsScroll = useVerticalOverflow(scrollContainerRef, `${song.id}:${fontSize}:${entry.transposeOffset}:${entry.simplify}`)
+  const needsScroll = useVerticalOverflow(scrollContainerRef, `${song.id}:${fontSize}:${entry.transposeOffset}:${entry.simplify}:${displayedContent.length}`)
   useScrollAnimation(() => scrollContainerRef.current, isAutoScrolling && needsScroll, entry.scrollSpeed, onAutoScrollStop)
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function StageSheet({ song, entry, fontBias, isAutoScrolling, onScrollNee
         </div>
         <p className="mt-0.5 truncate text-[13px] text-text-faint">{song.artist}</p>
         <SongSheet
-          content={song.content}
+          content={displayedContent}
           renderOptions={{ semitones: playback.shapeSemitones, useFlats: playback.useFlats, simplify: entry.simplify }}
           fontSize={fontSize}
           columns={entry.columns}

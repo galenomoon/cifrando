@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { useAutoScroll } from '../../hooks/use-auto-scroll'
+import { useDisplayedContent } from '../../hooks/use-displayed-content'
 import { useFollowLogic } from '../../hooks/use-follow-logic'
 import { useSongSettings } from '../../hooks/use-song-settings'
 import { toggleInspectorVisibility } from '../../stores/inspector-visibility-store'
@@ -12,7 +13,7 @@ import { FloatWindowButton } from '../float-window-button'
 import { PageContainer } from '../page-container'
 import { ToggleChip } from '../toggle-chip'
 import { ChordDiagramPopover } from './chord-diagram-popover'
-import { FollowLogicChip } from './follow-logic-chip'
+import { LyricsModeButton } from './lyrics-mode-button'
 import { MobileNotesButton } from './mobile-notes-button'
 import { ScrollSpeedControl } from './scroll-speed-control'
 import { SectionChips } from './section-chips'
@@ -36,7 +37,8 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
   const [selectedChord, setSelectedChord] = useState<SelectedChord | null>(null)
   const settings = useSongSettings(song)
   const { isScrolling, toggleAutoScroll, setAutoScroll } = useAutoScroll(viewerRef, settings?.preference.scrollSpeed ?? 1)
-  const activeBlockIndex = useFollowLogic(song.content, setAutoScroll)
+  const displayedContent = useDisplayedContent(song.content)
+  const activeBlockIndex = useFollowLogic(displayedContent, setAutoScroll)
   const closeChordPopover = useCallback(() => setSelectedChord(null), [])
   const selectChord = useCallback(
     (chord: string, element: HTMLElement) => setSelectedChord({ chord, anchorRect: element.getBoundingClientRect() }),
@@ -79,9 +81,9 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
             <SongSettingsButton originalKey={song.originalKey} settings={settings} />
             <ToggleChip label="Rolagem" icon={isScrolling ? Pause : ArrowDownToLine} isActive={isScrolling} onToggle={toggleAutoScroll} className="flex-1" />
             <ScrollSpeedControl settings={settings} />
-            <FollowLogicChip />
+            <LyricsModeButton />
           </div>
-          <SectionChips content={song.content} />
+          <SectionChips content={displayedContent} />
         </div>
       </div>
       <PageContainer isWide>
@@ -91,7 +93,7 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
           </p>
         )}
         <SongSheet
-          content={song.content}
+          content={displayedContent}
           renderOptions={{ semitones: playback.shapeSemitones, useFlats: playback.useFlats, simplify: preference.simplify }}
           fontSize={preference.fontSize}
           columns={preference.columns}

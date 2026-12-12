@@ -1,5 +1,6 @@
 import { hasFieldErrors, normalizeEmail, normalizeUsername, validateRegistration } from '@cifrando/core'
 import { NextRequest, NextResponse } from 'next/server'
+import { TAKEN_USERNAME_MESSAGE, findTakenAccountFields } from '@/lib/account-uniqueness'
 import { respondFieldErrors } from '@/lib/api-errors'
 import { hashPassword } from '@/lib/password'
 import { prisma } from '@/lib/prisma'
@@ -19,12 +20,9 @@ export async function POST(request: NextRequest) {
 
   const email = normalizeEmail(input.email)
   const username = normalizeUsername(input.username)
-  const [emailOwner, usernameOwner] = await Promise.all([
-    prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, select: { id: true } }),
-    prisma.user.findFirst({ where: { username: { equals: username, mode: 'insensitive' } }, select: { id: true } }),
-  ])
-  if (emailOwner) return respondFieldErrors({ email: 'Este email já tem conta: use “Entrar” com ele' }, 409)
-  if (usernameOwner) return respondFieldErrors({ username: 'Este nome de usuário já existe: escolha outro' }, 409)
+  const { isEmailTaken, isUsernameTaken } = await findTakenAccountFields({ email, username })
+  if (isEmailTaken) return respondFieldErrors({ email: 'Este email já tem conta: use “Entrar” com ele' }, 409)
+  if (isUsernameTaken) return respondFieldErrors({ username: TAKEN_USERNAME_MESSAGE }, 409)
 
   const user = await prisma.user.create({
     data: { email, username, artistName: input.artistName.trim(), password: await hashPassword(input.password) },

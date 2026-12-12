@@ -62,8 +62,7 @@ export function ProfileLinksEditor({ username, cachedLinks }: ProfileLinksEditor
   }
 
   return (
-    <section className="mb-4">
-      <h3 className="mb-1 text-[11px] font-semibold tracking-wider text-text-faint uppercase">Links</h3>
+    <section>
       {profile.status === 'loading' && !links && <p className="text-[13px] text-text-faint">Carregando seus links…</p>}
       {!links && (profile.status === 'offline' || profile.status === 'error' || profile.status === 'missing') && (
         <p className="text-[13px] text-text-faint">Conecte-se para ver e mudar os links do seu perfil.</p>
