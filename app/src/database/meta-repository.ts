@@ -1,6 +1,6 @@
 import { DEFAULT_LIBRARY_SORT_MODE, isLibrarySortMode } from '@cifrando/core'
 import type { LibrarySortMode, PublicProfileLink, SyncAccount } from '@cifrando/core'
-import type { AccountSession } from '../services/account-session'
+import type { AccountSession, AccountUser } from '../services/account-session'
 import { database } from './cifrando-database'
 
 const SESSION_KEY = 'session'
@@ -16,19 +16,22 @@ export function saveSession(session: AccountSession) {
   return database.meta.put({ key: SESSION_KEY, value: session })
 }
 
-export async function refreshSessionAccount(account: SyncAccount) {
-  const session = await readSession()
-  if (!session) return
-  const isUnchanged = session.user.username === account.username && session.user.artistName === account.artistName && session.user.avatarUrl === account.avatarUrl
-  if (isUnchanged) return
-  await saveSession({ ...session, user: { ...session.user, ...account } })
+export function updateSessionUser(changes: Partial<AccountUser>) {
+  return database.transaction('rw', database.meta, async () => {
+    const session = await readSession()
+    if (!session) return
+    const hasChanges = Object.entries(changes).some(([field, value]) => JSON.stringify(session.user[field as keyof AccountUser]) !== JSON.stringify(value))
+    if (!hasChanges) return
+    await saveSession({ ...session, user: { ...session.user, ...changes } })
+  })
 }
 
-export async function saveSessionProfileLinks(profileLinks: PublicProfileLink[]) {
-  const session = await readSession()
-  if (!session) return
-  if (JSON.stringify(session.user.profileLinks) === JSON.stringify(profileLinks)) return
-  await saveSession({ ...session, user: { ...session.user, profileLinks } })
+export function refreshSessionAccount(account: SyncAccount) {
+  return updateSessionUser(account)
+}
+
+export function saveSessionProfileLinks(profileLinks: PublicProfileLink[]) {
+  return updateSessionUser({ profileLinks })
 }
 
 export function clearSession() {
