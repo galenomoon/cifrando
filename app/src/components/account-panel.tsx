@@ -1,9 +1,11 @@
-import { LogOut, RefreshCw } from 'lucide-react'
+import { LogOut, RefreshCw, Settings } from 'lucide-react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
 import { useSyncStatus } from '../hooks/use-sync-status'
 import { signOut } from '../services/account-actions'
 import type { AccountSession } from '../services/account-session'
+import { closeAccountDialog } from '../stores/account-dialog-store'
 import { requestSync } from '../sync/sync-scheduler'
 import { describeSyncStatus } from '../utils/describe-sync-status'
 import { AccountProfileHeader } from './account-profile-header'
@@ -19,6 +21,12 @@ export function AccountPanel({ session, onSignedOut }: AccountPanelProps) {
   const { state, pendingCount } = useSyncStatus()
   const [pendingWarning, setPendingWarning] = useState<number | null>(null)
   const [isSigningOut, setIsSigningOut] = useState(false)
+  const navigate = useNavigate()
+
+  function openSettings() {
+    closeAccountDialog()
+    navigate('/ajustes')
+  }
 
   async function signOutOfDevice(discardPendingChanges: boolean) {
     setIsSigningOut(true)
@@ -38,6 +46,10 @@ export function AccountPanel({ session, onSignedOut }: AccountPanelProps) {
         </p>
       )}
       <div className="flex flex-col gap-2">
+        <PrimaryButton variant="secondary" onClick={openSettings}>
+          <Settings size={16} strokeWidth={ICON_STROKE_WIDTH} />
+          Ajustes da conta
+        </PrimaryButton>
         <PrimaryButton variant="secondary" onClick={() => requestSync(0)}>
           <RefreshCw size={16} strokeWidth={ICON_STROKE_WIDTH} />
           Sincronizar agora

@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react'
 import { NAVIGATION_ITEMS } from '../constants/navigation-items'
 import { AccountButton } from './account-button'
 import { RibbonButton } from './ribbon-button'
@@ -11,6 +12,7 @@ export function Ribbon() {
         <RibbonButton key={item.path} path={item.path} label={item.label} icon={item.icon} />
       ))}
       <span className="flex-1" />
+      <RibbonButton path="/ajustes" label="Ajustes" icon={Settings} />
       <AccountButton className="hover:bg-surface-hover" />
     </nav>
   )

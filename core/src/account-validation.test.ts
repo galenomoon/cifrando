@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hasFieldErrors, normalizeEmail, normalizeUsername, validateLogin, validateRegistration } from './account-validation'
+import { hasFieldErrors, normalizeEmail, normalizeUsername, validateAccountProfile, validateLogin, validatePasswordChange, validateRegistration } from './account-validation'
 
 const VALID_REGISTRATION = { email: 'ana@exemplo.com', username: 'ana.lima', artistName: 'Ana Lima', password: 'segredo123' }
 
@@ -55,5 +55,25 @@ describe('hasFieldErrors', () => {
   it('diz se há algum erro', () => {
     expect(hasFieldErrors({})).toBe(false)
     expect(hasFieldErrors({ email: 'x' })).toBe(true)
+  })
+})
+
+describe('validateAccountProfile', () => {
+  it('valida perfil sem pedir senha', () => {
+    expect(validateAccountProfile({ email: 'ana@exemplo.com', username: 'ana', artistName: 'Ana' })).toEqual({})
+    expect(validateAccountProfile({ email: 'ana', username: 'ana', artistName: '' })).toEqual({
+      email: 'Este email parece incompleto: confira o @ e o domínio (ex.: nome@exemplo.com)',
+      artistName: 'Informe o nome que aparece nas suas composições',
+    })
+  })
+})
+
+describe('validatePasswordChange', () => {
+  it('pede a senha atual e uma nova com tamanho mínimo', () => {
+    expect(validatePasswordChange({ currentPassword: 'velha1234', newPassword: 'nova12345' })).toEqual({})
+    expect(validatePasswordChange({ currentPassword: '', newPassword: 'curta' })).toEqual({
+      currentPassword: 'Informe a senha atual para confirmar que é você',
+      newPassword: 'A senha precisa ter pelo menos 8 caracteres',
+    })
   })
 })

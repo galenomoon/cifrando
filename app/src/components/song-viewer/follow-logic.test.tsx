@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFollowLogic, toggleFollowLogic } from '../../stores/follow-logic-store'
 import { receiveMidiSyncMessage } from '../../stores/midi-sync-store'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
@@ -26,6 +27,7 @@ function readSectionBlock(name: string) {
 describe('Seguir o Logic (app de Mac)', () => {
   beforeEach(async () => {
     Object.assign(window, { __TAURI_INTERNALS__: {} })
+    if (!readFollowLogic()) toggleFollowLogic()
     sendMidi(STOP)
     moveLogicToBar(1)
     await resetDatabase()
@@ -47,15 +49,18 @@ describe('Seguir o Logic (app de Mac)', () => {
     expect(screen.getByText('Logic · compasso 12')).toBeInTheDocument()
   })
 
-  it('desligado, não acompanha', async () => {
+  it('desligado nos Ajustes, não acompanha', async () => {
     const song = await seedSong('Aquarela', 'G', '[Intro] @1\nC  G')
-    renderAppAt(`/musica/${song.id}`)
-    const followChip = await screen.findByRole('button', { name: 'Seguir Logic' })
-    await userEvent.click(followChip)
-    expect(followChip).toHaveAttribute('aria-pressed', 'false')
+    const router = renderAppAt('/ajustes')
+    const logicSwitch = await screen.findByRole('switch', { name: 'Sincronizar com o Logic' })
+    expect(screen.getByText(/Mostrar Estúdio MIDI/)).toBeInTheDocument()
+    await userEvent.click(logicSwitch)
+    expect(logicSwitch).toHaveAttribute('aria-checked', 'false')
+    expect(screen.queryByText(/Mostrar Estúdio MIDI/)).not.toBeInTheDocument()
+    await act(() => router.navigate(`/musica/${song.id}`))
+    await screen.findByTestId('song-sheet')
     expect(readSectionBlock('Intro')).not.toHaveAttribute('aria-current')
-    await userEvent.click(followChip)
-    expect(readSectionBlock('Intro')).toHaveAttribute('aria-current', 'step')
+    expect(screen.queryByText(/Logic sem sinal|Logic · compasso/)).not.toBeInTheDocument()
   })
 
   it('sem compassos marcados, a rolagem liga com o play e para com o stop', async () => {

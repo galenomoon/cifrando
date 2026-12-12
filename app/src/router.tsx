@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import type { RouteObject } from 'react-router'
 import { AppShell } from './components/app-shell'
+import { AjustesPage } from './routes/ajustes/ajustes-page'
 import { BibliotecaPage } from './routes/biblioteca/biblioteca-page'
 import { BuscarPage } from './routes/buscar/buscar-page'
 import { CifraClubPage } from './routes/cifra-club/cifra-club-page'
@@ -26,6 +27,7 @@ export const routes: RouteObject[] = [
       { path: 'repertorios/:setlistId/musica/:itemId', element: <RepertorioMusicaPage /> },
       { path: 'buscar', element: <BuscarPage /> },
       { path: 'historico', element: <HistoricoPage /> },
+      { path: 'ajustes', element: <AjustesPage /> },
       { path: 'musica/:songId', element: <MusicaPage /> },
       { path: 'cifra-club/:artistSlug/:songSlug', element: <CifraClubPage /> },
       { path: 'estudio/:songId', element: <LazyEstudioPage /> },

@@ -36,11 +36,10 @@ function stubAvatarApi(respond: (init: RequestInit) => Promise<unknown>) {
 }
 
 async function openPhotoEditor() {
-  renderAppAt('/')
-  await userEvent.click((await screen.findAllByRole('button', { name: 'Conta de Galeno' }))[0])
-  const dialog = await screen.findByRole('dialog', { name: 'Sua conta' })
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Mudar foto de perfil' }))
-  return dialog
+  renderAppAt('/ajustes')
+  const profile = await screen.findByRole('region', { name: 'Perfil' })
+  await userEvent.click(within(profile).getByRole('button', { name: 'Mudar foto de perfil' }))
+  return profile
 }
 
 describe('Foto de perfil', () => {
