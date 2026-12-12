@@ -16,6 +16,14 @@ const LINE_CLASS_NAMES: Record<RenderedLine['type'], string> = {
 
 export function SheetLine({ line, onChordSelect }: SheetLineProps) {
   const className = `min-h-[1.5em] whitespace-pre-wrap [overflow-wrap:anywhere] ${LINE_CLASS_NAMES[line.type]}`
+  if (line.type === 'section' && line.bar) {
+    return (
+      <div className={className}>
+        {line.text}
+        <span className="ml-2 font-mono tracking-normal normal-case opacity-70">c. {line.bar}</span>
+      </div>
+    )
+  }
   if (line.type !== 'chord') return <div className={className}>{line.text}</div>
   return (
     <div className={className}>

@@ -3,13 +3,16 @@ import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { useAutoScroll } from '../../hooks/use-auto-scroll'
+import { useFollowLogic } from '../../hooks/use-follow-logic'
 import { useSongSettings } from '../../hooks/use-song-settings'
 import { toggleInspectorVisibility } from '../../stores/inspector-visibility-store'
 import { describeSongOriginDetail } from '../../utils/describe-song-origin'
 import { readNotesSongId } from '../../utils/read-notes-song-id'
+import { FloatWindowButton } from '../float-window-button'
 import { PageContainer } from '../page-container'
 import { ToggleChip } from '../toggle-chip'
 import { ChordDiagramPopover } from './chord-diagram-popover'
+import { FollowLogicChip } from './follow-logic-chip'
 import { MobileNotesButton } from './mobile-notes-button'
 import { ScrollSpeedControl } from './scroll-speed-control'
 import { SectionChips } from './section-chips'
@@ -32,7 +35,8 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
   const viewerRef = useRef<HTMLDivElement>(null)
   const [selectedChord, setSelectedChord] = useState<SelectedChord | null>(null)
   const settings = useSongSettings(song)
-  const { isScrolling, toggleAutoScroll } = useAutoScroll(viewerRef, settings?.preference.scrollSpeed ?? 1)
+  const { isScrolling, toggleAutoScroll, setAutoScroll } = useAutoScroll(viewerRef, settings?.preference.scrollSpeed ?? 1)
+  const activeBlockIndex = useFollowLogic(song.content, setAutoScroll)
   const closeChordPopover = useCallback(() => setSelectedChord(null), [])
   const selectChord = useCallback(
     (chord: string, element: HTMLElement) => setSelectedChord({ chord, anchorRect: element.getBoundingClientRect() }),
@@ -54,6 +58,7 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {actions}
+            <FloatWindowButton />
             {notesSongId && <MobileNotesButton songId={notesSongId} songTitle={song.title} />}
             <button
               type="button"
@@ -74,6 +79,7 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
             <SongSettingsButton originalKey={song.originalKey} settings={settings} />
             <ToggleChip label="Rolagem" icon={isScrolling ? Pause : ArrowDownToLine} isActive={isScrolling} onToggle={toggleAutoScroll} className="flex-1" />
             <ScrollSpeedControl settings={settings} />
+            <FollowLogicChip />
           </div>
           <SectionChips content={song.content} />
         </div>
@@ -89,6 +95,7 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
           renderOptions={{ semitones: playback.shapeSemitones, useFlats: playback.useFlats, simplify: preference.simplify }}
           fontSize={preference.fontSize}
           columns={preference.columns}
+          activeBlockIndex={activeBlockIndex}
           onChordSelect={selectChord}
         />
       </PageContainer>

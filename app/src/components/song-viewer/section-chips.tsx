@@ -1,13 +1,9 @@
 import { listSections } from '@cifrando/core'
 import { useMemo } from 'react'
-import { buildSheetBlockId } from '../../utils/sheet-block-id'
+import { scrollToSheetBlock } from '../../utils/scroll-to-sheet-block'
 
 type SectionChipsProps = {
   content: string
-}
-
-function scrollToSheetBlock(blockIndex: number) {
-  document.getElementById(buildSheetBlockId(blockIndex))?.scrollIntoView({ block: 'start', behavior: 'smooth' })
 }
 
 export function SectionChips({ content }: SectionChipsProps) {

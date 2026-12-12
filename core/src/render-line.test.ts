@@ -20,6 +20,10 @@ describe('renderSheetLine', () => {
     expect(renderSheetLine('[Refrão]', NO_CHANGES)).toEqual({ type: 'section', text: 'Refrão' })
   })
 
+  it('separa o compasso marcado do nome da seção', () => {
+    expect(renderSheetLine('[Refrão] @33', NO_CHANGES)).toEqual({ type: 'section', text: 'Refrão', bar: 33 })
+  })
+
   it('não mexe em letra', () => {
     expect(renderSheetLine('Am I wrong', { ...NO_CHANGES, semitones: 2 })).toEqual({ type: 'lyric', text: 'Am I wrong' })
   })

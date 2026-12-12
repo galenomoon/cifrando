@@ -1,5 +1,6 @@
 import { Fragment, useRef } from 'react'
 import { Outlet } from 'react-router'
+import { useFloatingWindow } from '../hooks/use-floating-window'
 import { useGlobalShortcuts } from '../hooks/use-global-shortcuts'
 import { useInspectorVisibility } from '../hooks/use-inspector-visibility'
 import { useOpenSong } from '../hooks/use-open-song'
@@ -8,6 +9,7 @@ import { usePullToRefresh } from '../hooks/use-pull-to-refresh'
 import { useSidebarVisibility } from '../hooks/use-sidebar-visibility'
 import { AccountDialogHost } from './account-dialog-host'
 import { BottomTabs } from './bottom-tabs'
+import { FloatingWindowBar } from './floating-window-bar'
 import { PullToRefreshIndicator } from './pull-to-refresh-indicator'
 import { Ribbon } from './ribbon'
 import { Sidebar } from './sidebar'
@@ -22,6 +24,7 @@ export function AppShell() {
   const openSong = useOpenSong()
   const isInspectorVisible = useInspectorVisibility()
   const isSidebarVisible = useSidebarVisibility()
+  const isFloating = useFloatingWindow()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const { pullDistance, isRefreshing } = usePullToRefresh(scrollContainerRef)
   const pageRefreshCount = usePageRefreshCount()
@@ -33,6 +36,7 @@ export function AppShell() {
       <Ribbon />
       {isSidebarVisible && <Sidebar />}
       <main className="flex min-h-0 min-w-0 flex-1 flex-col pt-[var(--safe-area-inset-top,env(safe-area-inset-top))]">
+        {isFloating && <FloatingWindowBar />}
         <TabBar />
         <div className="relative flex min-h-0 flex-1 flex-col">
           <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
@@ -45,7 +49,7 @@ export function AppShell() {
       </main>
       {openSong && isInspectorVisible ? <SongInspector song={openSong} /> : <div className="hidden md:block" />}
       <StatusBar />
-      <BottomTabs />
+      {!isFloating && <BottomTabs />}
       <ToastViewport />
       <AccountDialogHost />
       <SongMenuHost />

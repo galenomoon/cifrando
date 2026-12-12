@@ -33,3 +33,7 @@ export { DEFAULT_LIBRARY_SORT_MODE, LIBRARY_SORT_MODES, isLibrarySortMode, sortL
 export type { LibrarySortMode } from './library-sort'
 export { LIBRARY_VISIBILITY_FILTERS, filterLibrarySongsByVisibility, isLibraryVisibilityFilter, readSongVisibility } from './library-visibility'
 export type { LibraryVisibilityFilter, SongVisibility } from './library-visibility'
+export { findSectionAtBar, parseSectionHeader } from './section-header'
+export type { SectionHeader } from './section-header'
+export { MIDI_CLOCKS_PER_QUARTER_NOTE, STOPPED_MIDI_TRANSPORT, applyMidiMessage, readBarNumber } from './midi-transport'
+export type { MidiTransport } from './midi-transport'

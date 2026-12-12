@@ -1,3 +1,5 @@
+mod midi_sync;
+
 use tauri::menu::{Menu, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Runtime};
 
@@ -47,6 +49,10 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .menu(build_menu_without_close_window)
+        .setup(|app| {
+            midi_sync::start_listening_for_midi_sync(app.handle().clone());
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("o Cifrando não conseguiu abrir a janela");
 }
