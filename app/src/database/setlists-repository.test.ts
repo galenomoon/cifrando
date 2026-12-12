@@ -7,10 +7,12 @@ import {
   createSetlist,
   deleteSetlist,
   duplicateSetlist,
+  findSetlistById,
   listSetlistItems,
   listSetlists,
   moveSetlistItem,
   removeSetlistItem,
+  shiftSetlistItemTranspose,
   updateSetlist,
   updateSetlistItem,
 } from './setlists-repository'
@@ -29,6 +31,7 @@ describe('setlists repository', () => {
 
   it('cria repertório e adiciona músicas no fim, sem repetir', async () => {
     const setlist = await createSetlist('Bar do Zé')
+    expect(await findSetlistById(setlist.id)).toEqual(setlist)
     const first = await saveSong('um')
     const second = await saveSong('dois')
     await addSongToSetlist(setlist.id, first.id)
@@ -105,5 +108,16 @@ describe('setlists repository', () => {
     await deleteSong(song.id)
     expect(await listSetlistItems(first.id)).toEqual([])
     expect(await countSetlistsWithSong(song.id)).toBe(0)
+  })
+
+  it('tom do show parte do tom da música e depois acumula; item removido é ignorado', async () => {
+    const setlist = await createSetlist()
+    const song = await saveSong('um')
+    await addSongToSetlist(setlist.id, song.id)
+    const [item] = await listSetlistItems(setlist.id)
+    await shiftSetlistItemTranspose(item.id, 1, 2)
+    await shiftSetlistItemTranspose(item.id, 1, 2)
+    expect((await listSetlistItems(setlist.id))[0].transposeOverride).toBe(4)
+    await expect(shiftSetlistItemTranspose('inexistente', 1, 0)).resolves.toBeUndefined()
   })
 })

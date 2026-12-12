@@ -37,4 +37,23 @@ describe('Prévia do Cifra Club', () => {
     renderAppAt('/cifra-club/toquinho/aquarela')
     expect(await screen.findByText('Sem conexão')).toBeInTheDocument()
   })
+
+  it('explica quando o Cifra Club responde com erro', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }))
+    renderAppAt('/cifra-club/toquinho/aquarela')
+    expect(await screen.findByText('Não deu para abrir esta cifra')).toBeInTheDocument()
+  })
+
+  it('sair antes de a cifra chegar cancela o pedido sem mostrar erro', async () => {
+    const fetchMock = vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('cancelado', 'AbortError')))),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const router = renderAppAt('/cifra-club/toquinho/aquarela')
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    await router.navigate('/')
+    await expect.poll(() => fetchMock.mock.calls.every(([, init]) => init.signal?.aborted)).toBe(true)
+    expect(screen.queryByText('Não deu para abrir esta cifra')).not.toBeInTheDocument()
+  })
 })

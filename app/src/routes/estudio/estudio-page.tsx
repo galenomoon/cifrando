@@ -49,9 +49,8 @@ export function EstudioPage() {
     scheduleDraft({ content: nextContent })
   }
 
-  async function reloadAfterRestore() {
-    const restoredSong = await findSongById(songId)
-    setDraftContent(restoredSong?.content ?? '')
+  function reloadAfterRestore(restoredContent: string) {
+    setDraftContent(restoredContent)
     setEditorGeneration(current => current + 1)
     setIsShowingVersions(false)
   }

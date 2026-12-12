@@ -3,12 +3,10 @@ import { saveImportedSong } from '../../../database/songs-repository'
 import { importCifraClubSong } from '../../../services/cifra-club-api'
 import { showToast } from '../../../stores/toast-store'
 import { addSongToSetlistWithFeedback } from '../../../utils/add-song-with-feedback'
-import { describeRequestFailure } from '../../../utils/describe-request-failure'
+import { OfflineError } from '../../../services/offline-error'
 
-const IMPORT_FAILURE_MESSAGES = {
-  offline: 'Sem conexão: não deu para trazer do Cifra Club',
-  error: 'O Cifra Club não respondeu. Tente de novo.',
-}
+const OFFLINE_MESSAGE = 'Sem conexão: não deu para trazer do Cifra Club'
+const UNAVAILABLE_MESSAGE = 'O Cifra Club não respondeu. Tente de novo.'
 
 export async function importCifraClubSongToSetlist(setlist: Setlist, sourceUrl: string) {
   try {
@@ -16,7 +14,6 @@ export async function importCifraClubSongToSetlist(setlist: Setlist, sourceUrl: 
     const song = await saveImportedSong({ sourceUrl, title: importedSong.title, artist: importedSong.artist, originalKey: importedSong.key, content: importedSong.content })
     await addSongToSetlistWithFeedback(setlist, song.id, song.title)
   } catch (error) {
-    const failure = describeRequestFailure(error)
-    if (failure) showToast(IMPORT_FAILURE_MESSAGES[failure])
+    showToast(error instanceof OfflineError ? OFFLINE_MESSAGE : UNAVAILABLE_MESSAGE)
   }
 }

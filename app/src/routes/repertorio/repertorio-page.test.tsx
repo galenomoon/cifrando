@@ -111,6 +111,25 @@ describe('Repertório', () => {
     expect(await listSetlistItems(setlist.id)).toHaveLength(4)
   })
 
+  it('avisa quando o Cifra Club não responde', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 502, json: async () => ({}) }))
+    const { setlist } = await seedShow()
+    await recordHistoryEntry({ key: `cifra-club:${AQUARELA_URL}`, kind: 'cifra-club', path: '/cifra-club/toquinho/aquarela', sourceUrl: AQUARELA_URL, title: 'Aquarela', artist: 'Toquinho' })
+    renderAppAt(`/buscar?repertorio=${setlist.id}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Adicionar Aquarela ao repertório' }))
+    expect(await screen.findByText('O Cifra Club não respondeu. Tente de novo.')).toBeInTheDocument()
+    expect(await listSetlistItems(setlist.id)).toHaveLength(4)
+  })
+
+  it('fora do repertório, as abertas recentemente só abrem a música', async () => {
+    const song = await seedSong('Quarta')
+    await recordHistoryEntry({ key: song.id, kind: 'song', path: `/musica/${song.id}`, sourceUrl: song.sourceUrl, title: 'Quarta', artist: 'Artista' })
+    renderAppAt('/buscar')
+    const recent = await screen.findByRole('region', { name: 'Abertas recentemente' })
+    expect(within(recent).getByRole('link', { name: /Quarta/ })).toHaveAttribute('href', `/musica/${song.id}`)
+    expect(screen.queryByRole('button', { name: /Adicionar/ })).not.toBeInTheDocument()
+  })
+
   it('duplica e apaga', async () => {
     const { setlist } = await seedShow()
     const router = renderAppAt(`/repertorios/${setlist.id}`)
