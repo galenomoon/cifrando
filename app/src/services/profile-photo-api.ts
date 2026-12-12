@@ -1,4 +1,4 @@
-import { readSession, saveSession } from '../database/meta-repository'
+import { readSession, updateSessionUser } from '../database/meta-repository'
 import { requestApi } from './request-api'
 
 const SIGNED_OUT_MESSAGE = 'Entre na sua conta para mudar a foto de perfil'
@@ -9,7 +9,7 @@ async function requestProfilePhotoChange(method: 'PUT' | 'DELETE', body?: { imag
   const response = await requestApi('/api/account/avatar', { method, body, token: session.token })
   const responseBody = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(responseBody.error ?? 'Não deu para salvar a foto agora. Tente de novo em instantes.')
-  await saveSession({ ...session, user: { ...session.user, avatarUrl: responseBody.avatarUrl } })
+  await updateSessionUser({ avatarUrl: responseBody.avatarUrl ?? null })
 }
 
 export function uploadProfilePhoto(imageBase64: string) {
