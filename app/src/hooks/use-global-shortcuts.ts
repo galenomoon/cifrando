@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { refreshCurrentPage } from '../stores/page-refresh-store'
+import { toggleSidebarVisibility } from '../stores/sidebar-visibility-store'
 import { showToast } from '../stores/toast-store'
 import { isRefreshShortcut } from '../utils/is-refresh-shortcut'
 
@@ -16,6 +17,11 @@ export function useGlobalShortcuts() {
         return
       }
       if (!(event.metaKey || event.ctrlKey)) return
+      if (event.key === '\\') {
+        event.preventDefault()
+        toggleSidebarVisibility()
+        return
+      }
       if (event.key.toLowerCase() !== 'k') return
       event.preventDefault()
       navigate('/buscar')

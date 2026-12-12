@@ -1,3 +1,4 @@
+import { autocompletion } from '@codemirror/autocomplete'
 import { classifyLine } from '@cifrando/core'
 import type { LineType } from '@cifrando/core'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
@@ -6,6 +7,7 @@ import { Decoration, EditorView, ViewPlugin, keymap } from '@codemirror/view'
 import type { DecorationSet, ViewUpdate } from '@codemirror/view'
 import { useEffect, useImperativeHandle, useRef } from 'react'
 import type { Ref } from 'react'
+import { completeSectionSnippet } from './complete-section-snippet'
 
 export type ChordSheetEditorHandle = {
   insertText: (text: string) => void
@@ -63,6 +65,16 @@ const editorTheme = EditorView.theme({
   '.cm-section-line': { color: 'var(--color-text-faint)', fontWeight: '700' },
   '.cm-tab-line': { color: 'var(--color-text-muted)' },
   '.cm-comment-line': { color: 'var(--color-text-faint)', fontStyle: 'italic' },
+  '.cm-tooltip.cm-tooltip-autocomplete': {
+    backgroundColor: 'var(--color-surface-secondary)',
+    border: '1px solid var(--color-border)',
+    borderRadius: '8px',
+    overflow: 'hidden',
+    boxShadow: '0 8px 32px rgb(0 0 0 / 0.4)',
+  },
+  '.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--font-mono)', maxHeight: '220px' },
+  '.cm-tooltip-autocomplete > ul > li': { padding: '6px 12px', color: 'var(--color-text-muted)', fontSize: '13px' },
+  '.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--color-surface-hover)', color: 'var(--color-accent)' },
 })
 
 export function ChordSheetEditor({ initialContent, onChange, editorRef }: ChordSheetEditorProps) {
@@ -85,6 +97,8 @@ export function ChordSheetEditor({ initialContent, onChange, editorRef }: ChordS
           history(),
           keymap.of([...defaultKeymap, ...historyKeymap]),
           lineHighlighter,
+          autocompletion({ override: [completeSectionSnippet], icons: false }),
+          EditorView.lineWrapping,
           editorTheme,
           EditorView.contentAttributes.of({ 'aria-label': 'Texto da cifra', spellcheck: 'false', autocapitalize: 'off' }),
           EditorView.updateListener.of(update => {

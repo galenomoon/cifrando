@@ -9,6 +9,7 @@ import { createComposition } from '../database/studio-repository'
 import { renderAppAt } from '../test/render-app-at'
 import { resetDatabase } from '../test/reset-database'
 import { seedSong } from '../test/seed-setlist'
+import { openSongMoreMenu } from '../test/song-viewer-actions'
 
 async function openMenuOn(title: string) {
   const [row] = await screen.findAllByRole('link', { name: new RegExp(title) })
@@ -54,5 +55,13 @@ describe('Menu da música (botão direito / toque longo)', () => {
     await userEvent.click(within(ownMenu).getByRole('menuitem', { name: 'Tornar pública' }))
     await waitFor(async () => expect((await findSongById(composition.id))?.isPublic).toBe(true))
     expect(await screen.findByText('Agora é pública · link copiado')).toBeInTheDocument()
+  })
+
+  it('não oferece Abrir quando a música já está aberta', async () => {
+    const song = await seedSong('Aquarela')
+    renderAppAt(`/musica/${song.id}`)
+    const menu = await openSongMoreMenu()
+    expect(menu.queryByRole('menuitem', { name: 'Abrir' })).not.toBeInTheDocument()
+    expect(menu.getByRole('menuitem', { name: 'Adicionar a um repertório' })).toBeInTheDocument()
   })
 })

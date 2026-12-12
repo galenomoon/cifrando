@@ -1,10 +1,10 @@
 import { Plus } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { EmptyState } from '../../components/empty-state'
 import { HeaderActionButton } from '../../components/header-action-button'
 import { PageContainer } from '../../components/page-container'
 import { PageHeader } from '../../components/page-header'
-import { createSetlist } from '../../database/setlists-repository'
+import { useCreateSetlist } from '../../hooks/use-create-setlist'
 import { useSetlistSummaries } from '../../hooks/use-setlist-summaries'
 import { formatEventDate } from '../../utils/format-event-date'
 import { formatSongCount } from '../../utils/format-song-count'
@@ -12,13 +12,8 @@ import { formatSongCount } from '../../utils/format-song-count'
 const VISIBLE_TITLES = 4
 
 export function RepertoriosPage() {
-  const navigate = useNavigate()
   const setlists = useSetlistSummaries()
-
-  async function createAndOpenSetlist() {
-    const setlist = await createSetlist()
-    navigate(`/repertorios/${setlist.id}`)
-  }
+  const createAndOpenSetlist = useCreateSetlist()
 
   return (
     <PageContainer>
