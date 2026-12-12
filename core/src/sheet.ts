@@ -6,6 +6,11 @@ export type SheetSection = {
   blockIndex: number
 }
 
+export type SectionSnippet = {
+  header: string
+  snippet: string
+}
+
 function splitLines(content: string): string[] {
   return content.split(/\r?\n/)
 }
@@ -39,4 +44,17 @@ export function listChords(content: string): string[] {
     .flatMap(line => line.trim().split(/\s+/))
     .filter(token => CHORD_TOKEN_RE.test(token))
   return [...new Set(chords)]
+}
+
+export function listSectionSnippets(content: string): SectionSnippet[] {
+  const snippets = new Map<string, string[]>()
+  let currentLines: string[] | null = null
+  for (const line of splitLines(content)) {
+    const header = line.trim()
+    const isSection = classifyLine(line) === 'section'
+    if (isSection) currentLines = snippets.has(header) ? null : [header]
+    if (isSection && currentLines) snippets.set(header, currentLines)
+    if (!isSection && currentLines) currentLines.push(line)
+  }
+  return [...snippets].map(([header, lines]) => ({ header, snippet: lines.join('\n').trimEnd() }))
 }

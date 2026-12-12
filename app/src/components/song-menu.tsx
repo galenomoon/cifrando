@@ -1,10 +1,11 @@
 import { canPublishSong } from '@cifrando/core'
 import { ArrowUpRight, ExternalLink, GitFork, Globe, GlobeLock, Link, ListPlus, PenLine, Trash } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useMatch, useNavigate } from 'react-router'
 import type { LibrarySong } from '../database/library-song'
 import { setSongPublic } from '../database/studio-repository'
 import { useEditSong } from '../hooks/use-edit-song'
+import { SAVED_SONG_ROUTE } from '../hooks/use-open-song'
 import { closeSongMenu } from '../stores/song-menu-store'
 import type { SongMenuRequest } from '../stores/song-menu-store'
 import { showToast } from '../stores/toast-store'
@@ -32,6 +33,7 @@ export function SongMenu({ song, request }: SongMenuProps) {
   const navigate = useNavigate()
   const [view, setView] = useState<SongMenuView>('actions')
   const { existingFork, editSong } = useEditSong(song)
+  const isViewingThisSong = useMatch(SAVED_SONG_ROUTE)?.params.songId === song.id
 
   function runAndClose(action: () => void) {
     closeSongMenu()
@@ -50,7 +52,7 @@ export function SongMenu({ song, request }: SongMenuProps) {
 
   return (
     <SongMenuPanel title={song.title} x={request.x} y={request.y} onClose={closeSongMenu}>
-      <SongMenuItem icon={ArrowUpRight} label="Abrir" onSelect={() => runAndClose(() => navigate(`/musica/${song.id}`))} />
+      {!isViewingThisSong && <SongMenuItem icon={ArrowUpRight} label="Abrir" onSelect={() => runAndClose(() => navigate(`/musica/${song.id}`))} />}
       <SongMenuItem icon={ListPlus} label="Adicionar a um repertório" onSelect={() => setView('setlists')} />
       <SongMenuSeparator />
       <SongMenuItem icon={PenLine} label={describeEditLabel(song, Boolean(existingFork))} onSelect={() => runAndClose(editSong)} />

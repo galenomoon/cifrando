@@ -1,12 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
 import { listHistory } from '../database/history-repository'
+import { useCreateSetlist } from '../hooks/use-create-setlist'
 import { useLibrarySongs } from '../hooks/use-library-songs'
 import { useSetlistSummaries } from '../hooks/use-setlist-summaries'
 import { NewCompositionButton } from './new-composition-button'
 import { SidebarGroup } from './sidebar-group'
+import { SidebarGroupAction } from './sidebar-group-action'
 import { SidebarHistoryLink } from './sidebar-history-link'
 import { SidebarSetlistLink } from './sidebar-setlist-link'
 import { SidebarSongLink } from './sidebar-song-link'
@@ -15,6 +17,7 @@ export function Sidebar() {
   const songs = useLibrarySongs()
   const setlists = useSetlistSummaries()
   const recentEntries = useLiveQuery(() => listHistory(5), [])
+  const createAndOpenSetlist = useCreateSetlist()
   return (
     <aside aria-label="Barra lateral" className="hidden min-w-0 flex-col overflow-hidden border-r border-border bg-surface-secondary md:flex">
       <div className="flex items-center gap-2 px-3.5 pt-3 pb-2 font-semibold tracking-tight">
@@ -47,10 +50,10 @@ export function Sidebar() {
             <SidebarSongLink key={song.id} songId={song.id} title={song.title} isPublic={song.isPublic} isOwnVersion={song.origin === 'fork'} />
           ))}
         </SidebarGroup>
-        <SidebarGroup title="Repertórios" count={setlists?.length}>
+        <SidebarGroup title="Repertórios" count={setlists?.length} action={<SidebarGroupAction icon={Plus} label="Criar repertório" onPress={createAndOpenSetlist} />}>
           {setlists?.length === 0 && <p className="px-3.5 py-1 text-[13px] text-text-faint">Nenhum repertório.</p>}
           {setlists?.map(setlist => (
-            <SidebarSetlistLink key={setlist.id} setlistId={setlist.id} name={setlist.name} songCount={setlist.songCount} isShared={setlist.members.length > 1} />
+            <SidebarSetlistLink key={setlist.id} setlistId={setlist.id} name={setlist.name} songCount={setlist.songCount} isShared={setlist.members.length > 1} role={setlist.role} />
           ))}
         </SidebarGroup>
       </div>

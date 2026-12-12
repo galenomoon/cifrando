@@ -13,7 +13,6 @@ import { findSongById } from '../../database/songs-repository'
 import { snapshotSongVersion } from '../../database/studio-repository'
 import { useDebouncedSongDraft } from '../../hooks/use-debounced-song-draft'
 import { useRegisterTab } from '../../hooks/use-register-tab'
-import { describeSongOrigin } from '../../utils/describe-song-origin'
 import { PublicToggle } from './_components/public-toggle'
 import { VersionsDialog } from './_components/versions-dialog'
 
@@ -72,7 +71,6 @@ export function EstudioPage() {
               tom
               <input aria-label="Tom original" defaultValue={song.originalKey} onChange={event => scheduleDraft({ originalKey: event.target.value.trim() })} className={`${FIELD_CLASS_NAME} w-12 font-mono`} />
             </label>
-            <span>· {describeSongOrigin(song.origin)}</span>
           </span>
         </div>
         <span className="text-[12px] text-text-faint">Salvo neste aparelho</span>
@@ -90,13 +88,15 @@ export function EstudioPage() {
           Sua versão. A original do Cifra Club continua igual na biblioteca.
         </p>
       )}
-      <div className="grid flex-1 grid-cols-1 px-4 md:grid-cols-2 md:gap-8 md:px-10">
+      <div className="flex-1 px-4 md:px-10">
         <section aria-label="Editor" className={`min-w-0 ${mobilePane === 'read' ? 'hidden md:block' : ''}`}>
           <ChordSheetEditor key={editorGeneration} initialContent={content} onChange={changeContent} editorRef={editorRef} />
         </section>
-        <section aria-label="Prévia" className={`min-w-0 md:border-l md:border-border md:pl-8 ${mobilePane === 'edit' ? 'hidden md:block' : ''}`}>
-          <SongSheet content={content} renderOptions={{ semitones: 0, useFlats: false, simplify: false }} fontSize={15} columns="one" onChordSelect={() => undefined} />
-        </section>
+        {mobilePane === 'read' && (
+          <section aria-label="Prévia" className="min-w-0 md:hidden">
+            <SongSheet content={content} renderOptions={{ semitones: 0, useFlats: false, simplify: false }} fontSize={15} columns="one" onChordSelect={() => undefined} />
+          </section>
+        )}
       </div>
       {mobilePane === 'edit' && (
         <div className="sticky bottom-0">

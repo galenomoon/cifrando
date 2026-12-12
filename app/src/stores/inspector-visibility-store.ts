@@ -1,37 +1,7 @@
-const STORAGE_KEY = 'cifrando:inspector-visible'
-const listeners = new Set<() => void>()
+import { createPersistedToggle } from './create-persisted-toggle'
 
-function readStoredVisibility(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== 'false'
-  } catch {
-    return true
-  }
-}
+const inspectorVisibility = createPersistedToggle('cifrando:inspector-visible', true)
 
-let isInspectorVisible = readStoredVisibility()
-
-export function readInspectorVisibility() {
-  return isInspectorVisible
-}
-
-function persistVisibility(visible: boolean) {
-  try {
-    localStorage.setItem(STORAGE_KEY, String(visible))
-  } catch {
-    return
-  }
-}
-
-export function toggleInspectorVisibility() {
-  isInspectorVisible = !isInspectorVisible
-  persistVisibility(isInspectorVisible)
-  listeners.forEach(notify => notify())
-}
-
-export function subscribeToInspectorVisibility(listener: () => void) {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+export const readInspectorVisibility = inspectorVisibility.read
+export const toggleInspectorVisibility = inspectorVisibility.toggle
+export const subscribeToInspectorVisibility = inspectorVisibility.subscribe

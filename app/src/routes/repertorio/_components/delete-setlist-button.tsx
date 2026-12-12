@@ -1,10 +1,7 @@
 import { Trash } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import { ConfirmDialog } from '../../../components/confirm-dialog'
+import { DeleteSetlistDialog } from '../../../components/delete-setlist-dialog'
 import { ICON_STROKE_WIDTH } from '../../../constants/navigation-items'
-import { deleteSetlist } from '../../../database/setlists-repository'
-import { closeTabsMatching } from '../../../stores/open-tabs-store'
 
 type DeleteSetlistButtonProps = {
   setlistId: string
@@ -12,15 +9,7 @@ type DeleteSetlistButtonProps = {
 }
 
 export function DeleteSetlistButton({ setlistId, setlistName }: DeleteSetlistButtonProps) {
-  const navigate = useNavigate()
   const [isConfirming, setIsConfirming] = useState(false)
-
-  async function deleteAndLeave() {
-    await deleteSetlist(setlistId)
-    closeTabsMatching(tab => tab.path.startsWith(`/repertorios/${setlistId}`))
-    navigate('/repertorios', { replace: true })
-  }
-
   return (
     <>
       <button
@@ -32,15 +21,7 @@ export function DeleteSetlistButton({ setlistId, setlistName }: DeleteSetlistBut
       >
         <Trash size={15} strokeWidth={ICON_STROKE_WIDTH} />
       </button>
-      {isConfirming && (
-        <ConfirmDialog
-          title={`Apagar ${setlistName}?`}
-          description="O repertório some de todos os seus aparelhos. As músicas continuam na biblioteca."
-          confirmLabel="Apagar"
-          onConfirm={deleteAndLeave}
-          onClose={() => setIsConfirming(false)}
-        />
-      )}
+      {isConfirming && <DeleteSetlistDialog setlistId={setlistId} setlistName={setlistName} onClose={() => setIsConfirming(false)} />}
     </>
   )
 }

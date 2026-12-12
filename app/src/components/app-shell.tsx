@@ -5,6 +5,7 @@ import { useInspectorVisibility } from '../hooks/use-inspector-visibility'
 import { useOpenSong } from '../hooks/use-open-song'
 import { usePageRefreshCount } from '../hooks/use-page-refresh-count'
 import { usePullToRefresh } from '../hooks/use-pull-to-refresh'
+import { useSidebarVisibility } from '../hooks/use-sidebar-visibility'
 import { AccountDialogHost } from './account-dialog-host'
 import { BottomTabs } from './bottom-tabs'
 import { PullToRefreshIndicator } from './pull-to-refresh-indicator'
@@ -20,14 +21,17 @@ export function AppShell() {
   useGlobalShortcuts()
   const openSong = useOpenSong()
   const isInspectorVisible = useInspectorVisibility()
+  const isSidebarVisible = useSidebarVisibility()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const { pullDistance, isRefreshing } = usePullToRefresh(scrollContainerRef)
   const pageRefreshCount = usePageRefreshCount()
 
   return (
-    <div className="flex h-full flex-col md:grid md:grid-cols-[46px_256px_minmax(0,1fr)_auto] md:grid-rows-[minmax(0,1fr)_26px]">
+    <div
+      className={`flex h-full flex-col md:grid md:grid-rows-[minmax(0,1fr)_26px] ${isSidebarVisible ? 'md:grid-cols-[46px_256px_minmax(0,1fr)_auto]' : 'md:grid-cols-[46px_minmax(0,1fr)_auto]'}`}
+    >
       <Ribbon />
-      <Sidebar />
+      {isSidebarVisible && <Sidebar />}
       <main className="flex min-h-0 min-w-0 flex-1 flex-col pt-[var(--safe-area-inset-top,env(safe-area-inset-top))]">
         <TabBar />
         <div className="relative flex min-h-0 flex-1 flex-col">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { listChords, listSections, splitSheetIntoBlocks } from './sheet'
+import { listChords, listSectionSnippets, listSections, splitSheetIntoBlocks } from './sheet'
 
 const SHEET = `[Intro]
 Am  G
@@ -48,5 +48,30 @@ describe('listSections', () => {
 describe('listChords', () => {
   it('lista acordes únicos na ordem em que aparecem', () => {
     expect(listChords(SHEET)).toEqual(['Am', 'G', 'F', 'C/E'])
+  })
+})
+
+describe('listSectionSnippets', () => {
+  it('devolve cada seção com o trecho até a próxima, sem as linhas vazias do fim', () => {
+    expect(listSectionSnippets(SHEET)).toEqual([
+      { header: '[Intro]', snippet: '[Intro]\nAm  G' },
+      { header: '[Verso]', snippet: '[Verso]\nAm        G\nQuando eu era criança\nF         C/E\nBrincava no quintal' },
+      { header: '[Refrão]', snippet: '[Refrão]\nF    G    Am\nLá lá lá' },
+    ])
+  })
+
+  it('usa a primeira ocorrência de uma seção repetida', () => {
+    expect(listSectionSnippets('[Refrão]\nC\n\n[Verso]\nD\n[Refrão]\n')).toEqual([
+      { header: '[Refrão]', snippet: '[Refrão]\nC' },
+      { header: '[Verso]', snippet: '[Verso]\nD' },
+    ])
+  })
+
+  it('ignora o que vem antes da primeira seção', () => {
+    expect(listSectionSnippets('solto\n  [Final]  \nG')).toEqual([{ header: '[Final]', snippet: '[Final]\nG' }])
+  })
+
+  it('devolve lista vazia sem seções', () => {
+    expect(listSectionSnippets('Am  G\nletra')).toEqual([])
   })
 })

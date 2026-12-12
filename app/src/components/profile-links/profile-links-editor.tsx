@@ -1,7 +1,8 @@
 import { describeProfileLinkPlatform, parseProfileLink } from '@cifrando/core'
 import type { PublicProfileLink } from '@cifrando/core'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { saveSessionProfileLinks } from '../../database/meta-repository'
 import { usePublicResource } from '../../hooks/use-public-resource'
 import { saveProfileLinks } from '../../services/profile-links-api'
 import { fetchPublicProfile } from '../../services/public-profile-api'
@@ -12,23 +13,29 @@ import { ProfileLinkItem } from './profile-link-item'
 
 type ProfileLinksEditorProps = {
   username: string
+  cachedLinks?: PublicProfileLink[]
 }
 
 const OFFLINE_MESSAGE = 'Sem conexão: os links do perfil só mudam com internet'
 
-export function ProfileLinksEditor({ username }: ProfileLinksEditorProps) {
+export function ProfileLinksEditor({ username, cachedLinks }: ProfileLinksEditorProps) {
   const profile = usePublicResource(username, fetchPublicProfile)
-  const [savedLinks, setSavedLinks] = useState<PublicProfileLink[] | null>(null)
   const [input, setInput] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
-  const links = savedLinks ?? (profile.status === 'ready' ? profile.resource.links : null)
+  const fetchedLinks = profile.status === 'ready' ? profile.resource.links : null
+  const links = cachedLinks ?? fetchedLinks
+
+  useEffect(() => {
+    if (!fetchedLinks) return
+    saveSessionProfileLinks(fetchedLinks)
+  }, [fetchedLinks])
 
   async function storeLinks(urls: string[], successMessage: string) {
     setIsSaving(true)
     setError(null)
     try {
-      setSavedLinks(await saveProfileLinks(urls))
+      await saveSessionProfileLinks(await saveProfileLinks(urls))
       setInput('')
       showToast(successMessage)
     } catch (saveError) {

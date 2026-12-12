@@ -40,7 +40,7 @@ export function AccountProfileHeader({ user }: AccountProfileHeaderProps) {
         </div>
       </div>
       {isEditingPhoto && <ProfilePhotoEditor hasPhoto={Boolean(user.avatarUrl)} onClose={() => setIsEditingPhoto(false)} />}
-      <ProfileLinksEditor username={user.username} />
+      <ProfileLinksEditor username={user.username} cachedLinks={user.profileLinks} />
     </div>
   )
 }

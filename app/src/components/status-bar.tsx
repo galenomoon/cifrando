@@ -7,7 +7,7 @@ import { readAppVersion } from '../utils/read-app-version'
 export function StatusBar() {
   const openSong = useOpenSong()
   return (
-    <footer className="col-span-4 hidden items-center gap-1 border-t border-border bg-surface-secondary px-4 text-[11.5px] font-medium whitespace-nowrap text-text-faint md:flex">
+    <footer className="col-span-full hidden items-center gap-1 border-t border-border bg-surface-secondary px-4 text-[11.5px] font-medium whitespace-nowrap text-text-faint md:flex">
       <SyncIndicator />
       <span className="flex-1" />
       {openSong && <StatusBarSongControls song={openSong} />}

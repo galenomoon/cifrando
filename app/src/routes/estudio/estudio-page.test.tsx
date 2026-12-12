@@ -41,7 +41,7 @@ describe('Estúdio', () => {
     expect(await screen.findByText('Sua versão. A original do Cifra Club continua igual na biblioteca.')).toBeInTheDocument()
   })
 
-  it('o que é digitado aparece na prévia e fica salvo, sem mexer na original', async () => {
+  it('edita numa view só, o modo Ler mostra a prévia e tudo fica salvo, sem mexer na original', async () => {
     stubOfflineServer()
     await saveSession({ token: 't', user: ANA })
     const original = await seedSong('Aquarela', 'G', 'G  D\noriginal')
@@ -51,6 +51,8 @@ describe('Estúdio', () => {
     const editor = await screen.findByRole('textbox', { name: 'Texto da cifra' })
     await userEvent.click(editor)
     await userEvent.keyboard('{Control>}{End}{/Control}{Enter}Em  C')
+    expect(screen.queryByRole('region', { name: 'Prévia' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: 'Ler' }))
     const preview = screen.getByRole('region', { name: 'Prévia' })
     expect(await within(preview).findByRole('button', { name: 'Em' })).toBeInTheDocument()
     const forkId = router.state.location.pathname.split('/').at(-1)!
