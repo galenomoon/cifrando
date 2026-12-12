@@ -50,13 +50,12 @@ function SongNotesEditor({ songId, content }: SongNotesEditorProps) {
   useEffect(() => flushPendingSave, [flushPendingSave])
 
   useEffect(() => {
-    if (!editor || editor.isDestroyed || editor.isFocused || pendingSaveRef.current) return
+    if (editor.isDestroyed || editor.isFocused || pendingSaveRef.current) return
     const currentHtml = editor.isEmpty ? '' : editor.getHTML()
     if (currentHtml === content) return
     editor.commands.setContent(content, { emitUpdate: false })
   }, [editor, content])
 
-  if (!editor) return null
   return (
     <div className="song-notes">
       <NotesToolbar editor={editor} />

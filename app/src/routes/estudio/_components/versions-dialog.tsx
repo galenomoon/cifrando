@@ -5,7 +5,7 @@ import { listSongVersions, restoreSongVersion } from '../../../database/studio-r
 
 type VersionsDialogProps = {
   songId: string
-  onRestored: () => void
+  onRestored: (restoredContent: string) => void
   onClose: () => void
 }
 
@@ -37,7 +37,7 @@ export function VersionsDialog({ songId, onRestored, onClose }: VersionsDialogPr
               className="h-9 rounded-lg bg-surface-hover px-3 text-[13px] font-medium hover:bg-surface-active"
               onClick={async () => {
                 await restoreSongVersion(version.id!)
-                onRestored()
+                onRestored(version.content)
               }}
             >
               Restaurar

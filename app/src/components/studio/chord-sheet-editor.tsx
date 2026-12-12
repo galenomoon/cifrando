@@ -88,9 +88,8 @@ export function ChordSheetEditor({ initialContent, onChange, editorRef }: ChordS
   })
 
   useEffect(() => {
-    if (!hostRef.current) return
     const view = new EditorView({
-      parent: hostRef.current,
+      parent: hostRef.current as HTMLDivElement,
       state: EditorState.create({
         doc: initialContentRef.current,
         extensions: [

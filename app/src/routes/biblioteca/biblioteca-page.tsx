@@ -18,7 +18,7 @@ import { useVisibilityFilter } from './_hooks/use-visibility-filter'
 export function BibliotecaPage() {
   const songs = useLibrarySongs()
   const { filter, changeFilter } = useVisibilityFilter()
-  const visibleSongs = songs ? filterLibrarySongsByVisibility(songs, filter) : undefined
+  const visibleSongs = filterLibrarySongsByVisibility(songs ?? [], filter)
   return (
     <PageContainer>
       <PageHeader title="Biblioteca" description="Abre na hora, com ou sem internet." action={<NewCompositionButton />} />
@@ -34,7 +34,7 @@ export function BibliotecaPage() {
           <SegmentedControl label="Filtrar por visibilidade" options={LIBRARY_VISIBILITY_OPTIONS} value={filter} onChange={changeFilter} />
           <span className="flex-1" />
           <LibrarySortControl />
-          <span className="w-full px-0.5 text-[12.5px] text-text-faint">{formatSongCount(visibleSongs?.length ?? 0)}</span>
+          <span className="w-full px-0.5 text-[12.5px] text-text-faint">{formatSongCount(visibleSongs.length)}</span>
         </div>
       )}
       {songs?.length === 0 && (
@@ -43,11 +43,11 @@ export function BibliotecaPage() {
           description="Busque uma música e toque em Salvar. Ela fica neste aparelho e abre mesmo sem internet."
         />
       )}
-      {songs && songs.length > 0 && visibleSongs?.length === 0 && filter !== 'all' && (
+      {songs && songs.length > 0 && visibleSongs.length === 0 && filter !== 'all' && (
         <EmptyState title={EMPTY_FILTER_MESSAGES[filter].title} description={EMPTY_FILTER_MESSAGES[filter].description} />
       )}
       <div className="flex flex-col">
-        {visibleSongs?.map(song => (
+        {visibleSongs.map(song => (
           <SongListItem
             key={song.id}
             songId={song.id}

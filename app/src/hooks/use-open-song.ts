@@ -12,6 +12,10 @@ export const SAVED_SONG_ROUTE = '/musica/:songId'
 export const CIFRA_CLUB_SONG_ROUTE = '/cifra-club/:artistSlug/:songSlug'
 export const SETLIST_SONG_ROUTE = '/repertorios/:setlistId/musica/:itemId'
 
+function buildPreviewSourceUrl({ artistSlug = '', songSlug = '' }: { artistSlug?: string; songSlug?: string }) {
+  return buildCifraClubUrl(artistSlug, songSlug)
+}
+
 async function findSetlistSong(itemId: string | null) {
   if (!itemId) return undefined
   const item = await database.setlistItems.get(itemId)
@@ -27,9 +31,7 @@ export function useOpenSong(): ViewerSong | null {
   const setlistSongMatch = useMatch(SETLIST_SONG_ROUTE)
   const savedSongId = savedSongMatch?.params.songId ?? null
   const setlistItemId = setlistSongMatch?.params.itemId ?? null
-  const previewSourceUrl = previewMatch
-    ? buildCifraClubUrl(previewMatch.params.artistSlug ?? '', previewMatch.params.songSlug ?? '')
-    : null
+  const previewSourceUrl = previewMatch ? buildPreviewSourceUrl(previewMatch.params) : null
   const savedSong = useLiveQuery(() => (savedSongId ? findSongById(savedSongId) : undefined), [savedSongId])
   const setlistSong = useLiveQuery(() => findSetlistSong(setlistItemId), [setlistItemId])
   const previewSong = usePreviewSong(previewSourceUrl)

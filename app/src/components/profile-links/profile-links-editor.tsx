@@ -44,19 +44,17 @@ export function ProfileLinksEditor({ username, cachedLinks }: ProfileLinksEditor
     setIsSaving(false)
   }
 
-  function addLink(event: FormEvent<HTMLFormElement>) {
+  function addLink(event: FormEvent<HTMLFormElement>, currentLinks: PublicProfileLink[]) {
     event.preventDefault()
-    if (!links) return
     const parsed = parseProfileLink(input)
     if (parsed.error !== undefined) return setError(parsed.error)
-    const otherUrls = links.filter(link => link.platform !== parsed.link.platform).map(link => link.url)
+    const otherUrls = currentLinks.filter(link => link.platform !== parsed.link.platform).map(link => link.url)
     storeLinks([...otherUrls, input.trim()], `${describeProfileLinkPlatform(parsed.link.platform)} no seu perfil`)
   }
 
-  function removeLink(platform: PublicProfileLink['platform']) {
-    if (!links) return
+  function removeLink(currentLinks: PublicProfileLink[], platform: PublicProfileLink['platform']) {
     storeLinks(
-      links.filter(link => link.platform !== platform).map(link => link.url),
+      currentLinks.filter(link => link.platform !== platform).map(link => link.url),
       `${describeProfileLinkPlatform(platform)} saiu do seu perfil`,
     )
   }
@@ -71,10 +69,10 @@ export function ProfileLinksEditor({ username, cachedLinks }: ProfileLinksEditor
         <>
           <ul>
             {links.map(link => (
-              <ProfileLinkItem key={link.platform} link={link} isDisabled={isSaving} onRemove={() => removeLink(link.platform)} />
+              <ProfileLinkItem key={link.platform} link={link} isDisabled={isSaving} onRemove={() => removeLink(links, link.platform)} />
             ))}
           </ul>
-          <form onSubmit={addLink} className="mt-2 flex gap-2">
+          <form onSubmit={event => addLink(event, links)} className="mt-2 flex gap-2">
             <input
               type="url"
               inputMode="url"

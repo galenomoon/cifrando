@@ -25,8 +25,7 @@ export function useScrollAnimation(findContainer: () => HTMLElement | null, isAc
     let previousTime = performance.now()
     let accumulatedOffset = 0
 
-    function advanceScroll(currentTime: number) {
-      if (!container) return
+    const advanceScroll = (currentTime: number) => {
       accumulatedOffset += speedRef.current * (currentTime - previousTime) * PIXELS_PER_MILLISECOND_AT_NORMAL_SPEED
       previousTime = currentTime
       const wholePixels = Math.floor(accumulatedOffset)

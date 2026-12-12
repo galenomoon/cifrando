@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderAppAt } from '../../test/render-app-at'
 
@@ -26,5 +27,25 @@ describe('Página pública', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) }))
     renderAppAt('/p/y')
     expect(await screen.findByText('Música não encontrada')).toBeInTheDocument()
+  })
+
+  it('tocar num acorde da composição pública não abre nada', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ song: { id: 'x', title: 'Maré', artist: 'Ana', originalKey: 'Em', content: 'Em  C\nletra', authorName: 'Ana Lima', authorUsername: 'ana', authorAvatarUrl: null } }),
+      }),
+    )
+    renderAppAt('/p/x')
+    await userEvent.click(await screen.findByRole('button', { name: 'Em' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('explica quando o servidor erra', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }))
+    renderAppAt('/p/z')
+    expect(await screen.findByText('Não deu para abrir')).toBeInTheDocument()
   })
 })

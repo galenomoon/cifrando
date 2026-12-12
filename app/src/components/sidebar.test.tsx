@@ -45,13 +45,24 @@ describe('Sidebar', () => {
     expect(await listSetlists()).toHaveLength(1)
   })
 
-  it('renomeia e apaga um repertório pelo botão direito', async () => {
+  it('abre um repertório pelo menu do botão direito', async () => {
+    const setlist = await createSetlist('Bar do Zé')
+    const router = renderAppAt('/repertorios')
+    const sidebar = await screen.findByRole('complementary', { name: 'Barra lateral' })
+    fireEvent.contextMenu(await within(sidebar).findByRole('link', { name: /Bar do Zé/ }), { clientX: 40, clientY: 60 })
+    await userEvent.click(within(await screen.findByRole('menu', { name: 'Bar do Zé' })).getByRole('menuitem', { name: 'Abrir' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/repertorios/${setlist.id}`))
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
+  it('renomeia no próprio nome e apaga um repertório pelo botão direito', async () => {
     const setlist = await createSetlist('Bar do Zé')
     const router = renderAppAt(`/repertorios/${setlist.id}`)
     const sidebar = await screen.findByRole('complementary', { name: 'Barra lateral' })
     fireEvent.contextMenu(await within(sidebar).findByRole('link', { name: /Bar do Zé/ }), { clientX: 40, clientY: 60 })
     await userEvent.click(within(await screen.findByRole('menu', { name: 'Bar do Zé' })).getByRole('menuitem', { name: 'Renomear' }))
-    const nameField = within(await screen.findByRole('dialog', { name: 'Renomear repertório' })).getByLabelText('Nome do repertório')
+    const nameField = within(sidebar).getByRole('textbox', { name: 'Renomear Bar do Zé' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await userEvent.clear(nameField)
     await userEvent.type(nameField, 'Casamento{Enter}')
     await waitFor(async () => expect((await findSetlistById(setlist.id))?.name).toBe('Casamento'))

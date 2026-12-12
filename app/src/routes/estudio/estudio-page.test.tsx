@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { database } from '../../database/cifrando-database'
 import { saveSession } from '../../database/meta-repository'
-import { createFork, findForkOf } from '../../database/studio-repository'
+import { createComposition, createFork, findForkOf } from '../../database/studio-repository'
 import { openSongMoreMenu } from '../../test/song-viewer-actions'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
@@ -102,5 +102,81 @@ describe('Estúdio', () => {
     const menu = await openSongMoreMenu()
     await userEvent.click(await menu.findByRole('menuitem', { name: 'Abrir minha versão' }))
     expect(await screen.findByRole('heading', { name: fork.title })).toBeInTheDocument()
+  })
+
+  it('guarda título, artista e tom da composição, com nome padrão quando o título fica vazio', async () => {
+    stubOfflineServer()
+    const composition = await createComposition('Ana Lima')
+    renderAppAt(`/estudio/${composition.id}`)
+    await userEvent.clear(await screen.findByRole('textbox', { name: 'Título' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Artista' }), ' e banda')
+    const key = screen.getByRole('textbox', { name: 'Tom original' })
+    await userEvent.clear(key)
+    await userEvent.type(key, ' Dm ')
+    await expect.poll(async () => database.songs.get(composition.id)).toMatchObject({ title: 'Sem título', artist: 'Ana Lima e banda', originalKey: 'Dm' })
+    await userEvent.type(screen.getByRole('textbox', { name: 'Título' }), 'Maré')
+    await expect.poll(async () => (await database.songs.get(composition.id))?.title).toBe('Maré')
+  })
+
+  it('composição pública oferece copiar o link', async () => {
+    stubOfflineServer()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const composition = await createComposition('Ana Lima')
+    await database.songs.update(composition.id, { isPublic: true })
+    renderAppAt(`/estudio/${composition.id}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Copiar link público' }))
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/p/${composition.id}`)
+    await userEvent.click(screen.getByRole('button', { name: 'Pública' }))
+    await expect.poll(async () => (await database.songs.get(composition.id))?.isPublic).toBe(false)
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+  })
+
+  it('restaura uma versão antiga no editor e fecha a lista', async () => {
+    stubOfflineServer()
+    const composition = await createComposition('Ana Lima')
+    await database.songVersions.add({ songId: composition.id, title: 'Sem título', content: '\n[Refrão]\nAm  F', reason: 'conflict', createdAt: 1 })
+    renderAppAt(`/estudio/${composition.id}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Versões' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Versões' })
+    expect(await within(dialog).findByText('perdeu para outro aparelho · [Refrão]')).toBeInTheDocument()
+    const rows = within(dialog).getAllByRole('listitem')
+    await userEvent.click(within(rows.at(-1)!).getByRole('button', { name: 'Restaurar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Versões' })).not.toBeInTheDocument())
+    expect(screen.getByRole('textbox', { name: 'Texto da cifra' })).toHaveTextContent('[Refrão]')
+    await expect.poll(async () => (await database.songs.get(composition.id))?.content).toBe('\n[Refrão]\nAm  F')
+  })
+
+  it('sem versões, avisa; versão em branco aparece sem trecho', async () => {
+    stubOfflineServer()
+    const composition = await createComposition('Ana Lima')
+    renderAppAt(`/estudio/${composition.id}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Versões' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Versões' })
+    await within(dialog).findByText(/início de uma edição/)
+    await database.songVersions.clear()
+    expect(await within(dialog).findByText('Nenhuma versão ainda.')).toBeInTheDocument()
+    await database.songVersions.add({ songId: composition.id, title: 'Sem título', content: '  \n', reason: 'restore', createdAt: 2 })
+    expect(await within(dialog).findByText('antes de restaurar ·')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Versões' })).not.toBeInTheDocument()
+  })
+
+  it('no celular, volta do modo Ler para Editar', async () => {
+    stubOfflineServer()
+    const composition = await createComposition('Ana Lima')
+    renderAppAt(`/estudio/${composition.id}`)
+    await userEvent.click(await screen.findByRole('radio', { name: 'Ler' }))
+    expect(screen.queryByRole('group', { name: 'Teclado de acordes' })).not.toBeInTheDocument()
+    await userEvent.click(within(screen.getByRole('region', { name: 'Prévia' })).getByRole('button', { name: 'C' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: 'Editar' }))
+    expect(screen.queryByRole('region', { name: 'Prévia' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Teclado de acordes' })).toBeInTheDocument()
+  })
+
+  it('música que não existe mais avisa', async () => {
+    renderAppAt('/estudio/sumiu')
+    expect(await screen.findByText('Música não encontrada')).toBeInTheDocument()
   })
 })

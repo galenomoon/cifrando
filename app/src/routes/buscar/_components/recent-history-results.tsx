@@ -2,11 +2,17 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
 import { HistoryRow } from '../../../components/history-row'
 import { listHistory } from '../../../database/history-repository'
+import type { Setlist } from '../../../database/setlist'
+import { HistoryCandidateRow } from './history-candidate-row'
 import { ResultSectionHeader } from './result-section-header'
 
 const RECENT_LIMIT = 15
 
-export function RecentHistoryResults() {
+type RecentHistoryResultsProps = {
+  setlist: Setlist | null
+}
+
+export function RecentHistoryResults({ setlist }: RecentHistoryResultsProps) {
   const entries = useLiveQuery(() => listHistory(RECENT_LIMIT), [])
   if (!entries) return null
   if (entries.length === 0) {
@@ -26,9 +32,7 @@ export function RecentHistoryResults() {
           </Link>
         }
       />
-      {entries.map(entry => (
-        <HistoryRow key={entry.key} entry={entry} />
-      ))}
+      {entries.map(entry => (setlist ? <HistoryCandidateRow key={entry.key} entry={entry} setlist={setlist} /> : <HistoryRow key={entry.key} entry={entry} />))}
     </section>
   )
 }

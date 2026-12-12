@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { readPreference } from '../../database/preferences-repository'
@@ -35,5 +35,19 @@ describe('Música dentro do repertório', () => {
     await userEvent.click(within(keyGroup).getByRole('button', { name: 'Meio tom acima' }))
     await expect.poll(async () => (await listSetlistItems(setlist.id))[0].transposeOverride).toBe(1)
     expect((await readPreference(songs[0].id)).transposeOffset).toBe(0)
+  })
+
+  it('abre o palco a partir desta música', async () => {
+    const { setlist } = await seedShow()
+    const items = await listSetlistItems(setlist.id)
+    const router = renderAppAt(`/repertorios/${setlist.id}/musica/${items[3].id}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Palco' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/palco/${setlist.id}/3`))
+  })
+
+  it('avisa quando a música saiu do repertório', async () => {
+    const { setlist } = await seedShow()
+    renderAppAt(`/repertorios/${setlist.id}/musica/sumiu`)
+    expect(await screen.findByText('Música não encontrada neste repertório')).toBeInTheDocument()
   })
 })

@@ -68,7 +68,7 @@ export function BuscarPage() {
           </p>
         )}
       </div>
-      {!trimmedQuery && <RecentHistoryResults />}
+      {!trimmedQuery && <RecentHistoryResults setlist={setlist} />}
       {hasSongQuery && <LibraryResults query={query} setlist={setlist} />}
       {!setlist && <PeopleResults query={query} />}
       {!setlist && <PublicSongResults query={query} />}
