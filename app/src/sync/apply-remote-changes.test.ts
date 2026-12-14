@@ -17,7 +17,7 @@ function buildRemoteSong(id: string, overrides: Partial<SyncSong> = {}): SyncSon
 }
 
 function buildLocalSong(id: string, overrides: Partial<LibrarySong> = {}): LibrarySong {
-  return { id, origin: 'own', sourceUrl: null, title: id, artist: 'Ana', originalKey: 'C', content: 'local', forkOfId: null, visibility: 'private', mediaLinks: [], needsContent: 0, savedAt: 1, updatedAt: 10, dirty: 0, ...overrides }
+  return { id, origin: 'own', sourceUrl: null, title: id, artist: 'Ana', originalKey: 'C', content: 'local', forkOfId: null, visibility: 'private', mediaLinks: [], authorUsername: null, needsContent: 0, savedAt: 1, updatedAt: 10, dirty: 0, ...overrides }
 }
 
 function applyChanges(changes: Partial<SyncChanges>) {

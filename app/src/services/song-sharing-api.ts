@@ -1,8 +1,11 @@
 import { buildShareableUrl } from './api-origin'
 import { requestApi } from './request-api'
 import { requestSharingApi } from './request-sharing-api'
+import type { SongCollaboratorRole } from '@cifrando/core'
 import type { UserSuggestion } from './setlist-sharing-api'
 import { SharingRequestError } from './sharing-request-error'
+
+export type SongCollaborator = UserSuggestion & { role: SongCollaboratorRole }
 
 export type SongInvitePreview = {
   songId: string
@@ -11,13 +14,17 @@ export type SongInvitePreview = {
   authorUsername: string
 }
 
-export async function listSongViewers(songId: string): Promise<UserSuggestion[]> {
+export async function listSongViewers(songId: string): Promise<SongCollaborator[]> {
   const response = await requestSharingApi(`/api/songs/${songId}/viewers`, 'GET')
   return (await response.json()).viewers
 }
 
-export async function addSongViewer(songId: string, username: string) {
-  await requestSharingApi(`/api/songs/${songId}/viewers`, 'POST', { username })
+export async function addSongViewer(songId: string, username: string, role: SongCollaboratorRole) {
+  await requestSharingApi(`/api/songs/${songId}/viewers`, 'POST', { username, role })
+}
+
+export async function changeSongViewerRole(songId: string, userId: string, role: SongCollaboratorRole) {
+  await requestSharingApi(`/api/songs/${songId}/viewers/${userId}`, 'PATCH', { role })
 }
 
 export async function removeSongViewer(songId: string, userId: string) {

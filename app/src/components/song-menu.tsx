@@ -1,4 +1,4 @@
-import { canPublishSong } from '@cifrando/core'
+import { canManageSongSharing } from '@cifrando/core'
 import { ArrowUpRight, ExternalLink, GitFork, Headphones, Link, ListPlus, PenLine, Share2, TextCursorInput, Trash } from 'lucide-react'
 import { useState } from 'react'
 import { useMatch, useNavigate } from 'react-router'
@@ -73,7 +73,7 @@ export function SongMenu({ song, request }: SongMenuProps) {
       <SongMenuItem icon={PenLine} label={describeEditLabel(song, Boolean(existingFork))} onSelect={() => runAndClose(editSong)} />
       {existingFork && <SongMenuItem icon={GitFork} label="Abrir minha versão" onSelect={() => runAndClose(() => navigate(`/musica/${existingFork.id}`))} />}
       {song.forkOfId && <SongMenuItem icon={GitFork} label="Ver original" onSelect={() => runAndClose(() => navigate(`/musica/${song.forkOfId}`))} />}
-      {canPublishSong(song.origin) && <SongMenuItem icon={Share2} label="Compartilhar" onSelect={() => setView('sharing')} />}
+      {canManageSongSharing(song) && <SongMenuItem icon={Share2} label="Compartilhar" onSelect={() => setView('sharing')} />}
       {song.visibility !== 'private' && <SongMenuItem icon={Link} label="Copiar link" onSelect={() => runAndClose(() => copySongLink(song.id))} />}
       {song.origin === 'import' && sourceUrl && <SongMenuItem icon={ExternalLink} label="Abrir no Cifra Club" onSelect={() => runAndClose(() => window.open(sourceUrl, '_blank', 'noopener'))} />}
       <SongMenuSeparator />

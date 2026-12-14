@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { UserSuggestion } from '../services/setlist-sharing-api'
 import { listSongViewers } from '../services/song-sharing-api'
+import type { SongCollaborator } from '../services/song-sharing-api'
 import { describeActionError } from '../utils/describe-action-error'
 
-type SongViewersState = { status: 'loading' } | { status: 'ready'; viewers: UserSuggestion[] } | { status: 'failed'; message: string }
+type SongViewersState = { status: 'loading' } | { status: 'ready'; viewers: SongCollaborator[] } | { status: 'failed'; message: string }
 
 const OFFLINE_MESSAGE = 'Sem conexão: convidar pessoas precisa de internet'
 

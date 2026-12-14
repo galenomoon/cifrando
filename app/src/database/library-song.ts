@@ -13,6 +13,7 @@ export type LibrarySong = {
   forkOfId: string | null
   visibility: SongVisibility
   mediaLinks: string[]
+  authorUsername: string | null
   needsContent: DirtyFlag
   savedAt: number
   updatedAt: number

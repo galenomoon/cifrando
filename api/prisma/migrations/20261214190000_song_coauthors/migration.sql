@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "SongViewer" ADD COLUMN     "removedAt" TIMESTAMP(3),
+ADD COLUMN     "role" TEXT NOT NULL DEFAULT 'viewer',
+ADD COLUMN     "serverUpdatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+

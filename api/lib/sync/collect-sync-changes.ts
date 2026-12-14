@@ -61,6 +61,20 @@ async function describeSetlistMembers(setlistIds: string[]) {
   return membersBySetlistId
 }
 
+async function collectCoauthoredSongs(userId: string, changedSince: Date, changes: SyncChanges) {
+  const grants = await prisma.songViewer.findMany({ where: { userId }, include: { song: { include: { user: { select: { username: true } } } } } })
+  for (const grant of grants) {
+    const hasChanged = grant.serverUpdatedAt > changedSince || grant.song.serverUpdatedAt > changedSince
+    if (!hasChanged) continue
+    const canEdit = grant.role === 'editor' && !grant.removedAt && !grant.song.deletedAt
+    if (!canEdit) {
+      changes.deletions.push({ entity: 'song', id: grant.songId, deletedAt: Math.max(grant.serverUpdatedAt.getTime(), grant.song.serverUpdatedAt.getTime()) })
+      continue
+    }
+    changes.songs.push({ ...convertSong(grant.song), authorUsername: grant.song.user.username })
+  }
+}
+
 export async function collectSyncChanges(userId: string, cursor: number | null): Promise<SyncChanges> {
   const changedSince = computeChangedSince(cursor)
   const membership = await collectMembership(userId, changedSince)
@@ -143,6 +157,8 @@ export async function collectSyncChanges(userId: string, cursor: number | null):
       updatedAt: item.updatedAt.getTime(),
     })
   }
+
+  await collectCoauthoredSongs(userId, changedSince, changes)
 
   const returnedSongIds = new Set(changes.setlistItems.flatMap(item => (item.songId ? [item.songId] : [])))
   const referencedSongIds = (

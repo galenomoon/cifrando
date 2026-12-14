@@ -29,7 +29,7 @@ export async function POST(request: NextRequest, { params }: SongInviteContext) 
   const invite = await findValidInvite((await params).token)
   if (!invite) return NextResponse.json({ error: INVALID_INVITE_MESSAGE }, { status: 404 })
   if (invite.song.userId !== session.userId) {
-    await prisma.songViewer.upsert({ where: { songId_userId: { songId: invite.songId, userId: session.userId } }, create: { songId: invite.songId, userId: session.userId }, update: {} })
+    await prisma.songViewer.upsert({ where: { songId_userId: { songId: invite.songId, userId: session.userId } }, create: { songId: invite.songId, userId: session.userId }, update: { removedAt: null } })
   }
   return NextResponse.json({ songId: invite.songId })
 }

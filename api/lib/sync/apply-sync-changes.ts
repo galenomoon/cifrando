@@ -8,12 +8,37 @@ import type { SyncPushChanges } from './sync-request-schema'
 
 type Transaction = Prisma.TransactionClient
 
+async function listEditableSongIds(transaction: Transaction, userId: string, songIds: string[]) {
+  const grants = await transaction.songViewer.findMany({ where: { userId, songId: { in: songIds }, role: 'editor', removedAt: null }, select: { songId: true } })
+  return new Set(grants.map(grant => grant.songId))
+}
+
+async function applyCoauthorEdit(transaction: Transaction, song: SyncPushChanges['songs'][number]) {
+  await transaction.librarySong.update({
+    where: { id: song.id },
+    data: {
+      title: song.title,
+      artist: song.artist,
+      originalKey: song.originalKey,
+      content: song.content,
+      mediaLinks: listValidMediaLinks(song.mediaLinks).map(link => link.url),
+      updatedAt: new Date(song.updatedAt),
+    },
+  })
+}
+
 async function applySongs(transaction: Transaction, userId: string, songs: SyncPushChanges['songs']) {
   const existingById = indexById(await transaction.librarySong.findMany({ where: { id: { in: songs.map(song => song.id) } } }))
+  const editableSongIds = await listEditableSongIds(transaction, userId, songs.map(song => song.id))
   for (const incomingSong of songs) {
     const existing = existingById.get(incomingSong.id)
-    if (existing && existing.userId !== userId) continue
+    const isCoauthorEdit = existing !== undefined && existing.userId !== userId
+    if (isCoauthorEdit && !editableSongIds.has(incomingSong.id)) continue
     if (!isIncomingNewer(incomingSong.updatedAt, readRecordVersion(existing))) continue
+    if (isCoauthorEdit) {
+      if (!existing.deletedAt) await applyCoauthorEdit(transaction, incomingSong)
+      continue
+    }
     const song = stripImportedContent(incomingSong)
     const data = {
       origin: song.origin,
@@ -122,7 +147,11 @@ async function applyDeletion(transaction: Transaction, userId: string, deletion:
   const deletedAt = new Date(deletion.deletedAt)
   if (deletion.entity === 'song') {
     const existing = await transaction.librarySong.findUnique({ where: { id: deletion.id } })
-    if (!existing || existing.userId !== userId || !isIncomingNewer(deletion.deletedAt, readRecordVersion(existing))) return
+    if (existing && existing.userId !== userId) {
+      await transaction.songViewer.updateMany({ where: { songId: deletion.id, userId, removedAt: null }, data: { removedAt: deletedAt } })
+      return
+    }
+    if (!existing || !isIncomingNewer(deletion.deletedAt, readRecordVersion(existing))) return
     await transaction.librarySong.update({ where: { id: deletion.id }, data: { deletedAt, content: null } })
     return
   }

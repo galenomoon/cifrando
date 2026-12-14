@@ -37,7 +37,7 @@ export function SongSharingDialog({ song, onClose }: SongSharingDialogProps) {
           Copiar link da música
         </button>
       )}
-      {session && song.visibility === 'private' && <SongPeopleSection songId={song.id} />}
+      {session && <SongPeopleSection songId={song.id} />}
     </SheetDialog>
   )
 }

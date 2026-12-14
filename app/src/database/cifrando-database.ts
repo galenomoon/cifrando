@@ -111,6 +111,16 @@ export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
         })
       }
     })
+  database
+    .version(10)
+    .stores({})
+    .upgrade(async transaction => {
+      for (const tableName of ['songs', 'sharedSongs']) {
+        await transaction.table(tableName).toCollection().modify(song => {
+          song.authorUsername = song.authorUsername ?? null
+        })
+      }
+    })
   return database
 }
 
