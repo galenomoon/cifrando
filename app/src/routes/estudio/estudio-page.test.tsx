@@ -143,6 +143,26 @@ describe('Estúdio', () => {
     expect(key).not.toHaveValue('D')
   })
 
+  it('sugere a continuação da cifra e dá para desligar as sugestões', async () => {
+    stubOfflineServer()
+    const composition = await createComposition('Ana Lima')
+    await database.songs.update(composition.id, { content: '[Verso]\nC  G  Am  F\nletra\nC  G' })
+    renderAppAt(`/estudio/${composition.id}`)
+    const editor = await screen.findByRole('textbox', { name: 'Texto da cifra' })
+    await userEvent.click(editor)
+    await userEvent.keyboard('{Control>}{End}{/Control}')
+    await waitFor(() => expect(editor.querySelector('.cm-ghost-suggestion')).not.toBeNull())
+    const toggle = screen.getByRole('button', { name: 'Sugestões' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(editor)
+    await userEvent.keyboard('{Control>}{End}{/Control} ')
+    await new Promise(resolve => setTimeout(resolve, 200))
+    expect(editor.querySelector('.cm-ghost-suggestion')).toBeNull()
+    await userEvent.click(toggle)
+  })
+
   it('o botão de compartilhar mostra quem pode ver e abre as opções', async () => {
     stubOfflineServer()
     const composition = await createComposition('Ana Lima')
