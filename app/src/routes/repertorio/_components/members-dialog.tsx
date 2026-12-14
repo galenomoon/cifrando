@@ -6,6 +6,7 @@ import type { Setlist } from '../../../database/setlist'
 import { useSession } from '../../../hooks/use-session'
 import { removeMember } from '../../../services/setlist-sharing-api'
 import { runSharingAction } from '../../../utils/run-sharing-action'
+import { AudienceLinkSection } from './audience-link-section'
 import { InviteByUsernameSection } from './invite-by-username-section'
 import { InviteLinkSection } from './invite-link-section'
 import { MemberRow } from './member-row'
@@ -36,6 +37,7 @@ export function MembersDialog({ setlist, onClose }: MembersDialogProps) {
     <SheetDialog title={canManage ? `Tocar junto: ${setlist.name}` : `Pessoas em ${setlist.name}`} description={canManage ? OWNER_DESCRIPTION : MEMBER_DESCRIPTION} onClose={onClose}>
       {canManage && <InviteLinkSection setlistId={setlist.id} />}
       {canManage && <InviteByUsernameSection setlistId={setlist.id} memberIds={members.map(member => member.userId)} />}
+      {canManage && <AudienceLinkSection setlistId={setlist.id} />}
       {members.length > 0 && (
         <ul aria-label="Pessoas no repertório" className="flex flex-col">
           {members.map(member => (

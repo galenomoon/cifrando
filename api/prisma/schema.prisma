@@ -204,6 +204,7 @@ model Setlist {
   name            String
   eventDate       String?
   notes           String        @default("")
+  audienceToken   String?       @unique
   createdAt       DateTime
   updatedAt       DateTime
   deletedAt       DateTime?

@@ -61,3 +61,12 @@ export async function previewInvite(token: string): Promise<InvitePreview | null
 export function buildInviteUrl(token: string) {
   return buildShareableUrl(`/convite/${token}`)
 }
+
+export async function createAudienceLink(setlistId: string) {
+  const response = await requestSharingApi(`/api/setlists/${setlistId}/audience`, 'POST')
+  return buildShareableUrl(`/plateia/${(await response.json()).token}`)
+}
+
+export async function disableAudienceLink(setlistId: string) {
+  await requestSharingApi(`/api/setlists/${setlistId}/audience`, 'DELETE')
+}

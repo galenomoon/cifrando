@@ -39,6 +39,7 @@ export { MIDI_CLOCKS_PER_QUARTER_NOTE, STOPPED_MIDI_TRANSPORT, applyMidiMessage,
 export type { MidiTransport } from './midi-transport'
 export { stripChords } from './strip-chords'
 export { describeSongExcerpt } from './song-excerpt'
+export { extractAudienceLyrics } from './audience-lyrics'
 export { detectKeyCandidates, isAutomaticKey, resolveAutomaticKey } from './detect-key'
 export { buildChordModel, predictNextChords } from './chord-model'
 export type { ChordModel } from './chord-model'

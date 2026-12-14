@@ -11,6 +11,7 @@ import { ConviteMusicaPage } from './routes/convite-musica/convite-musica-page'
 import { EstudioPage } from './routes/estudio/estudio-page'
 import { MusicaPage } from './routes/musica/musica-page'
 import { PalcoPage } from './routes/palco/palco-page'
+import { PlateiaPage } from './routes/plateia/plateia-page'
 import { PerfilPage } from './routes/perfil/perfil-page'
 import { PublicaPage } from './routes/publica/publica-page'
 import { RepertorioMusicaPage } from './routes/repertorio-musica/repertorio-musica-page'
@@ -39,6 +40,7 @@ export const routes: RouteObject[] = [
     ],
   },
   { path: '/palco/:setlistId/:itemIndex', element: <PalcoPage /> },
+  { path: '/plateia/:token', element: <PlateiaPage /> },
 ]
 
 export function createAppRouter() {
