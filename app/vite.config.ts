@@ -42,7 +42,7 @@ export default defineConfig({
       },
     }),
   ],
-  server: { proxy: { '/api': 'http://localhost:3000' } },
+  server: { proxy: { '/api': 'http://localhost:3000', '/embed': 'http://localhost:3000' } },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup-testing-library.ts'],

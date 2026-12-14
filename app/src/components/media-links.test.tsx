@@ -63,7 +63,7 @@ describe('Links para ouvir', () => {
     await userEvent.click(listenButton)
     const player = within(screen.getByRole('region', { name: 'Ouvir Aquarela' }))
     expect(listenButton).toHaveAttribute('aria-pressed', 'true')
-    expect(player.getByTitle('YouTube: Aquarela')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+    expect(player.getByTitle('YouTube: Aquarela')).toHaveAttribute('src', `${window.location.origin}/embed/youtube/dQw4w9WgXcQ`)
     expect(player.getByRole('link', { name: 'Abrir no YouTube' })).toHaveAttribute('href', VIDEO_URL)
     await userEvent.click(player.getByRole('button', { name: 'Spotify 2' }))
     expect(player.getByTitle('Spotify: Aquarela')).toHaveAttribute('src', 'https://open.spotify.com/embed/track/4uLU6hMCjMI75M1A2tKUQC')

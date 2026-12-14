@@ -2,6 +2,7 @@ export type MediaPlatform = 'youtube' | 'spotify'
 
 export type MediaLink = {
   platform: MediaPlatform
+  mediaId: string
   url: string
   embedUrl: string
 }
@@ -33,7 +34,7 @@ function readYoutubeVideoId(url: URL) {
 function buildYoutubeLink(url: URL): MediaLink | null {
   const videoId = readYoutubeVideoId(url)
   if (!videoId || !YOUTUBE_ID_RE.test(videoId)) return null
-  return { platform: 'youtube', url: `https://www.youtube.com/watch?v=${videoId}`, embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}` }
+  return { platform: 'youtube', mediaId: videoId, url: `https://www.youtube.com/watch?v=${videoId}`, embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}` }
 }
 
 function buildSpotifyLink(url: URL): MediaLink | null {
@@ -41,7 +42,7 @@ function buildSpotifyLink(url: URL): MediaLink | null {
   const match = url.pathname.match(SPOTIFY_PATH_RE)
   if (!match) return null
   const [, kind, itemId] = match
-  return { platform: 'spotify', url: `https://open.spotify.com/${kind}/${itemId}`, embedUrl: `https://open.spotify.com/embed/${kind}/${itemId}` }
+  return { platform: 'spotify', mediaId: itemId, url: `https://open.spotify.com/${kind}/${itemId}`, embedUrl: `https://open.spotify.com/embed/${kind}/${itemId}` }
 }
 
 export function parseMediaLink(text: string): MediaLinkParseResult {

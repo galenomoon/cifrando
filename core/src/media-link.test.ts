@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { listValidMediaLinks, parseMediaLink } from './media-link'
 
-const VIDEO = { platform: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', embedUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ' }
+const VIDEO = { platform: 'youtube', mediaId: 'dQw4w9WgXcQ', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', embedUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ' }
 
 describe('parseMediaLink', () => {
   it('reconhece os jeitos comuns de link do YouTube', () => {
@@ -18,7 +18,7 @@ describe('parseMediaLink', () => {
 
   it('reconhece música, álbum e playlist do Spotify, com ou sem idioma no caminho', () => {
     expect(parseMediaLink('https://open.spotify.com/intl-pt/track/4uLU6hMCjMI75M1A2tKUQC?si=abc')).toEqual({
-      link: { platform: 'spotify', url: 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', embedUrl: 'https://open.spotify.com/embed/track/4uLU6hMCjMI75M1A2tKUQC' },
+      link: { platform: 'spotify', mediaId: '4uLU6hMCjMI75M1A2tKUQC', url: 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', embedUrl: 'https://open.spotify.com/embed/track/4uLU6hMCjMI75M1A2tKUQC' },
     })
     expect(parseMediaLink('https://open.spotify.com/album/4uLU6hMCjMI75M1A2tKUQC')).toMatchObject({ link: { embedUrl: 'https://open.spotify.com/embed/album/4uLU6hMCjMI75M1A2tKUQC' } })
   })
