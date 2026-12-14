@@ -27,13 +27,19 @@ describe('Sidebar', () => {
     expect(await within(sidebar).findByRole('link', { name: /Aquarela/ })).toBeInTheDocument()
   })
 
-  it('recolhe a barra lateral pelo botão e pelo Ctrl+\\, lembrando a escolha', async () => {
+  it('recolhe a barra lateral pelo botão, pelo Ctrl+\\ e pelo Cmd+Shift+B, lembrando a escolha', async () => {
     renderAppAt('/repertorios')
     await screen.findByRole('complementary', { name: 'Barra lateral' })
     await userEvent.click(screen.getByRole('button', { name: 'Recolher barra lateral' }))
     expect(screen.queryByRole('complementary', { name: 'Barra lateral' })).not.toBeInTheDocument()
     expect(localStorage.getItem('cifrando:sidebar-visible')).toBe('false')
     fireEvent.keyDown(window, { key: '\\', ctrlKey: true })
+    expect(await screen.findByRole('complementary', { name: 'Barra lateral' })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'b', metaKey: true })
+    expect(screen.getByRole('complementary', { name: 'Barra lateral' })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'B', metaKey: true, shiftKey: true })
+    expect(screen.queryByRole('complementary', { name: 'Barra lateral' })).not.toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'b', ctrlKey: true, shiftKey: true })
     expect(await screen.findByRole('complementary', { name: 'Barra lateral' })).toBeInTheDocument()
   })
 

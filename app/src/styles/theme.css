@@ -6,32 +6,32 @@
 @import "@fontsource/jetbrains-mono/latin-700.css";
 
 @theme {
-  --color-surface: #1e1e1e;
-  --color-surface-secondary: #262626;
-  --color-surface-hover: #2f2f2f;
-  --color-surface-active: #3a3a3a;
-  --color-border: #363636;
-  --color-text: #dadada;
-  --color-text-muted: #b3b3b3;
-  --color-text-faint: #666666;
-  --color-accent: #a68af9;
-  --color-interactive: #8a5cf5;
+  --color-surface: light-dark(#ffffff, #1e1e1e);
+  --color-surface-secondary: light-dark(#f6f6f6, #262626);
+  --color-surface-hover: light-dark(#ebebeb, #2f2f2f);
+  --color-surface-active: light-dark(#e0e0e0, #3a3a3a);
+  --color-border: light-dark(#e0e0e0, #363636);
+  --color-text: light-dark(#222222, #dadada);
+  --color-text-muted: light-dark(#5c5c5c, #b3b3b3);
+  --color-text-faint: light-dark(#999999, #666666);
+  --color-accent: light-dark(#705dcf, #a68af9);
+  --color-interactive: light-dark(#7c4ef0, #8a5cf5);
   --color-on-interactive: #ffffff;
-  --color-danger: #f47067;
-  --color-success: #44cf6e;
-  --color-warning: #e0ac00;
+  --color-danger: light-dark(#c93c37, #f47067);
+  --color-success: light-dark(#1f9d4c, #44cf6e);
+  --color-warning: light-dark(#b07d00, #e0ac00);
   --color-stage: var(--color-surface);
   --color-stage-raised: var(--color-surface-secondary);
   --color-stage-line: var(--color-border);
   --color-stage-text: var(--color-text);
   --color-stage-muted: var(--color-text-muted);
   --color-stage-chord: var(--color-accent);
-  --color-note-red: #fb464c;
-  --color-note-orange: #e9973f;
-  --color-note-yellow: #e0de71;
-  --color-note-green: #44cf6e;
-  --color-note-blue: #53a8ff;
-  --color-note-purple: #a882ff;
+  --color-note-red: light-dark(#e93147, #fb464c);
+  --color-note-orange: light-dark(#d97a1e, #e9973f);
+  --color-note-yellow: light-dark(#b8a700, #e0de71);
+  --color-note-green: light-dark(#08b94e, #44cf6e);
+  --color-note-blue: light-dark(#027aff, #53a8ff);
+  --color-note-purple: light-dark(#7852ee, #a882ff);
   --color-highlight-yellow: rgb(255 208 0 / 0.4);
   --color-highlight-red: rgb(251 70 76 / 0.3);
   --color-highlight-green: rgb(68 207 110 / 0.3);
@@ -41,31 +41,16 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --color-surface: #ffffff;
-    --color-surface-secondary: #f6f6f6;
-    --color-surface-hover: #ebebeb;
-    --color-surface-active: #e0e0e0;
-    --color-border: #e0e0e0;
-    --color-text: #222222;
-    --color-text-muted: #5c5c5c;
-    --color-text-faint: #ababab;
-    --color-accent: #705dcf;
-    --color-danger: #c93c37;
-    --color-note-yellow: #b8a700;
-    --color-note-blue: #027aff;
-  }
-}
-
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 html,

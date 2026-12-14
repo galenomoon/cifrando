@@ -10,6 +10,7 @@ import { PasswordSettingsForm } from './_components/password-settings-form'
 import { ProfilePhotoSetting } from './_components/profile-photo-setting'
 import { ProfileSettingsForm } from './_components/profile-settings-form'
 import { SettingsSection } from './_components/settings-section'
+import { ThemeSetting } from './_components/theme-setting'
 
 export function AjustesPage() {
   const session = useSession()
@@ -37,6 +38,9 @@ export function AjustesPage() {
             </SettingsSection>
           </>
         )}
+        <SettingsSection title="Aparência">
+          <ThemeSetting />
+        </SettingsSection>
         {isDesktopShell() && (
           <SettingsSection title="Logic Pro">
             <LogicSyncSetting />

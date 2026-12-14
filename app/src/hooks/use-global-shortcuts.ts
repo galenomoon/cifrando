@@ -4,6 +4,7 @@ import { refreshCurrentPage } from '../stores/page-refresh-store'
 import { toggleSidebarVisibility } from '../stores/sidebar-visibility-store'
 import { showToast } from '../stores/toast-store'
 import { isRefreshShortcut } from '../utils/is-refresh-shortcut'
+import { isSidebarShortcut } from '../utils/is-sidebar-shortcut'
 
 export function useGlobalShortcuts() {
   const navigate = useNavigate()
@@ -17,7 +18,7 @@ export function useGlobalShortcuts() {
         return
       }
       if (!(event.metaKey || event.ctrlKey)) return
-      if (event.key === '\\') {
+      if (isSidebarShortcut(event)) {
         event.preventDefault()
         toggleSidebarVisibility()
         return

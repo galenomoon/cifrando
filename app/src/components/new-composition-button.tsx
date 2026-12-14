@@ -1,8 +1,6 @@
 import { Feather } from 'lucide-react'
-import { useNavigate } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
-import { createComposition } from '../database/studio-repository'
-import { requireAccount } from '../services/require-account'
+import { useStartComposition } from '../hooks/use-start-composition'
 import { HeaderActionButton } from './header-action-button'
 
 type NewCompositionButtonProps = {
@@ -10,14 +8,7 @@ type NewCompositionButtonProps = {
 }
 
 export function NewCompositionButton({ isCompact = false }: NewCompositionButtonProps) {
-  const navigate = useNavigate()
-
-  function startComposition() {
-    requireAccount('Suas composições ficam guardadas na sua conta e aparecem em todos os seus aparelhos.', async session => {
-      const composition = await createComposition(session.user.artistName)
-      navigate(`/estudio/${composition.id}`)
-    })
-  }
+  const startComposition = useStartComposition()
 
   if (isCompact) {
     return (
