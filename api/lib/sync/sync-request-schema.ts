@@ -16,6 +16,7 @@ const songSchema = z.object({
   content: z.string().max(MAX_TEXT_LENGTH).nullable(),
   forkOfId: identifier.nullable(),
   isPublic: z.boolean(),
+  mediaLinks: z.array(z.string().max(500)).max(20).default([]),
   savedAt: timestamp,
   updatedAt: timestamp,
 })

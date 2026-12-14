@@ -14,10 +14,10 @@ describeWithDatabase('músicas públicas', () => {
 
   it('composição própria pública abre sem login, com autor', async () => {
     const token = await registerUser('ana')
-    await runSync(token, null, { songs: [buildSong({ id: 'minha', origin: 'own', sourceUrl: null, content: 'G  C\nminha letra', isPublic: true })] })
+    await runSync(token, null, { songs: [buildSong({ id: 'minha', origin: 'own', sourceUrl: null, content: 'G  C\nminha letra', isPublic: true, mediaLinks: ['https://youtu.be/dQw4w9WgXcQ'] })] })
     const response = await requestPublicSong('minha')
     expect(response.status).toBe(200)
-    expect((await response.json()).song).toMatchObject({ title: 'Aquarela', content: 'G  C\nminha letra', authorUsername: 'ana' })
+    expect((await response.json()).song).toMatchObject({ title: 'Aquarela', content: 'G  C\nminha letra', authorUsername: 'ana', mediaLinks: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'] })
   })
 
   it('versão de cifra do Cifra Club nunca fica pública, mesmo se o aparelho pedir', async () => {

@@ -18,6 +18,7 @@ const SONG: ViewerSong = {
   sourceUrl: null,
   isSaved: true,
   setlistItemId: null,
+  mediaLinks: [],
 }
 
 describe('Controles da música na barra de status', () => {

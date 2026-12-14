@@ -21,6 +21,7 @@ function buildRemoteSong(id: string, overrides = {}) {
     content: null,
     forkOfId: null,
     isPublic: false,
+    mediaLinks: [],
     savedAt: 100,
     updatedAt: 100,
     ...overrides,
@@ -104,7 +105,7 @@ describe('runSync', () => {
     await saveSession(SESSION)
     await database.songs.add({
       id: 'minha', sourceUrl: null, title: 'Minha', artist: 'Ana', originalKey: 'C', content: 'texto local', origin: 'own',
-      forkOfId: null, isPublic: false, needsContent: 0, savedAt: 1, updatedAt: 10, dirty: 1,
+      forkOfId: null, isPublic: false, mediaLinks: [], needsContent: 0, savedAt: 1, updatedAt: 10, dirty: 1,
     })
     installFakeSyncServer({ respondWith: { songs: [buildRemoteSong('minha', { origin: 'own', sourceUrl: null, content: 'texto remoto', updatedAt: 20 })] } })
     await runSync()

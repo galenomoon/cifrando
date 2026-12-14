@@ -10,6 +10,7 @@ const IMPORTED_SONG: SyncSong = {
   artist: 'Toquinho',
   originalKey: 'G',
   content: 'G  D',
+  mediaLinks: [],
   forkOfId: null,
   isPublic: false,
   savedAt: 1,

@@ -13,7 +13,9 @@ import { FloatWindowButton } from '../float-window-button'
 import { PageContainer } from '../page-container'
 import { ToggleChip } from '../toggle-chip'
 import { ChordDiagramPopover } from './chord-diagram-popover'
+import { ListenButton } from './listen-button'
 import { LyricsModeButton } from './lyrics-mode-button'
+import { MediaPlayerPanel } from './media-player-panel'
 import { MobileNotesButton } from './mobile-notes-button'
 import { ScrollSpeedControl } from './scroll-speed-control'
 import { SectionChips } from './section-chips'
@@ -35,6 +37,7 @@ type SelectedChord = {
 export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
   const viewerRef = useRef<HTMLDivElement>(null)
   const [selectedChord, setSelectedChord] = useState<SelectedChord | null>(null)
+  const [isPlayerOpen, setIsPlayerOpen] = useState(false)
   const settings = useSongSettings(song)
   const { isScrolling, toggleAutoScroll, setAutoScroll } = useAutoScroll(viewerRef, settings?.preference.scrollSpeed ?? 1)
   const displayedContent = useDisplayedContent(song.content)
@@ -60,6 +63,7 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {actions}
+            {song.mediaLinks.length > 0 && <ListenButton isPlayerOpen={isPlayerOpen} onToggle={() => setIsPlayerOpen(isOpen => !isOpen)} />}
             <FloatWindowButton />
             {notesSongId && <MobileNotesButton songId={notesSongId} songTitle={song.title} />}
             <button
@@ -101,6 +105,7 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
           onChordSelect={selectChord}
         />
       </PageContainer>
+      {isPlayerOpen && <MediaPlayerPanel songTitle={song.title} mediaLinks={song.mediaLinks} onClose={() => setIsPlayerOpen(false)} />}
       {selectedChord && <ChordDiagramPopover chord={selectedChord.chord} anchorRect={selectedChord.anchorRect} onClose={closeChordPopover} />}
     </div>
   )

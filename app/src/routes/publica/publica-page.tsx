@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { MemberAvatar } from '../../components/member-avatar'
 import { PageContainer } from '../../components/page-container'
 import { PublicResourceFailure } from '../../components/public-resource-failure'
+import { ListenButton } from '../../components/song-viewer/listen-button'
+import { MediaPlayerPanel } from '../../components/song-viewer/media-player-panel'
 import { SongSheet } from '../../components/song-viewer/song-sheet'
 import { usePublicResource } from '../../hooks/use-public-resource'
 import { fetchPublicSong } from '../../services/public-song-api'
@@ -10,6 +13,7 @@ import { buildProfilePath } from '../../utils/build-profile-path'
 export function PublicaPage() {
   const { songId = '' } = useParams()
   const state = usePublicResource(songId, fetchPublicSong)
+  const [isPlayerOpen, setIsPlayerOpen] = useState(false)
 
   if (state.status === 'loading') return null
   if (state.status !== 'ready') {
@@ -26,7 +30,10 @@ export function PublicaPage() {
   return (
     <PageContainer isWide>
       <header className="pt-6 pb-2 md:pt-8">
-        <h1 className="text-[26px] font-semibold tracking-tight md:text-[28px]">{song.title}</h1>
+        <div className="flex items-start gap-2">
+          <h1 className="min-w-0 flex-1 text-[26px] font-semibold tracking-tight md:text-[28px]">{song.title}</h1>
+          {song.mediaLinks.length > 0 && <ListenButton isPlayerOpen={isPlayerOpen} onToggle={() => setIsPlayerOpen(isOpen => !isOpen)} />}
+        </div>
         <p className="mt-1 text-[13.5px] text-text-faint">
           {song.artist} · composição de{' '}
           <Link to={buildProfilePath(song.authorUsername)} className="inline-flex items-center gap-1.5 align-middle text-text-muted hover:text-accent">
@@ -37,6 +44,7 @@ export function PublicaPage() {
         </p>
       </header>
       <SongSheet content={song.content} renderOptions={{ semitones: 0, useFlats: false, simplify: false }} fontSize={16} columns="auto" onChordSelect={() => undefined} />
+      {isPlayerOpen && <MediaPlayerPanel songTitle={song.title} mediaLinks={song.mediaLinks} onClose={() => setIsPlayerOpen(false)} />}
     </PageContainer>
   )
 }

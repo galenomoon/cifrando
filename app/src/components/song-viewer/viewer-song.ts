@@ -10,4 +10,5 @@ export type ViewerSong = {
   sourceUrl: string | null
   isSaved: boolean
   setlistItemId: string | null
+  mediaLinks: string[]
 }

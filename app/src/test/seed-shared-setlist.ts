@@ -13,7 +13,7 @@ export async function seedSharedSetlist(myRole: SetlistRole) {
   await saveSession(ANA_SESSION)
   await database.sharedSongs.add({
     id: 'luar', sourceUrl: null, title: 'Luar de Quintal', artist: 'Ana Lima', originalKey: 'D', content: 'D  G\nAcendi a luz do quintal',
-    origin: 'own', forkOfId: null, isPublic: false, needsContent: 0, savedAt: 1, updatedAt: 1, dirty: 0,
+    origin: 'own', forkOfId: null, isPublic: false, mediaLinks: [], needsContent: 0, savedAt: 1, updatedAt: 1, dirty: 0,
   })
   await database.setlists.add({
     id: 'sarau', name: 'Sarau de dezembro', eventDate: null, notes: '', createdAt: 1, updatedAt: 1, dirty: 0,

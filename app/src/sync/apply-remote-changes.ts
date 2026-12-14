@@ -16,7 +16,7 @@ function hasNewerLocalChange(local: VersionedLocalRecord | undefined, remoteTime
 function convertRemoteSong(remote: SyncSong, local: LibrarySong | undefined): LibrarySong {
   const remoteContent = remote.origin === 'import' ? null : remote.content
   const content = remoteContent ?? local?.content ?? ''
-  return { ...remote, content, needsContent: content ? 0 : 1, dirty: 0 }
+  return { ...remote, content, mediaLinks: remote.mediaLinks ?? [], needsContent: content ? 0 : 1, dirty: 0 }
 }
 
 async function preserveLosingLocalText(local: LibrarySong | undefined, remote: SyncSong) {

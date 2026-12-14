@@ -90,6 +90,16 @@ export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
         preference.dirty = 1
       })
     })
+  database
+    .version(8)
+    .stores({})
+    .upgrade(async transaction => {
+      for (const tableName of ['songs', 'sharedSongs']) {
+        await transaction.table(tableName).toCollection().modify(song => {
+          song.mediaLinks = song.mediaLinks ?? []
+        })
+      }
+    })
   return database
 }
 

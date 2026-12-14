@@ -15,6 +15,7 @@ const PREVIEW: ViewerSong = {
   sourceUrl: 'https://www.cifraclub.com.br/toquinho/aquarela/',
   isSaved: false,
   setlistItemId: null,
+  mediaLinks: [],
 }
 
 describe('Detalhes da música', () => {

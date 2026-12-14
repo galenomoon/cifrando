@@ -134,6 +134,7 @@ model LibrarySong {
   content         String?
   forkOfId        String?
   isPublic        Boolean   @default(false)
+  mediaLinks      String[]  @default([])
   savedAt         DateTime
   updatedAt       DateTime
   deletedAt       DateTime?

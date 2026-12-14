@@ -1,0 +1,1 @@
+ALTER TABLE "LibrarySong" ADD COLUMN "mediaLinks" TEXT[] DEFAULT ARRAY[]::TEXT[];

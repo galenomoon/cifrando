@@ -12,7 +12,7 @@ describe('Página pública', () => {
       vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
-        json: async () => ({ song: { id: 'x', title: 'Maré', artist: 'Ana', originalKey: 'Em', content: 'Em  C\nletra', authorName: 'Ana Lima', authorUsername: 'ana', authorAvatarUrl: '/api/public/users/ana/avatar?v=3' } }),
+        json: async () => ({ song: { id: 'x', title: 'Maré', artist: 'Ana', originalKey: 'Em', content: 'Em  C\nletra', authorName: 'Ana Lima', authorUsername: 'ana', authorAvatarUrl: '/api/public/users/ana/avatar?v=3', mediaLinks: [] } }),
       }),
     )
     renderAppAt('/p/x')
@@ -35,7 +35,7 @@ describe('Página pública', () => {
       vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
-        json: async () => ({ song: { id: 'x', title: 'Maré', artist: 'Ana', originalKey: 'Em', content: 'Em  C\nletra', authorName: 'Ana Lima', authorUsername: 'ana', authorAvatarUrl: null } }),
+        json: async () => ({ song: { id: 'x', title: 'Maré', artist: 'Ana', originalKey: 'Em', content: 'Em  C\nletra', authorName: 'Ana Lima', authorUsername: 'ana', authorAvatarUrl: null, mediaLinks: [] } }),
       }),
     )
     renderAppAt('/p/x')
@@ -47,5 +47,21 @@ describe('Página pública', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }))
     renderAppAt('/p/z')
     expect(await screen.findByText('Não deu para abrir')).toBeInTheDocument()
+  })
+
+  it('quem abre o link também pode ouvir a música pelo fone', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ song: { id: 'x', title: 'Maré', artist: 'Ana', originalKey: 'Em', content: 'Em', authorName: 'Ana Lima', authorUsername: 'ana', authorAvatarUrl: null, mediaLinks: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'] } }),
+      }),
+    )
+    renderAppAt('/p/x')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvir a música' }))
+    const player = screen.getByRole('region', { name: 'Ouvir Maré' })
+    await userEvent.click(within(player).getByRole('button', { name: 'Fechar o player' }))
+    expect(screen.queryByRole('region', { name: 'Ouvir Maré' })).not.toBeInTheDocument()
   })
 })
