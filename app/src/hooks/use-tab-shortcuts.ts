@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { readOpenTabs, reopenLastClosedTab } from '../stores/open-tabs-store'
 import { pickCycledTabIndex } from '../utils/pick-cycled-tab-index'
@@ -42,7 +42,7 @@ export function useTabShortcuts() {
     navigate(target.path)
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.addEventListener('keydown', runTabShortcut)
     return () => window.removeEventListener('keydown', runTabShortcut)
   })

@@ -6,6 +6,7 @@ export type PublicSong = {
   artist: string
   originalKey: string
   content: string
+  mediaLinks: string[]
   authorName: string
   authorUsername: string
   authorAvatarUrl: string | null

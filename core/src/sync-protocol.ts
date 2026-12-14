@@ -20,6 +20,7 @@ export type SyncSong = {
   content: string | null
   forkOfId: string | null
   isPublic: boolean
+  mediaLinks: string[]
   savedAt: number
   updatedAt: number
 }

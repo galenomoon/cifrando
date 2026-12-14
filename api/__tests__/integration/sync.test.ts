@@ -33,6 +33,21 @@ describeWithDatabase('sync', () => {
     expect(otherDevice.body.changes.songNotes).toEqual([{ songId: 'song-1', content: '<p><strong>Bateria</strong> começa</p>', updatedAt: 2000 }])
   })
 
+  it('links para ouvir chegam no outro aparelho, só os do YouTube e do Spotify, e aparelho antigo fica sem links', async () => {
+    const token = await registerUser('ana')
+    const songFromOldDevice = buildSong({ id: 'antiga' })
+    Reflect.deleteProperty(songFromOldDevice, 'mediaLinks')
+    await runSync(token, null, {
+      songs: [buildSong({ mediaLinks: ['https://youtu.be/dQw4w9WgXcQ', 'https://vimeo.com/1', 'https://open.spotify.com/intl-pt/track/4uLU6hMCjMI75M1A2tKUQC'] }), songFromOldDevice],
+    })
+    const otherDevice = await runSync(token, null)
+    const mediaLinksById = Object.fromEntries(otherDevice.body.changes.songs.map((song: { id: string; mediaLinks: string[] }) => [song.id, song.mediaLinks]))
+    expect(mediaLinksById).toEqual({
+      'song-1': ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC'],
+      antiga: [],
+    })
+  })
+
   it('um aparelho antigo, que não envia notas, continua sincronizando', async () => {
     const token = await registerUser('ana')
     const response = await sync(buildJsonRequest('/api/sync', { cursor: null, changes: { songs: [], preferences: [], setlists: [], setlistItems: [], deletions: [] } }, token))

@@ -53,6 +53,7 @@ function buildComposition(artistName: string): LibrarySong {
     origin: 'own',
     forkOfId: null,
     isPublic: false,
+    mediaLinks: [],
     needsContent: 0,
     savedAt: now,
     updatedAt: now,
@@ -83,6 +84,10 @@ export async function updateSongDraft(songId: string, changes: SongDraftChanges)
   if (updatedCount > 0 || !unsavedComposition) return
   unsavedCompositions.delete(songId)
   await database.songs.add({ ...unsavedComposition, ...changes, savedAt: now, updatedAt: now })
+}
+
+export async function setSongMediaLinks(songId: string, mediaLinks: string[]) {
+  await database.songs.update(songId, { mediaLinks, updatedAt: readMonotonicTime(), dirty: 1 })
 }
 
 export async function setSongPublic(songId: string, isPublic: boolean) {

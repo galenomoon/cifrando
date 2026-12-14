@@ -13,11 +13,11 @@ const SETLIST = { name: 'Show', eventDate: null, notes: '', createdAt: 1, role: 
 const ITEM = { setlistId: 'show', position: 'a', kind: 'song' as const, songId: 'musica', label: '', note: '', transposeOverride: null, addedById: null }
 
 function buildRemoteSong(id: string, overrides: Partial<SyncSong> = {}): SyncSong {
-  return { id, origin: 'own', sourceUrl: null, title: id, artist: 'Ana', originalKey: 'C', content: 'remoto', forkOfId: null, isPublic: false, savedAt: 1, updatedAt: 20, ...overrides }
+  return { id, origin: 'own', sourceUrl: null, title: id, artist: 'Ana', originalKey: 'C', content: 'remoto', forkOfId: null, isPublic: false, mediaLinks: [], savedAt: 1, updatedAt: 20, ...overrides }
 }
 
 function buildLocalSong(id: string, overrides: Partial<LibrarySong> = {}): LibrarySong {
-  return { id, origin: 'own', sourceUrl: null, title: id, artist: 'Ana', originalKey: 'C', content: 'local', forkOfId: null, isPublic: false, needsContent: 0, savedAt: 1, updatedAt: 10, dirty: 0, ...overrides }
+  return { id, origin: 'own', sourceUrl: null, title: id, artist: 'Ana', originalKey: 'C', content: 'local', forkOfId: null, isPublic: false, mediaLinks: [], needsContent: 0, savedAt: 1, updatedAt: 10, dirty: 0, ...overrides }
 }
 
 function applyChanges(changes: Partial<SyncChanges>) {
@@ -30,6 +30,14 @@ async function listConflictVersions() {
 
 describe('aplicar mudanças de outro aparelho', () => {
   beforeEach(resetDatabase)
+
+  it('traz os links para ouvir e trata servidor antigo, sem links, como lista vazia', async () => {
+    const fromOldServer = buildRemoteSong('antiga')
+    Reflect.deleteProperty(fromOldServer, 'mediaLinks')
+    await applyChanges({ songs: [buildRemoteSong('nova', { mediaLinks: ['https://youtu.be/dQw4w9WgXcQ'] }), fromOldServer] })
+    expect((await database.songs.get('nova'))?.mediaLinks).toEqual(['https://youtu.be/dQw4w9WgXcQ'])
+    expect((await database.songs.get('antiga'))?.mediaLinks).toEqual([])
+  })
 
   it('guarda como versão só o texto local pendente que perdeu e era diferente', async () => {
     await database.songs.bulkPut([

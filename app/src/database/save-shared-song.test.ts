@@ -15,6 +15,7 @@ function buildSharedSong(overrides: Partial<LibrarySong> = {}): LibrarySong {
     origin: 'own',
     forkOfId: null,
     isPublic: true,
+    mediaLinks: [],
     needsContent: 0,
     savedAt: 1,
     updatedAt: 1,

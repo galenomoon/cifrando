@@ -28,6 +28,7 @@ export async function collectLocalChanges(): Promise<SyncChanges> {
         content: song.content,
         forkOfId: song.forkOfId,
         isPublic: song.isPublic,
+        mediaLinks: song.mediaLinks,
         savedAt: song.savedAt,
         updatedAt: song.updatedAt,
       }),

@@ -1,5 +1,5 @@
 import { canPublishSong } from '@cifrando/core'
-import { ArrowUpRight, ExternalLink, GitFork, Globe, GlobeLock, Link, ListPlus, PenLine, TextCursorInput, Trash } from 'lucide-react'
+import { ArrowUpRight, ExternalLink, GitFork, Globe, GlobeLock, Headphones, Link, ListPlus, PenLine, TextCursorInput, Trash } from 'lucide-react'
 import { useState } from 'react'
 import { useMatch, useNavigate } from 'react-router'
 import type { LibrarySong } from '../database/library-song'
@@ -13,6 +13,7 @@ import { showToast } from '../stores/toast-store'
 import { copyPublicSongLink } from '../utils/copy-public-song-link'
 import { finishSongRename } from '../utils/finish-song-rename'
 import { AddToSetlistDialog } from './add-to-setlist-dialog'
+import { MediaLinksDialog } from './media-links-dialog'
 import { RemoveSongDialog } from './remove-song-dialog'
 import { RenameDialog } from './rename-dialog'
 import { SongMenuItem } from './song-menu-item'
@@ -24,7 +25,7 @@ type SongMenuProps = {
   request: SongMenuRequest
 }
 
-type SongMenuView = 'actions' | 'setlists' | 'remove' | 'rename'
+type SongMenuView = 'actions' | 'setlists' | 'remove' | 'rename' | 'media'
 
 function describeEditLabel(song: LibrarySong, hasFork: boolean) {
   if (song.origin !== 'import') return 'Editar'
@@ -65,6 +66,7 @@ export function SongMenu({ song, request }: SongMenuProps) {
     )
   }
   if (view === 'setlists') return <AddToSetlistDialog songId={song.id} songTitle={song.title} onClose={closeSongMenu} />
+  if (view === 'media') return <MediaLinksDialog songId={song.id} mediaLinks={song.mediaLinks} onClose={closeSongMenu} />
   if (view === 'remove') return <RemoveSongDialog songId={song.id} songTitle={song.title} onClose={closeSongMenu} />
 
   return (
@@ -73,6 +75,7 @@ export function SongMenu({ song, request }: SongMenuProps) {
       <SongMenuItem icon={ListPlus} label="Adicionar a um repertório" onSelect={() => setView('setlists')} />
       <SongMenuSeparator />
       <SongMenuItem icon={TextCursorInput} label="Renomear" onSelect={startRenaming} />
+      <SongMenuItem icon={Headphones} label="Links para ouvir" onSelect={() => setView('media')} />
       <SongMenuItem icon={PenLine} label={describeEditLabel(song, Boolean(existingFork))} onSelect={() => runAndClose(editSong)} />
       {existingFork && <SongMenuItem icon={GitFork} label="Abrir minha versão" onSelect={() => runAndClose(() => navigate(`/musica/${existingFork.id}`))} />}
       {song.forkOfId && <SongMenuItem icon={GitFork} label="Ver original" onSelect={() => runAndClose(() => navigate(`/musica/${song.forkOfId}`))} />}
