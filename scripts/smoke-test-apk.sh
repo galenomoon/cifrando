@@ -12,10 +12,14 @@ echo "Esperando ${startup_wait_seconds}s com o app aberto..."
 sleep "$startup_wait_seconds"
 
 crash_log=$(adb logcat -d -b crash)
-if [ -n "$crash_log" ]; then
+if echo "$crash_log" | grep -q "Process: $package"; then
   echo "O app crashou ao abrir:"
   echo "$crash_log"
   exit 1
+fi
+if [ -n "$crash_log" ]; then
+  echo "Outro app do emulador crashou; o Cifrando não. Ignorando:"
+  echo "$crash_log" | grep "Process:" || true
 fi
 
 if ! adb shell pidof "$package" > /dev/null; then
