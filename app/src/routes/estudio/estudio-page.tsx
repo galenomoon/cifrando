@@ -42,7 +42,7 @@ export function EstudioPage() {
   const scheduleDraft = useDebouncedSongDraft(songId)
   const chordModel = useLibraryChordModel()
   const areSuggestionsEnabled = useSheetSuggestions()
-  useRegisterTab(song ? `${song.title} · editando` : null)
+  useRegisterTab(song === null ? null : song ? `${song.title} · editando` : 'Estúdio')
 
   useEffect(() => {
     snapshotSongVersion(songId, 'session')

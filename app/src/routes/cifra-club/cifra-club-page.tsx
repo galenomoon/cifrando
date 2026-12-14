@@ -17,7 +17,7 @@ export function CifraClubPage() {
   const savedSong = useLiveQuery(async () => (await findSongBySourceUrl(sourceUrl)) ?? null, [sourceUrl])
   const preview = useCifraClubPreview(sourceUrl, savedSong === null)
   const { pathname } = useLocation()
-  useRegisterTab(preview.status === 'ready' ? preview.song.title : null)
+  useRegisterTab(preview.status === 'ready' ? preview.song.title : 'Cifra Club')
   useRecordHistory(preview.status === 'ready' ? { key: `cifra-club:${sourceUrl}`, kind: 'cifra-club', path: pathname, sourceUrl, title: preview.song.title, artist: preview.song.artist } : null)
 
   if (savedSong) return <Navigate to={`/musica/${savedSong.id}`} replace />

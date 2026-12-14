@@ -10,12 +10,14 @@ import { usePublicResource } from '../../hooks/use-public-resource'
 import { useSession } from '../../hooks/use-session'
 import { fetchPublicSong } from '../../services/public-song-api'
 import { buildProfilePath } from '../../utils/build-profile-path'
+import { useRegisterTab } from '../../hooks/use-register-tab'
 
 export function PublicaPage() {
   const { songId = '' } = useParams()
   const session = useSession()
   const state = usePublicResource(songId, fetchPublicSong, session?.user.id)
   const [isPlayerOpen, setIsPlayerOpen] = useState(false)
+  useRegisterTab(state.status === 'missing' ? null : state.status === 'ready' ? state.resource.title : 'Música compartilhada')
 
   if (state.status === 'loading') return null
   if (state.status !== 'ready') {
