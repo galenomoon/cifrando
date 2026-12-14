@@ -56,6 +56,22 @@ describe('Pessoas no repertório', () => {
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining(`/api/setlists/${setlist.id}/invites`), expect.objectContaining({ body: JSON.stringify({ role: 'viewer' }) }))
   })
 
+  it('o dono copia e desativa o link pra plateia', async () => {
+    const fetchMock = stubSharingServer({ 'POST /api/setlists/': () => ({ body: { token: 'plateia1' } }), 'DELETE /api/setlists/': () => ({ status: 204, body: {} }) })
+    await saveSession(ANA_SESSION)
+    const setlist = await createSetlist('Sarau')
+    renderAppAt(`/repertorios/${setlist.id}`)
+    const dialog = await openMembersDialog(/Convidar/, 'Tocar junto: Sarau')
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    stubClipboard({ writeText })
+    fireEvent.click(dialog.getByRole('button', { name: 'Copiar link pra plateia' }))
+    expect(await screen.findByText('Link pra plateia copiado')).toBeInTheDocument()
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/plateia/plateia1`)
+    await userEvent.click(dialog.getByRole('button', { name: 'Desativar' }))
+    expect(await screen.findByText('Link pra plateia desativado')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining(`/api/setlists/${setlist.id}/audience`), expect.objectContaining({ method: 'DELETE' }))
+  })
+
   it('sem área de transferência, ainda cria o link', async () => {
     stubSharingServer({ 'POST /api/setlists/': () => ({ body: { token: 'abc123' } }) })
     await saveSession(ANA_SESSION)
