@@ -3,6 +3,7 @@ import { ExternalLink, X } from 'lucide-react'
 import { useState } from 'react'
 import { MEDIA_PLATFORM_LABELS } from '../../constants/media-platform-labels'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
+import { resolvePlayerUrl } from '../../utils/resolve-player-url'
 
 type MediaPlayerPanelProps = {
   songTitle: string
@@ -45,9 +46,9 @@ export function MediaPlayerPanel({ songTitle, mediaLinks, onClose }: MediaPlayer
         </button>
       </div>
       <iframe
-        key={selectedLink.embedUrl}
+        key={selectedLink.url}
         title={`${MEDIA_PLATFORM_LABELS[selectedLink.platform]}: ${songTitle}`}
-        src={selectedLink.embedUrl}
+        src={resolvePlayerUrl(selectedLink)}
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         allowFullScreen
         loading="lazy"
