@@ -14,9 +14,11 @@ import { findSongById } from '../../database/songs-repository'
 import { findUnsavedComposition, snapshotSongVersion } from '../../database/studio-repository'
 import { useDebouncedSongDraft } from '../../hooks/use-debounced-song-draft'
 import { useLibraryChordModel } from '../../hooks/use-library-chord-model'
+import { useSheetSuggestions } from '../../hooks/use-sheet-suggestions'
 import { useRegisterTab } from '../../hooks/use-register-tab'
 import { KeyField } from './_components/key-field'
 import { SharingButton } from './_components/sharing-button'
+import { SuggestionsToggle } from './_components/suggestions-toggle'
 import { VersionsDialog } from './_components/versions-dialog'
 
 type MobilePane = 'edit' | 'read'
@@ -39,6 +41,7 @@ export function EstudioPage() {
   const editorRef = useRef<ChordSheetEditorHandle>(null)
   const scheduleDraft = useDebouncedSongDraft(songId)
   const chordModel = useLibraryChordModel()
+  const areSuggestionsEnabled = useSheetSuggestions()
   useRegisterTab(song ? `${song.title} · editando` : null)
 
   useEffect(() => {
@@ -86,6 +89,7 @@ export function EstudioPage() {
         </div>
         {isUnsaved && <span className="text-[12px] text-text-faint">Rascunho: entra na biblioteca quando você editar</span>}
         {!isUnsaved && <span className="text-[12px] text-text-faint">Salvo neste aparelho</span>}
+        <SuggestionsToggle />
         {!isUnsaved && canPublishSong(song.origin) && <SharingButton song={song} />}
         {!isUnsaved && (
           <button type="button" onClick={() => setIsShowingVersions(true)} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] text-text-muted hover:bg-surface-hover hover:text-text">
@@ -108,7 +112,7 @@ export function EstudioPage() {
             key={editorGeneration}
             initialContent={content}
             onChange={changeContent}
-            suggestContinuation={(sheet, cursorOffset) => suggestSheetContinuation({ content: sheet, cursorOffset, key: originalKey, model: chordModel })}
+            suggestContinuation={(sheet, cursorOffset) => (areSuggestionsEnabled ? suggestSheetContinuation({ content: sheet, cursorOffset, key: originalKey, model: chordModel }) : null)}
             editorRef={editorRef}
           />
         </section>
