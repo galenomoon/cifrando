@@ -8,7 +8,8 @@ const { runSyncMock, readSessionMock, countPendingChangesMock } = vi.hoisted(() 
 }))
 
 vi.mock('./run-sync', () => ({ runSync: runSyncMock }))
-vi.mock('../database/meta-repository', () => ({ readSession: readSessionMock, countPendingChanges: countPendingChangesMock }))
+vi.mock('../database/meta-repository', () => ({ readSession: readSessionMock }))
+vi.mock('./count-pending-changes', () => ({ countPendingChanges: countPendingChangesMock }))
 
 const { requestSync, startSyncLoop } = await import('./sync-scheduler')
 

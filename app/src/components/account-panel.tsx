@@ -11,6 +11,7 @@ import { describeSyncStatus } from '../utils/describe-sync-status'
 import { AccountProfileHeader } from './account-profile-header'
 import { AppUpdateButton } from './app-update-button'
 import { PrimaryButton } from './primary-button'
+import { SyncQueueList } from './sync-queue-list'
 
 type AccountPanelProps = {
   session: AccountSession
@@ -40,6 +41,7 @@ export function AccountPanel({ session, onSignedOut }: AccountPanelProps) {
     <div>
       <AccountProfileHeader user={session.user} />
       <p className="mb-4 text-[13px] text-text-muted">{describeSyncStatus(state, pendingCount, true).label}. Este aparelho fica conectado até você sair.</p>
+      <SyncQueueList />
       {pendingWarning !== null && (
         <p role="alert" className="mb-3 text-[13px] leading-snug text-danger">
           Ainda há {pendingWarning === 1 ? '1 alteração' : `${pendingWarning} alterações`} sem enviar. Se sair agora, elas se perdem.

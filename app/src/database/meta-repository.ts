@@ -55,14 +55,3 @@ export async function readLibrarySortMode(): Promise<LibrarySortMode> {
 export function saveLibrarySortMode(mode: LibrarySortMode) {
   return database.meta.put({ key: LIBRARY_SORT_KEY, value: mode })
 }
-
-export async function countPendingChanges() {
-  const counts = await Promise.all([
-    database.songs.where('dirty').equals(1).count(),
-    database.preferences.where('dirty').equals(1).count(),
-    database.setlists.where('dirty').equals(1).count(),
-    database.setlistItems.where('dirty').equals(1).count(),
-    database.deletions.count(),
-  ])
-  return counts.reduce((total, count) => total + count, 0)
-}

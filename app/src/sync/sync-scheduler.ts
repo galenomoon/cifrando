@@ -1,5 +1,6 @@
 import { liveQuery } from 'dexie'
-import { countPendingChanges, readSession } from '../database/meta-repository'
+import { readSession } from '../database/meta-repository'
+import { countPendingChanges } from './count-pending-changes'
 import { runSync } from './run-sync'
 import { updateSyncStatus } from './sync-status-store'
 
