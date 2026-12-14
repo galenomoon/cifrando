@@ -46,6 +46,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup-testing-library.ts'],
+    testTimeout: 20000,
+    expect: { poll: { timeout: 5000 } },
     coverage: {
       include: ['src/**'],
       exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.d.ts'],

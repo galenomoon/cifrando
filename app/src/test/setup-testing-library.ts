@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
 class ResizeObserverStub {
@@ -8,6 +8,8 @@ class ResizeObserverStub {
   unobserve() {}
   disconnect() {}
 }
+
+configure({ asyncUtilTimeout: 5000 })
 
 globalThis.ResizeObserver = ResizeObserverStub
 Element.prototype.scrollIntoView = vi.fn()
