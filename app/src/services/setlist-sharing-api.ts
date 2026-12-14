@@ -1,4 +1,5 @@
 import { readSession } from '../database/meta-repository'
+import { buildShareableUrl } from './api-origin'
 import { requestApi } from './request-api'
 import { SharingRequestError } from './sharing-request-error'
 
@@ -69,5 +70,5 @@ export async function previewInvite(token: string): Promise<InvitePreview | null
 }
 
 export function buildInviteUrl(token: string) {
-  return `${window.location.origin}/convite/${token}`
+  return buildShareableUrl(`/convite/${token}`)
 }
