@@ -9,7 +9,7 @@ function EditorWithEarlyInsert() {
   useLayoutEffect(() => {
     editorRef.current?.insertText('cedo demais')
   }, [])
-  return <ChordSheetEditor initialContent="G  D" onChange={vi.fn()} editorRef={editorRef} />
+  return <ChordSheetEditor initialContent="G  D" onChange={vi.fn()} suggestContinuation={() => null} editorRef={editorRef} />
 }
 
 describe('Editor de cifra', () => {
