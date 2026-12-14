@@ -70,7 +70,7 @@ describe('Ações do menu da música', () => {
     const composition = await seedOwnComposition('Minha canção', 'private')
     const router = renderAppAt('/repertorios')
     await userEvent.click(within(await openMenuOn('Minha canção')).getByRole('menuitem', { name: 'Editar' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe(`/estudio/${composition.id}`))
+    await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe(`/musica/${composition.id}?editar`))
   })
 
   it('abre a página original no Cifra Club', async () => {

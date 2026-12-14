@@ -81,6 +81,15 @@ describe('abas abertas', () => {
     expect(readOpenTabs().map(tab => tab.key)).toEqual(['c', 'a', 'b'])
   })
 
+  it('troca uma aba por outra no mesmo lugar, ou abre no fim quando a antiga não existe', async () => {
+    const { openTab, readOpenTabs, replaceTab } = await importFreshStore()
+    for (const key of ['a', 'b', 'c']) openTab({ key, path: `/${key}`, title: key })
+    replaceTab('a', { key: 'c', path: '/c', title: 'c nova' })
+    expect(readOpenTabs().map(tab => `${tab.key}:${tab.title}`)).toEqual(['c:c nova', 'b:b'])
+    replaceTab('inexistente', { key: 'd', path: '/d', title: 'd' })
+    expect(readOpenTabs().map(tab => tab.key)).toEqual(['c', 'b', 'd'])
+  })
+
   it('sem acesso ao armazenamento as abas ficam só na memória', async () => {
     const { openTab, readOpenTabs } = await importFreshStore()
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

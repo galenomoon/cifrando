@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { readOpenTabs, reopenLastClosedTab } from '../stores/open-tabs-store'
+import { buildTabHref } from '../utils/build-tab-href'
 import { pickCycledTabIndex } from '../utils/pick-cycled-tab-index'
 import { readTabShortcut } from '../utils/read-tab-shortcut'
 import type { TabShortcut } from '../utils/read-tab-shortcut'
@@ -32,14 +33,14 @@ export function useTabShortcuts() {
     if (shortcut.kind === 'reopen') {
       event.preventDefault()
       const reopenedTab = reopenLastClosedTab()
-      if (reopenedTab) navigate(reopenedTab.path)
+      if (reopenedTab) navigate(buildTabHref(reopenedTab))
       return
     }
     const target = findShortcutTarget(shortcut)
     if (!target) return
     event.preventDefault()
     if (shortcut.kind === 'close') return closeAndMoveToNeighbor(target.key, target.path)
-    navigate(target.path)
+    navigate(buildTabHref(target))
   }
 
   useLayoutEffect(() => {

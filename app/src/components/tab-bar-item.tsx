@@ -6,6 +6,7 @@ import type { MouseEvent } from 'react'
 import { Link } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
 import type { OpenTab } from '../stores/open-tabs-store'
+import { buildTabHref } from '../utils/build-tab-href'
 
 type TabBarItemProps = {
   tab: OpenTab
@@ -36,7 +37,7 @@ export function TabBarItem({ tab, icon: TabIcon, isActive, showsDivider, onClose
       onAuxClick={closeOnMiddleClick}
       className={`group relative flex h-[31px] w-[210px] min-w-[76px] shrink items-center gap-1 self-end rounded-t-lg pr-1.5 pl-3 text-[12.5px] select-none ${isActive ? ACTIVE_TAB_CLASS_NAME : INACTIVE_TAB_CLASS_NAME} ${isDragging ? 'z-10 cursor-grabbing shadow-md' : ''}`}
     >
-      <Link to={tab.path} draggable={false} aria-current={isActive ? 'page' : undefined} className="flex min-w-0 flex-1 items-center gap-2 self-stretch">
+      <Link to={buildTabHref(tab)} draggable={false} aria-current={isActive ? 'page' : undefined} className="flex min-w-0 flex-1 items-center gap-2 self-stretch">
         <TabIcon aria-hidden size={14} strokeWidth={ICON_STROKE_WIDTH} className={`shrink-0 ${isActive ? 'text-accent' : 'text-text-faint'}`} />
         <span className="truncate">{tab.title}</span>
       </Link>

@@ -1,7 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { database } from '../database/cifrando-database'
 import { saveSession } from '../database/meta-repository'
+import { createComposition } from '../database/studio-repository'
 import { openTab } from '../stores/open-tabs-store'
 import { listSetlistItems } from '../database/setlists-repository'
 import { openSongMoreMenu } from '../test/song-viewer-actions'
@@ -117,13 +119,13 @@ describe('Abas', () => {
     const router = renderAppAt('/')
     const tabs = await screen.findByRole('navigation', { name: 'Abas abertas' }, { timeout: 5000 })
     await userEvent.click(within(tabs).getByRole('button', { name: 'Nova cifra' }))
-    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/estudio\//))
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/musica\//))
     const firstPath = router.state.location.pathname
-    expect(await within(tabs).findByRole('link', { name: 'Sem título · editando' }, { timeout: 5000 })).toHaveAttribute('aria-current', 'page')
+    expect(await within(tabs).findByRole('link', { name: 'Sem título' }, { timeout: 5000 })).toHaveAttribute('aria-current', 'page')
     await userEvent.keyboard('{Meta>}t{/Meta}')
     await waitFor(() => expect(router.state.location.pathname).not.toBe(firstPath))
-    expect(router.state.location.pathname).toMatch(/^\/estudio\//)
-    await waitFor(() => expect(within(tabs).getAllByRole('link', { name: 'Sem título · editando' })).toHaveLength(2))
+    expect(router.state.location.pathname).toMatch(/^\/musica\//)
+    await waitFor(() => expect(within(tabs).getAllByRole('link', { name: 'Sem título' })).toHaveLength(2))
     await screen.findByRole('textbox', { name: 'Texto da cifra' })
   })
 
@@ -158,14 +160,16 @@ describe('Abas', () => {
   it('nova cifra abre na hora mesmo estando editando outra', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     await saveSession({ token: 't', user: { id: 'ana', email: 'ana@exemplo.com', username: 'ana', artistName: 'Ana Lima' } })
-    const { songs } = await seedShow()
-    const router = renderAppAt(`/estudio/${songs[0].id}`)
+    const composition = await createComposition('Ana Lima')
+    await database.songs.update(composition.id, { title: 'Primeira' })
+    const songs = [composition]
+    const router = renderAppAt(`/musica/${songs[0].id}?editar`)
     const tabs = await screen.findByRole('navigation', { name: 'Abas abertas' }, { timeout: 5000 })
     expect(await screen.findByRole('textbox', { name: 'Título' })).toHaveValue('Primeira')
     await userEvent.click(within(tabs).getByRole('button', { name: 'Nova cifra' }))
-    await waitFor(() => expect(router.state.location.pathname).not.toBe(`/estudio/${songs[0].id}`))
+    await waitFor(() => expect(router.state.location.pathname).not.toBe(`/musica/${songs[0].id}`))
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Título' })).toHaveValue('Sem título'))
-    expect(await within(tabs).findByRole('link', { name: 'Sem título · editando' })).toHaveAttribute('aria-current', 'page')
+    expect(await within(tabs).findByRole('link', { name: 'Sem título' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('textbox', { name: 'Texto da cifra' })).toHaveTextContent('[Verso]')
   })
 
@@ -187,9 +191,9 @@ describe('Abas', () => {
 
   it('toda página de cifra tem a aba dela ativa; cifra que não existe não abre aba', async () => {
     const { setlist, songs } = await seedShow()
-    const router = renderAppAt(`/estudio/${songs[0].id}`)
+    const router = renderAppAt(`/musica/${songs[0].id}?editar`)
     const tabs = await screen.findByRole('navigation', { name: 'Abas abertas' })
-    await expectActiveTab(tabs, 'Primeira · editando')
+    await expectActiveTab(tabs, 'Primeira')
     await router.navigate(`/repertorios/${setlist.id}`)
     await expectActiveTab(tabs, 'Bar do Zé')
     await router.navigate(`/repertorios/${setlist.id}/musica/nao-existe`)
@@ -198,7 +202,7 @@ describe('Abas', () => {
     await router.navigate('/repertorios/nao-existe')
     expect(await screen.findByText('Repertório não encontrado')).toBeInTheDocument()
     expect(within(tabs).queryByRole('link', { current: 'page' })).toBeNull()
-    expect(within(tabs).getAllByRole('link').map(link => link.textContent)).toEqual(['Primeira · editando', 'Bar do Zé'])
+    expect(within(tabs).getAllByRole('link').map(link => link.textContent)).toEqual(['Primeira', 'Bar do Zé'])
   })
 
   it('Cmd+Shift+T reabre as cifras fechadas, da última para a primeira, indo até cada uma', async () => {

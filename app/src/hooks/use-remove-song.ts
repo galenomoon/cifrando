@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { countSetlistsWithSong } from '../database/setlists-repository'
 import { deleteSong } from '../database/songs-repository'
 import { closeTabsMatching } from '../stores/open-tabs-store'
+import { buildSongPath } from '../utils/build-song-path'
 
 export function useRemoveSong(songId: string) {
   const navigate = useNavigate()
@@ -11,8 +12,8 @@ export function useRemoveSong(songId: string) {
 
   async function removeSong() {
     await deleteSong(songId)
-    closeTabsMatching(tab => tab.path === `/musica/${songId}` || tab.path === `/estudio/${songId}`)
-    const isShowingSong = location.pathname === `/musica/${songId}` || location.pathname === `/estudio/${songId}`
+    closeTabsMatching(tab => tab.path === buildSongPath(songId))
+    const isShowingSong = location.pathname === buildSongPath(songId)
     if (isShowingSong) navigate('/', { replace: true })
   }
 
