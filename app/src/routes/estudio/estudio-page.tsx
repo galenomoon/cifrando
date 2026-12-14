@@ -10,7 +10,7 @@ import { ChordSheetEditor } from '../../components/studio/chord-sheet-editor'
 import type { ChordSheetEditorHandle } from '../../components/studio/chord-sheet-editor'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { findSongById } from '../../database/songs-repository'
-import { snapshotSongVersion } from '../../database/studio-repository'
+import { findUnsavedComposition, snapshotSongVersion } from '../../database/studio-repository'
 import { useDebouncedSongDraft } from '../../hooks/use-debounced-song-draft'
 import { useRegisterTab } from '../../hooks/use-register-tab'
 import { PublicToggle } from './_components/public-toggle'
@@ -27,7 +27,7 @@ const FIELD_CLASS_NAME = 'min-w-0 rounded bg-transparent outline-none focus-visi
 
 export function EstudioPage() {
   const { songId = '' } = useParams()
-  const song = useLiveQuery(async () => (await findSongById(songId)) ?? null, [songId])
+  const song = useLiveQuery(async () => (await findSongById(songId)) ?? findUnsavedComposition(songId) ?? null, [songId])
   const [draftContent, setDraftContent] = useState<string | null>(null)
   const [editorGeneration, setEditorGeneration] = useState(0)
   const [mobilePane, setMobilePane] = useState<MobilePane>('edit')
@@ -43,6 +43,7 @@ export function EstudioPage() {
   if (song === undefined) return null
   if (song === null) return <EmptyState title="Música não encontrada" description="Ela pode ter sido removida da biblioteca." />
   const content = draftContent ?? song.content
+  const isUnsaved = findUnsavedComposition(song.id) !== undefined
 
   function changeContent(nextContent: string) {
     setDraftContent(nextContent)
@@ -72,12 +73,15 @@ export function EstudioPage() {
             </label>
           </span>
         </div>
-        <span className="text-[12px] text-text-faint">Salvo neste aparelho</span>
-        {song.origin === 'own' && <PublicToggle songId={song.id} isPublic={song.isPublic} />}
-        <button type="button" onClick={() => setIsShowingVersions(true)} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] text-text-muted hover:bg-surface-hover hover:text-text">
-          <RotateCcw size={15} strokeWidth={ICON_STROKE_WIDTH} />
-          Versões
-        </button>
+        {isUnsaved && <span className="text-[12px] text-text-faint">Rascunho: entra na biblioteca quando você editar</span>}
+        {!isUnsaved && <span className="text-[12px] text-text-faint">Salvo neste aparelho</span>}
+        {!isUnsaved && song.origin === 'own' && <PublicToggle songId={song.id} isPublic={song.isPublic} />}
+        {!isUnsaved && (
+          <button type="button" onClick={() => setIsShowingVersions(true)} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] text-text-muted hover:bg-surface-hover hover:text-text">
+            <RotateCcw size={15} strokeWidth={ICON_STROKE_WIDTH} />
+            Versões
+          </button>
+        )}
         <div className="w-full md:hidden">
           <SegmentedControl label="Editar ou ler" options={MOBILE_PANE_OPTIONS} value={mobilePane} onChange={setMobilePane} />
         </div>
