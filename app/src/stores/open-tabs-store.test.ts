@@ -46,6 +46,41 @@ describe('abas abertas', () => {
     unsubscribe()
   })
 
+  it('reabre as abas fechadas na ordem inversa, no lugar de onde saíram', async () => {
+    const { closeTab, openTab, readOpenTabs, reopenLastClosedTab } = await importFreshStore()
+    expect(reopenLastClosedTab()).toBeNull()
+    for (const key of ['a', 'b', 'c']) openTab({ key, path: `/${key}`, title: key })
+    closeTab('b')
+    closeTab('a')
+    closeTab('inexistente')
+    expect(reopenLastClosedTab()).toEqual({ key: 'a', path: '/a', title: 'a' })
+    expect(readOpenTabs().map(tab => tab.key)).toEqual(['a', 'c'])
+    openTab({ key: 'b', path: '/b', title: 'b' })
+    expect(reopenLastClosedTab()?.key).toBe('b')
+    expect(readOpenTabs().map(tab => tab.key)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('não reabre aba de conteúdo removido nem depois de sair da conta', async () => {
+    const { closeTab, closeTabsMatching, forgetOpenTabs, openTab, reopenLastClosedTab } = await importFreshStore()
+    for (const key of ['a', 'b']) openTab({ key, path: `/${key}`, title: key })
+    closeTab('a')
+    closeTab('b')
+    closeTabsMatching(tab => tab.key === 'b')
+    expect(reopenLastClosedTab()?.key).toBe('a')
+    closeTab('a')
+    forgetOpenTabs()
+    expect(reopenLastClosedTab()).toBeNull()
+  })
+
+  it('move uma aba para outra posição e ignora aba que não existe', async () => {
+    const { moveTab, openTab, readOpenTabs } = await importFreshStore()
+    for (const key of ['a', 'b', 'c']) openTab({ key, path: `/${key}`, title: key })
+    moveTab('c', 0)
+    expect(readOpenTabs().map(tab => tab.key)).toEqual(['c', 'a', 'b'])
+    moveTab('inexistente', 0)
+    expect(readOpenTabs().map(tab => tab.key)).toEqual(['c', 'a', 'b'])
+  })
+
   it('sem acesso ao armazenamento as abas ficam só na memória', async () => {
     const { openTab, readOpenTabs } = await importFreshStore()
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

@@ -7,6 +7,7 @@ import { useOpenSong } from '../hooks/use-open-song'
 import { usePageRefreshCount } from '../hooks/use-page-refresh-count'
 import { usePullToRefresh } from '../hooks/use-pull-to-refresh'
 import { useSidebarVisibility } from '../hooks/use-sidebar-visibility'
+import { useTabShortcuts } from '../hooks/use-tab-shortcuts'
 import { AccountDialogHost } from './account-dialog-host'
 import { BottomTabs } from './bottom-tabs'
 import { FloatingWindowBar } from './floating-window-bar'
@@ -21,6 +22,7 @@ import { ToastViewport } from './toast-viewport'
 
 export function AppShell() {
   useGlobalShortcuts()
+  useTabShortcuts()
   const openSong = useOpenSong()
   const isInspectorVisible = useInspectorVisibility()
   const isSidebarVisible = useSidebarVisibility()

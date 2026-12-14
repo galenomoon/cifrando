@@ -13,7 +13,7 @@ export function SidebarToggleButton() {
       onClick={toggleSidebarVisibility}
       aria-label={label}
       aria-expanded={isSidebarVisible}
-      title={`${label} (⌘\\)`}
+      title={`${label} (⌘⇧B)`}
       className="mb-1 grid size-[34px] place-items-center rounded-md text-text-faint transition-colors hover:bg-surface-hover hover:text-text"
     >
       <Icon size={18} strokeWidth={ICON_STROKE_WIDTH} />

@@ -7,6 +7,7 @@ export type OpenTab = {
 const STORAGE_KEY = 'cifrando:open-tabs'
 const MAXIMUM_TABS = 12
 const listeners = new Set<() => void>()
+const recentlyClosedTabs: { tab: OpenTab; index: number }[] = []
 
 function readStoredTabs(): OpenTab[] {
   try {
@@ -47,17 +48,38 @@ export function openTab(tab: OpenTab) {
 
 export function closeTab(key: string): string | null {
   const closedIndex = openTabs.findIndex(tab => tab.key === key)
+  if (closedIndex >= 0) recentlyClosedTabs.push({ tab: openTabs[closedIndex], index: closedIndex })
+  recentlyClosedTabs.splice(0, recentlyClosedTabs.length - MAXIMUM_TABS)
   const remainingTabs = openTabs.filter(tab => tab.key !== key)
   replaceTabs(remainingTabs)
   const neighborTab = remainingTabs[Math.min(closedIndex, remainingTabs.length - 1)]
   return neighborTab?.path ?? null
 }
 
+export function reopenLastClosedTab(): OpenTab | null {
+  const lastClosed = recentlyClosedTabs.pop()
+  if (!lastClosed) return null
+  const tabsWithoutDuplicate = openTabs.filter(tab => tab.key !== lastClosed.tab.key)
+  const insertionIndex = Math.min(lastClosed.index, tabsWithoutDuplicate.length)
+  replaceTabs([...tabsWithoutDuplicate.slice(0, insertionIndex), lastClosed.tab, ...tabsWithoutDuplicate.slice(insertionIndex)].slice(-MAXIMUM_TABS))
+  return lastClosed.tab
+}
+
+export function moveTab(key: string, targetIndex: number) {
+  const movingTab = openTabs.find(tab => tab.key === key)
+  if (!movingTab) return
+  const otherTabs = openTabs.filter(tab => tab.key !== key)
+  replaceTabs([...otherTabs.slice(0, targetIndex), movingTab, ...otherTabs.slice(targetIndex)])
+}
+
 export function closeTabsMatching(predicate: (tab: OpenTab) => boolean) {
+  const reopenableTabs = recentlyClosedTabs.filter(closed => !predicate(closed.tab))
+  recentlyClosedTabs.splice(0, recentlyClosedTabs.length, ...reopenableTabs)
   replaceTabs(openTabs.filter(tab => !predicate(tab)))
 }
 
 export function forgetOpenTabs() {
+  recentlyClosedTabs.length = 0
   replaceTabs([])
 }
 
