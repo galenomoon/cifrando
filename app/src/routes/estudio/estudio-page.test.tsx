@@ -81,14 +81,13 @@ describe('Estúdio', () => {
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/estudio\//))
     const songId = router.state.location.pathname.split('/').at(-1)!
     expect(await screen.findByText('Rascunho: entra na biblioteca quando você editar')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Privada' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Compartilhar/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Versões' })).not.toBeInTheDocument()
     expect(await database.songs.get(songId)).toBeUndefined()
     await userEvent.type(screen.getByRole('textbox', { name: 'Título' }), ' novo')
     await expect.poll(async () => (await database.songs.get(songId))?.title).toBe('Sem título novo')
     expect(await database.songs.get(songId)).toMatchObject({ origin: 'own', artist: 'Ana Lima', content: expect.stringContaining('[Verso]') })
-    await userEvent.click(await screen.findByRole('button', { name: 'Privada' }))
-    await expect.poll(async () => (await database.songs.get(songId))?.isPublic).toBe(true)
+    expect(await screen.findByRole('button', { name: 'Compartilhar · Privada' })).toBeInTheDocument()
   })
 
   it('versão de cifra do Cifra Club não oferece publicar', async () => {
@@ -97,7 +96,7 @@ describe('Estúdio', () => {
     const fork = await createFork((await seedSong('Aquarela')).id)
     renderAppAt(`/estudio/${fork.id}`)
     await screen.findByRole('textbox', { name: 'Texto da cifra' })
-    expect(screen.queryByRole('button', { name: 'Privada' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Compartilhar/ })).not.toBeInTheDocument()
   })
 
   it('a música importada mostra o atalho para a sua versão', async () => {
@@ -144,18 +143,17 @@ describe('Estúdio', () => {
     expect(key).not.toHaveValue('D')
   })
 
-  it('composição pública oferece copiar o link', async () => {
+  it('o botão de compartilhar mostra quem pode ver e abre as opções', async () => {
     stubOfflineServer()
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const composition = await createComposition('Ana Lima')
-    await database.songs.update(composition.id, { isPublic: true })
+    await database.songs.update(composition.id, { visibility: 'unlisted' })
     renderAppAt(`/estudio/${composition.id}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Copiar link público' }))
-    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/p/${composition.id}`)
-    await userEvent.click(screen.getByRole('button', { name: 'Pública' }))
-    await expect.poll(async () => (await database.songs.get(composition.id))?.isPublic).toBe(false)
-    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+    await userEvent.click(await screen.findByRole('button', { name: 'Compartilhar · Não listada' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Compartilhar' }))
+    await userEvent.click(dialog.getByRole('radio', { name: /^Pública/ }))
+    expect(await screen.findByRole('button', { name: 'Compartilhar · Pública' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Compartilhar' })).not.toBeInTheDocument()
   })
 
   it('restaura uma versão antiga no editor e fecha a lista', async () => {

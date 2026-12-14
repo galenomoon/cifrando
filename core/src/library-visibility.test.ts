@@ -1,26 +1,54 @@
 import { describe, expect, it } from 'vitest'
-import { filterLibrarySongsByVisibility, isLibraryVisibilityFilter, readSongVisibility } from './library-visibility'
+import { canOpenSharedSong, filterLibrarySongsByVisibility, isLibraryVisibilityFilter, isListedSong, isSongVisibility, resolveSongVisibility } from './library-visibility'
 
 const SONGS = [
-  { id: 'publicada', isPublic: true },
-  { id: 'rascunho', isPublic: false },
-  { id: 'do-cifra-club', isPublic: false },
+  { id: 'publicada', visibility: 'public' as const },
+  { id: 'por-link', visibility: 'unlisted' as const },
+  { id: 'rascunho', visibility: 'private' as const },
 ]
 
-describe('visibilidade da biblioteca', () => {
-  it('pública é só o que foi publicado; o resto é privado', () => {
-    expect(readSongVisibility({ isPublic: true })).toBe('public')
-    expect(readSongVisibility({ isPublic: false })).toBe('private')
+describe('visibilidade das músicas', () => {
+  it('aparelho antigo manda só pública ou não; versão nova manda a visibilidade', () => {
+    expect(resolveSongVisibility({ origin: 'own', isPublic: true })).toBe('public')
+    expect(resolveSongVisibility({ origin: 'own', isPublic: false })).toBe('private')
+    expect(resolveSongVisibility({ origin: 'own', isPublic: false, visibility: 'unlisted' })).toBe('unlisted')
   })
 
-  it('filtra por pública, privada ou todas', () => {
+  it('cifra do Cifra Club e versões dela ficam sempre privadas', () => {
+    expect(resolveSongVisibility({ origin: 'fork', isPublic: true, visibility: 'public' })).toBe('private')
+    expect(resolveSongVisibility({ origin: 'import', isPublic: true })).toBe('private')
+  })
+
+  it('pública e não listada abrem para qualquer um; privada só para o autor e convidados', () => {
+    expect(canOpenSharedSong({ visibility: 'public', isAuthor: false, isInvited: false })).toBe(true)
+    expect(canOpenSharedSong({ visibility: 'unlisted', isAuthor: false, isInvited: false })).toBe(true)
+    expect(canOpenSharedSong({ visibility: 'private', isAuthor: false, isInvited: false })).toBe(false)
+    expect(canOpenSharedSong({ visibility: 'private', isAuthor: true, isInvited: false })).toBe(true)
+    expect(canOpenSharedSong({ visibility: 'private', isAuthor: false, isInvited: true })).toBe(true)
+  })
+
+  it('só a pública aparece na busca e no perfil', () => {
+    expect(isListedSong('public')).toBe(true)
+    expect(isListedSong('unlisted')).toBe(false)
+    expect(isListedSong('private')).toBe(false)
+  })
+
+  it('reconhece só as visibilidades conhecidas', () => {
+    expect(isSongVisibility('unlisted')).toBe(true)
+    expect(isSongVisibility('secreta')).toBe(false)
+  })
+})
+
+describe('filtro da biblioteca', () => {
+  it('filtra por pública, não listada, privada ou todas', () => {
     expect(filterLibrarySongsByVisibility(SONGS, 'all')).toBe(SONGS)
     expect(filterLibrarySongsByVisibility(SONGS, 'public').map(song => song.id)).toEqual(['publicada'])
-    expect(filterLibrarySongsByVisibility(SONGS, 'private').map(song => song.id)).toEqual(['rascunho', 'do-cifra-club'])
+    expect(filterLibrarySongsByVisibility(SONGS, 'unlisted').map(song => song.id)).toEqual(['por-link'])
+    expect(filterLibrarySongsByVisibility(SONGS, 'private').map(song => song.id)).toEqual(['rascunho'])
   })
 
   it('reconhece só os filtros conhecidos', () => {
-    expect(isLibraryVisibilityFilter('private')).toBe(true)
+    expect(isLibraryVisibilityFilter('unlisted')).toBe(true)
     expect(isLibraryVisibilityFilter('publicas')).toBe(false)
   })
 })

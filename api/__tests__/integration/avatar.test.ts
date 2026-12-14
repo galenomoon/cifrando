@@ -45,7 +45,7 @@ describeWithDatabase('foto de perfil', () => {
 
   it('cifras públicas mostram a foto de quem postou', async () => {
     const token = await registerUser('galeno')
-    await runSync(token, null, { songs: [buildSong({ id: 'tua-excecao', origin: 'own', sourceUrl: null, title: 'Tua Exceção', isPublic: true })] })
+    await runSync(token, null, { songs: [buildSong({ id: 'tua-excecao', origin: 'own', sourceUrl: null, title: 'Tua Exceção', visibility: 'public' })] })
     const searchBeforePhoto = await searchPublicSongs(new NextRequest('http://localhost/api/public/songs?q=tua%20excecao'))
     expect((await searchBeforePhoto.json()).songs[0].authorAvatarUrl).toBeNull()
 

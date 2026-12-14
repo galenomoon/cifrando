@@ -5,7 +5,7 @@ import { resetDatabase } from '../test/reset-database'
 import { hydrateImportedSongs } from './hydrate-imported-songs'
 
 function buildSongWithoutContent(id: string, sourceUrl: string | null): LibrarySong {
-  return { id, sourceUrl, title: id, artist: 'A', originalKey: 'C', content: '', origin: 'import', forkOfId: null, isPublic: false, mediaLinks: [], needsContent: 1, savedAt: 1, updatedAt: 1, dirty: 0 }
+  return { id, sourceUrl, title: id, artist: 'A', originalKey: 'C', content: '', origin: 'import', forkOfId: null, visibility: 'private', mediaLinks: [], needsContent: 1, savedAt: 1, updatedAt: 1, dirty: 0 }
 }
 
 describe('buscar o texto das cifras importadas', () => {

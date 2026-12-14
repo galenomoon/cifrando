@@ -26,7 +26,7 @@ function requestProfile(username: string) {
 
 async function publishSong(username: string, overrides: Parameters<typeof buildSong>[0]) {
   const token = await registerUser(username)
-  await runSync(token, null, { songs: [buildSong({ origin: 'own', sourceUrl: null, isPublic: true, ...overrides })] })
+  await runSync(token, null, { songs: [buildSong({ origin: 'own', sourceUrl: null, visibility: 'public', ...overrides })] })
 }
 
 describeWithDatabase('perfis e cifras públicas', () => {
@@ -53,9 +53,9 @@ describeWithDatabase('perfis e cifras públicas', () => {
   })
 
   it('nunca mostra privadas nem versões do Cifra Club', async () => {
-    await publishSong('galeno', { id: 'privada', title: 'Tua Exceção', isPublic: false })
+    await publishSong('galeno', { id: 'privada', title: 'Tua Exceção', visibility: 'private' })
     const token = await registerUser('ana')
-    await runSync(token, null, { songs: [buildSong({ id: 'versao', origin: 'fork', sourceUrl: null, title: 'Tua Exceção', isPublic: true })] })
+    await runSync(token, null, { songs: [buildSong({ id: 'versao', origin: 'fork', sourceUrl: null, title: 'Tua Exceção', visibility: 'public' })] })
     expect((await requestSongSearch('tua excecao')).songs).toEqual([])
   })
 
@@ -70,8 +70,8 @@ describeWithDatabase('perfis e cifras públicas', () => {
     const token = await registerUser('galeno')
     await runSync(token, null, {
       songs: [
-        buildSong({ id: 'publica', origin: 'own', sourceUrl: null, title: 'Tua Exceção', isPublic: true }),
-        buildSong({ id: 'rascunho', origin: 'own', sourceUrl: null, title: 'Rascunho', isPublic: false }),
+        buildSong({ id: 'publica', origin: 'own', sourceUrl: null, title: 'Tua Exceção', visibility: 'public' }),
+        buildSong({ id: 'rascunho', origin: 'own', sourceUrl: null, title: 'Rascunho', visibility: 'private' }),
       ],
     })
     const response = await requestProfile('@Galeno')

@@ -19,7 +19,7 @@ describeWithDatabase('página de música pública com prévia do link', () => {
 
   it('devolve o app com título, autor e trecho da letra para a prévia', async () => {
     const token = await registerUser('ana')
-    await runSync(token, null, { songs: [buildSong({ id: 'minha', origin: 'own', sourceUrl: null, content: 'G  C\nminha letra', isPublic: true })] })
+    await runSync(token, null, { songs: [buildSong({ id: 'minha', origin: 'own', sourceUrl: null, content: 'G  C\nminha letra', visibility: 'public' })] })
     const { response, html } = await requestPublicSongPage('minha')
     expect(response.headers.get('Content-Type')).toContain('text/html')
     expect(html).toContain('<meta property="og:title" content="Aquarela" />')
@@ -30,7 +30,7 @@ describeWithDatabase('página de música pública com prévia do link', () => {
 
   it('música privada devolve o app sem prévia', async () => {
     const token = await registerUser('ana')
-    await runSync(token, null, { songs: [buildSong({ id: 'privada', origin: 'own', sourceUrl: null, isPublic: false })] })
+    await runSync(token, null, { songs: [buildSong({ id: 'privada', origin: 'own', sourceUrl: null, visibility: 'private' })] })
     const { response, html } = await requestPublicSongPage('privada')
     expect(response.status).toBe(200)
     expect(html).not.toContain('og:title')

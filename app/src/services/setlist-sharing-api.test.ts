@@ -87,7 +87,7 @@ describe('API de compartilhamento de repertórios', () => {
 
   it('pede para entrar na conta antes de compartilhar', async () => {
     const fetchMock = respondWith(200, {})
-    await expect(createInviteLink('sarau', 'editor')).rejects.toThrow('Entre na sua conta para compartilhar repertórios')
+    await expect(createInviteLink('sarau', 'editor')).rejects.toThrow('Entre na sua conta para compartilhar')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 

@@ -11,6 +11,6 @@ type LibraryResultRowProps = {
 }
 
 export function LibraryResultRow({ song, setlist }: LibraryResultRowProps) {
-  if (!setlist) return <SongListItem songId={song.id} title={song.title} subtitle={song.artist} isPublic={song.isPublic} />
+  if (!setlist) return <SongListItem songId={song.id} title={song.title} subtitle={song.artist} visibility={song.visibility} />
   return <SetlistCandidateRow title={song.title} subtitle={song.artist} thumb={<SongThumb title={song.title} />} onAdd={() => addSongToSetlistWithFeedback(setlist, song.id, song.title)} />
 }

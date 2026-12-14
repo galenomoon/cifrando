@@ -9,7 +9,7 @@ import {
   findForkOf,
   listSongVersions,
   restoreSongVersion,
-  setSongPublic,
+  setSongVisibility,
   snapshotSongVersion,
   updateSongDraft,
 } from './studio-repository'
@@ -47,11 +47,11 @@ describe('estúdio', () => {
   it('só composição própria pode ficar pública', async () => {
     const composition = await createComposition('Ana')
     const fork = await createFork((await seedSong('Aquarela')).id)
-    await setSongPublic(composition.id, true)
-    await setSongPublic(fork.id, true)
-    await setSongPublic('nada', true)
-    expect((await database.songs.get(composition.id))?.isPublic).toBe(true)
-    expect((await database.songs.get(fork.id))?.isPublic).toBe(false)
+    await setSongVisibility(composition.id, 'unlisted')
+    await setSongVisibility(fork.id, 'public')
+    await setSongVisibility('nada', 'public')
+    expect((await database.songs.get(composition.id))?.visibility).toBe('unlisted')
+    expect((await database.songs.get(fork.id))?.visibility).toBe('private')
   })
 
   it('guarda retratos sem repetir e restaurar não apaga nada', async () => {

@@ -1,3 +1,4 @@
+import type { SongVisibility } from '@cifrando/core'
 import { NavLink } from 'react-router'
 import { updateSongDraft } from '../database/studio-repository'
 import { useIsRenamingInline } from '../hooks/use-inline-rename'
@@ -9,7 +10,7 @@ import { SongVisibilityIcon } from './song-visibility-icon'
 type SidebarSongLinkProps = {
   songId: string
   title: string
-  isPublic: boolean
+  visibility: SongVisibility
   isOwnVersion: boolean
 }
 
@@ -20,7 +21,7 @@ function composeSidebarSongLinkClassName({ isActive }: { isActive: boolean }) {
   return `${ROW_CLASS_NAME} text-text-muted hover:bg-surface-hover hover:text-text`
 }
 
-export function SidebarSongLink({ songId, title, isPublic, isOwnVersion }: SidebarSongLinkProps) {
+export function SidebarSongLink({ songId, title, visibility, isOwnVersion }: SidebarSongLinkProps) {
   const inlineRenameKey = `sidebar-song:${songId}`
   const songMenuTrigger = useSongMenuTrigger(songId, { key: inlineRenameKey, hasMobileDialog: false })
   const isRenaming = useIsRenamingInline(inlineRenameKey)
@@ -37,7 +38,7 @@ export function SidebarSongLink({ songId, title, isPublic, isOwnVersion }: Sideb
         {title}
         {isOwnVersion && <span className="text-text-faint"> · minha</span>}
       </span>
-      <SongVisibilityIcon isPublic={isPublic} />
+      <SongVisibilityIcon visibility={visibility} />
     </NavLink>
   )
 }

@@ -14,7 +14,7 @@ function buildSharedSong(overrides: Partial<LibrarySong> = {}): LibrarySong {
     content: 'E  A\nletra da bia',
     origin: 'own',
     forkOfId: null,
-    isPublic: true,
+    visibility: 'public',
     mediaLinks: [],
     needsContent: 0,
     savedAt: 1,
@@ -36,7 +36,7 @@ describe('salvar música de repertório compartilhado', () => {
 
   it('composição de outra pessoa vira uma cópia privada ligada à original', async () => {
     const saved = await saveSharedSongToLibrary(buildSharedSong())
-    expect(saved).toMatchObject({ origin: 'fork', forkOfId: 'da-bia', isPublic: false, dirty: 1, content: 'E  A\nletra da bia' })
+    expect(saved).toMatchObject({ origin: 'fork', forkOfId: 'da-bia', visibility: 'private', dirty: 1, content: 'E  A\nletra da bia' })
     expect(await database.songs.get(saved.id)).toEqual(saved)
   })
 

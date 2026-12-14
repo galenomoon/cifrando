@@ -31,7 +31,7 @@ export type { ProfileLink, ProfileLinkParseResult, ProfileLinkPlatform, PublicPr
 export { formatAppVersion, isNewerBuild, readBuildNumberFromReleaseTag, readBuildNumberFromVersion } from './app-release'
 export { DEFAULT_LIBRARY_SORT_MODE, LIBRARY_SORT_MODES, isLibrarySortMode, sortLibrarySongs } from './library-sort'
 export type { LibrarySortMode } from './library-sort'
-export { LIBRARY_VISIBILITY_FILTERS, filterLibrarySongsByVisibility, isLibraryVisibilityFilter, readSongVisibility } from './library-visibility'
+export { LIBRARY_VISIBILITY_FILTERS, SONG_VISIBILITIES, canOpenSharedSong, filterLibrarySongsByVisibility, isLibraryVisibilityFilter, isListedSong, isSongVisibility, resolveSongVisibility } from './library-visibility'
 export type { LibraryVisibilityFilter, SongVisibility } from './library-visibility'
 export { findSectionAtBar, parseSectionHeader } from './section-header'
 export type { SectionHeader } from './section-header'

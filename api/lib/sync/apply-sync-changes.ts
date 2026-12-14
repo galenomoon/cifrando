@@ -1,4 +1,4 @@
-import { canEditSetlist, canPublishSong, isIncomingNewer, listValidMediaLinks, stripImportedContent } from '@cifrando/core'
+import { canEditSetlist, isIncomingNewer, listValidMediaLinks, resolveSongVisibility, stripImportedContent } from '@cifrando/core'
 import type { SyncDeletion } from '@cifrando/core'
 import type { Prisma } from '@/app/generated/prisma/client'
 import { prisma } from '../prisma'
@@ -23,7 +23,7 @@ async function applySongs(transaction: Transaction, userId: string, songs: SyncP
       originalKey: song.originalKey,
       content: song.content,
       forkOfId: song.forkOfId,
-      isPublic: song.isPublic && canPublishSong(song.origin),
+      visibility: resolveSongVisibility(incomingSong),
       mediaLinks: listValidMediaLinks(song.mediaLinks).map(link => link.url),
       savedAt: new Date(song.savedAt),
       updatedAt: new Date(song.updatedAt),

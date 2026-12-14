@@ -1,17 +1,15 @@
-import { readSongVisibility } from '@cifrando/core'
-import { Globe, Lock } from 'lucide-react'
+import type { SongVisibility } from '@cifrando/core'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
+import { SONG_VISIBILITY_DETAILS } from '../constants/song-visibility-details'
 
 type SongVisibilityIconProps = {
-  isPublic: boolean
+  visibility: SongVisibility
 }
 
-export function SongVisibilityIcon({ isPublic }: SongVisibilityIconProps) {
-  const isPublicSong = readSongVisibility({ isPublic }) === 'public'
-  const Icon = isPublicSong ? Globe : Lock
-  const label = isPublicSong ? 'Pública' : 'Privada'
+export function SongVisibilityIcon({ visibility }: SongVisibilityIconProps) {
+  const { label, icon: Icon } = SONG_VISIBILITY_DETAILS[visibility]
   return (
-    <span role="img" aria-label={label} title={label} className={`shrink-0 ${isPublicSong ? 'text-accent' : 'text-text-faint'}`}>
+    <span role="img" aria-label={label} title={label} className={`shrink-0 ${visibility === 'private' ? 'text-text-faint' : 'text-accent'}`}>
       <Icon aria-hidden size={13} strokeWidth={ICON_STROKE_WIDTH} />
     </span>
   )

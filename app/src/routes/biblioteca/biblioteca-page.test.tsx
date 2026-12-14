@@ -2,7 +2,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { saveImportedSong } from '../../database/songs-repository'
-import { createComposition, setSongPublic, updateSongDraft } from '../../database/studio-repository'
+import { createComposition, setSongVisibility, updateSongDraft } from '../../database/studio-repository'
 import { AQUARELA_SONG, AQUARELA_URL } from '../../test/mock-cifra-club'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
@@ -20,7 +20,7 @@ describe('Biblioteca', () => {
   it('lista as músicas com o ícone de pública ou privada no lugar do tom', async () => {
     const composition = await createComposition('GVLENO')
     await updateSongDraft(composition.id, { title: 'Tua Exceção' })
-    await setSongPublic(composition.id, true)
+    await setSongVisibility(composition.id, 'public')
     await saveImportedSong({ sourceUrl: AQUARELA_URL, title: 'Aquarela', artist: 'Toquinho', originalKey: 'G', content: AQUARELA_SONG.content })
     renderAppAt('/')
     const main = screen.getByRole('main')
@@ -54,7 +54,7 @@ describe('Biblioteca', () => {
   it('filtra entre públicas e privadas e mostra o ícone na barra lateral', async () => {
     const tuaExcecao = await createComposition('GVLENO')
     await updateSongDraft(tuaExcecao.id, { title: 'Tua Exceção' })
-    await setSongPublic(tuaExcecao.id, true)
+    await setSongVisibility(tuaExcecao.id, 'public')
     await saveImportedSong({ sourceUrl: AQUARELA_URL, title: 'Aquarela', artist: 'Toquinho', originalKey: 'G', content: AQUARELA_SONG.content })
     const router = renderAppAt('/')
     await waitFor(() => expect(readLibraryOrder()).toEqual(['Aquarela', 'Tua Exceção']))

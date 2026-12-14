@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AppUpdateButton } from './app-update-button'
 import { AppVersionLabel } from './app-version-label'
 import { useSession } from '../hooks/use-session'
-import type { AccountDialogRequest } from '../stores/account-dialog-store'
+import type { AccountDialogRequest, AccountMode } from '../stores/account-dialog-store'
 import { closeAccountDialog } from '../stores/account-dialog-store'
 import { showToast } from '../stores/toast-store'
 import { AccountPanel } from './account-panel'
@@ -15,8 +15,6 @@ type AccountDialogProps = {
   request: AccountDialogRequest
 }
 
-type AccountMode = 'sign-in' | 'sign-up'
-
 const MODE_OPTIONS: { value: AccountMode; label: string }[] = [
   { value: 'sign-in', label: 'Entrar' },
   { value: 'sign-up', label: 'Criar conta' },
@@ -26,7 +24,7 @@ const SIGNED_OUT_DESCRIPTION = 'Buscar, salvar e montar repertórios funciona se
 
 export function AccountDialog({ request }: AccountDialogProps) {
   const session = useSession()
-  const [mode, setMode] = useState<AccountMode>('sign-in')
+  const [mode, setMode] = useState<AccountMode>(request.initialMode)
 
   function finishSignIn() {
     closeAccountDialog()

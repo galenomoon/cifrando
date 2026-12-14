@@ -22,7 +22,7 @@ export async function saveImportedSong(input: ImportedSongInput): Promise<Librar
   const existingSong = await findSongBySourceUrl(input.sourceUrl)
   if (existingSong) return existingSong
   const now = readMonotonicTime()
-  const song: LibrarySong = { ...input, id: crypto.randomUUID(), origin: 'import', forkOfId: null, isPublic: false, mediaLinks: [], needsContent: 0, savedAt: now, updatedAt: now, dirty: 1 }
+  const song: LibrarySong = { ...input, id: crypto.randomUUID(), origin: 'import', forkOfId: null, visibility: 'private', mediaLinks: [], needsContent: 0, savedAt: now, updatedAt: now, dirty: 1 }
   await database.transaction('rw', database.songs, database.preferences, async () => {
     await database.songs.add(song)
     await movePreference(input.sourceUrl, song.id)

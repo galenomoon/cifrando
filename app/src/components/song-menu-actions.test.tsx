@@ -1,9 +1,9 @@
+import type { SongVisibility } from '@cifrando/core'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { database } from '../database/cifrando-database'
 import { saveSession } from '../database/meta-repository'
-import { findSongById } from '../database/songs-repository'
 import { createComposition, createFork } from '../database/studio-repository'
 import { openSongMenu } from '../stores/song-menu-store'
 import { renderAppAt } from '../test/render-app-at'
@@ -16,10 +16,10 @@ async function openMenuOn(title: string) {
   return screen.findByRole('menu', { name: title })
 }
 
-async function seedOwnComposition(title: string, isPublic: boolean) {
+async function seedOwnComposition(title: string, visibility: SongVisibility) {
   await saveSession({ token: 't', user: { id: 'ana', email: 'ana@exemplo.com', username: 'ana', artistName: 'Ana Lima' } })
   const composition = await createComposition('Ana Lima')
-  await database.songs.update(composition.id, { title, isPublic })
+  await database.songs.update(composition.id, { title, visibility })
   return composition
 }
 
@@ -54,22 +54,20 @@ describe('Ações do menu da música', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(`/musica/${original.id}`))
   })
 
-  it('torna privada e copia o link de uma composição pública', async () => {
+  it('copia o link de uma composição não listada; privada não oferece o link', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-    const composition = await seedOwnComposition('Minha canção', true)
+    const composition = await seedOwnComposition('Minha canção', 'unlisted')
     renderAppAt('/repertorios')
-    await userEvent.click(within(await openMenuOn('Minha canção')).getByRole('menuitem', { name: 'Copiar link público' }))
+    await userEvent.click(within(await openMenuOn('Minha canção')).getByRole('menuitem', { name: 'Copiar link' }))
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/p/${composition.id}`)
-    expect(await screen.findByText('Link público copiado')).toBeInTheDocument()
-
-    await userEvent.click(within(await openMenuOn('Minha canção')).getByRole('menuitem', { name: 'Tornar privada' }))
-    await waitFor(async () => expect((await findSongById(composition.id))?.isPublic).toBe(false))
-    expect(await screen.findByText('Agora é privada: o link deixou de funcionar')).toBeInTheDocument()
+    expect(await screen.findByText('Link copiado')).toBeInTheDocument()
+    await database.songs.update(composition.id, { visibility: 'private' })
+    expect(within(await openMenuOn('Minha canção')).queryByRole('menuitem', { name: 'Copiar link' })).not.toBeInTheDocument()
   })
 
   it('edita uma composição própria no estúdio', async () => {
-    const composition = await seedOwnComposition('Minha canção', false)
+    const composition = await seedOwnComposition('Minha canção', 'private')
     const router = renderAppAt('/repertorios')
     await userEvent.click(within(await openMenuOn('Minha canção')).getByRole('menuitem', { name: 'Editar' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(`/estudio/${composition.id}`))

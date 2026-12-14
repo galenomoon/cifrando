@@ -1,3 +1,4 @@
+import { resolveSongVisibility } from '@cifrando/core'
 import type { SyncChanges, SyncDeletion, SyncSong } from '@cifrando/core'
 import { database } from '../database/cifrando-database'
 import type { LibrarySong } from '../database/library-song'
@@ -16,7 +17,8 @@ function hasNewerLocalChange(local: VersionedLocalRecord | undefined, remoteTime
 function convertRemoteSong(remote: SyncSong, local: LibrarySong | undefined): LibrarySong {
   const remoteContent = remote.origin === 'import' ? null : remote.content
   const content = remoteContent ?? local?.content ?? ''
-  return { ...remote, content, mediaLinks: remote.mediaLinks ?? [], needsContent: content ? 0 : 1, dirty: 0 }
+  const { isPublic: _isPublic, ...remoteFields } = remote
+  return { ...remoteFields, content, visibility: resolveSongVisibility(remote), mediaLinks: remote.mediaLinks ?? [], needsContent: content ? 0 : 1, dirty: 0 }
 }
 
 async function preserveLosingLocalText(local: LibrarySong | undefined, remote: SyncSong) {

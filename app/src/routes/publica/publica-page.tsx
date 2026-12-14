@@ -7,12 +7,14 @@ import { ListenButton } from '../../components/song-viewer/listen-button'
 import { MediaPlayerPanel } from '../../components/song-viewer/media-player-panel'
 import { SongSheet } from '../../components/song-viewer/song-sheet'
 import { usePublicResource } from '../../hooks/use-public-resource'
+import { useSession } from '../../hooks/use-session'
 import { fetchPublicSong } from '../../services/public-song-api'
 import { buildProfilePath } from '../../utils/build-profile-path'
 
 export function PublicaPage() {
   const { songId = '' } = useParams()
-  const state = usePublicResource(songId, fetchPublicSong)
+  const session = useSession()
+  const state = usePublicResource(songId, fetchPublicSong, session?.user.id)
   const [isPlayerOpen, setIsPlayerOpen] = useState(false)
 
   if (state.status === 'loading') return null

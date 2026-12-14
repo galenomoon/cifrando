@@ -1,21 +1,21 @@
 import { canPublishSong } from '@cifrando/core'
-import { ArrowUpRight, ExternalLink, GitFork, Globe, GlobeLock, Headphones, Link, ListPlus, PenLine, TextCursorInput, Trash } from 'lucide-react'
+import { ArrowUpRight, ExternalLink, GitFork, Headphones, Link, ListPlus, PenLine, Share2, TextCursorInput, Trash } from 'lucide-react'
 import { useState } from 'react'
 import { useMatch, useNavigate } from 'react-router'
 import type { LibrarySong } from '../database/library-song'
-import { setSongPublic, updateSongDraft } from '../database/studio-repository'
+import { updateSongDraft } from '../database/studio-repository'
 import { useEditSong } from '../hooks/use-edit-song'
 import { SAVED_SONG_ROUTE } from '../hooks/use-open-song'
 import { startInlineRename } from '../stores/inline-rename-store'
 import { closeSongMenu } from '../stores/song-menu-store'
 import type { SongMenuRequest } from '../stores/song-menu-store'
-import { showToast } from '../stores/toast-store'
-import { copyPublicSongLink } from '../utils/copy-public-song-link'
+import { copySongLink } from '../utils/copy-song-link'
 import { finishSongRename } from '../utils/finish-song-rename'
 import { AddToSetlistDialog } from './add-to-setlist-dialog'
 import { MediaLinksDialog } from './media-links-dialog'
 import { RemoveSongDialog } from './remove-song-dialog'
 import { RenameDialog } from './rename-dialog'
+import { SongSharingDialog } from './song-sharing/song-sharing-dialog'
 import { SongMenuItem } from './song-menu-item'
 import { SongMenuPanel } from './song-menu-panel'
 import { SongMenuSeparator } from './song-menu-separator'
@@ -25,7 +25,7 @@ type SongMenuProps = {
   request: SongMenuRequest
 }
 
-type SongMenuView = 'actions' | 'setlists' | 'remove' | 'rename' | 'media'
+type SongMenuView = 'actions' | 'setlists' | 'remove' | 'rename' | 'media' | 'sharing'
 
 function describeEditLabel(song: LibrarySong, hasFork: boolean) {
   if (song.origin !== 'import') return 'Editar'
@@ -45,13 +45,6 @@ export function SongMenu({ song, request }: SongMenuProps) {
     action()
   }
 
-  async function togglePublic() {
-    closeSongMenu()
-    await setSongPublic(song.id, !song.isPublic)
-    if (song.isPublic) return showToast('Agora é privada: o link deixou de funcionar')
-    await copyPublicSongLink(song.id, 'Agora é pública · link copiado')
-  }
-
   function startRenaming() {
     setView('rename')
     if (request.inlineRename) startInlineRename(request.inlineRename.key)
@@ -66,6 +59,7 @@ export function SongMenu({ song, request }: SongMenuProps) {
     )
   }
   if (view === 'setlists') return <AddToSetlistDialog songId={song.id} songTitle={song.title} onClose={closeSongMenu} />
+  if (view === 'sharing') return <SongSharingDialog song={song} onClose={closeSongMenu} />
   if (view === 'media') return <MediaLinksDialog songId={song.id} mediaLinks={song.mediaLinks} onClose={closeSongMenu} />
   if (view === 'remove') return <RemoveSongDialog songId={song.id} songTitle={song.title} onClose={closeSongMenu} />
 
@@ -79,8 +73,8 @@ export function SongMenu({ song, request }: SongMenuProps) {
       <SongMenuItem icon={PenLine} label={describeEditLabel(song, Boolean(existingFork))} onSelect={() => runAndClose(editSong)} />
       {existingFork && <SongMenuItem icon={GitFork} label="Abrir minha versão" onSelect={() => runAndClose(() => navigate(`/musica/${existingFork.id}`))} />}
       {song.forkOfId && <SongMenuItem icon={GitFork} label="Ver original" onSelect={() => runAndClose(() => navigate(`/musica/${song.forkOfId}`))} />}
-      {canPublishSong(song.origin) && <SongMenuItem icon={song.isPublic ? GlobeLock : Globe} label={song.isPublic ? 'Tornar privada' : 'Tornar pública'} onSelect={togglePublic} />}
-      {song.isPublic && <SongMenuItem icon={Link} label="Copiar link público" onSelect={() => runAndClose(() => copyPublicSongLink(song.id))} />}
+      {canPublishSong(song.origin) && <SongMenuItem icon={Share2} label="Compartilhar" onSelect={() => setView('sharing')} />}
+      {song.visibility !== 'private' && <SongMenuItem icon={Link} label="Copiar link" onSelect={() => runAndClose(() => copySongLink(song.id))} />}
       {song.origin === 'import' && sourceUrl && <SongMenuItem icon={ExternalLink} label="Abrir no Cifra Club" onSelect={() => runAndClose(() => window.open(sourceUrl, '_blank', 'noopener'))} />}
       <SongMenuSeparator />
       <SongMenuItem icon={Trash} label="Remover da biblioteca" isDanger onSelect={() => setView('remove')} />

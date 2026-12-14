@@ -1,3 +1,4 @@
+import { SONG_VISIBILITIES } from '@cifrando/core'
 import { z } from 'zod'
 
 const MAX_ITEMS_PER_KIND = 5000
@@ -16,6 +17,7 @@ const songSchema = z.object({
   content: z.string().max(MAX_TEXT_LENGTH).nullable(),
   forkOfId: identifier.nullable(),
   isPublic: z.boolean(),
+  visibility: z.enum(SONG_VISIBILITIES).optional(),
   mediaLinks: z.array(z.string().max(500)).max(20).default([]),
   savedAt: timestamp,
   updatedAt: timestamp,

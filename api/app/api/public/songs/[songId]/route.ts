@@ -1,19 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { AVATAR_VERSION_SELECT, buildAvatarPath } from '@/lib/avatar-path'
-import { prisma } from '@/lib/prisma'
-import { PUBLIC_SONG_FILTER } from '@/lib/public-profile/public-song-filter'
+import { buildAvatarPath } from '@/lib/avatar-path'
+import { authenticateRequest } from '@/lib/session'
+import { lookUpSharedSong } from '@/lib/songs/look-up-shared-song'
 
 type PublicSongContext = {
   params: Promise<{ songId: string }>
 }
 
-export async function GET(_request: NextRequest, { params }: PublicSongContext) {
+export async function GET(request: NextRequest, { params }: PublicSongContext) {
   const { songId } = await params
-  const song = await prisma.librarySong.findFirst({
-    where: { id: songId, ...PUBLIC_SONG_FILTER },
-    select: { id: true, title: true, artist: true, originalKey: true, content: true, mediaLinks: true, user: { select: { artistName: true, username: true, ...AVATAR_VERSION_SELECT } } },
-  })
-  if (!song) return NextResponse.json({ error: 'Esta música não existe ou não está pública' }, { status: 404 })
+  const session = await authenticateRequest(request)
+  const lookup = await lookUpSharedSong(songId, session?.userId ?? null)
+  if (lookup.status === 'needs-account') return NextResponse.json({ error: 'Esta música é privada: entre com a conta que recebeu o convite' }, { status: 401 })
+  if (lookup.status === 'missing') return NextResponse.json({ error: 'Esta música não existe ou não está compartilhada com você' }, { status: 404 })
+  const { song } = lookup
   return NextResponse.json({
     song: {
       id: song.id,
