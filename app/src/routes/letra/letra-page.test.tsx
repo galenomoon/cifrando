@@ -6,7 +6,7 @@ function stubAudienceServer(status: number, body: unknown = {}) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: status < 400, status, json: async () => body }))
 }
 
-describe('Link pra plateia', () => {
+describe('Modo letra pelo link', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('mostra o repertório na ordem, numerado, só com a letra', async () => {
@@ -21,7 +21,7 @@ describe('Link pra plateia', () => {
         ],
       },
     })
-    renderAppAt('/plateia/segredo')
+    renderAppAt('/letra/segredo')
     expect(await screen.findByRole('heading', { name: 'Sarau de dezembro' })).toBeInTheDocument()
     const mare = within(screen.getByRole('article', { name: 'Maré' }))
     expect(mare.getByText('1')).toBeInTheDocument()
@@ -35,20 +35,21 @@ describe('Link pra plateia', () => {
 
   it('link desativado avisa', async () => {
     stubAudienceServer(404)
-    renderAppAt('/plateia/velho')
+    renderAppAt('/letra/velho')
     expect(await screen.findByText('Link desativado')).toBeInTheDocument()
   })
 
   it('erro do servidor avisa', async () => {
     stubAudienceServer(500)
-    renderAppAt('/plateia/qualquer')
+    renderAppAt('/letra/qualquer')
     expect(await screen.findByText('Não deu para abrir')).toBeInTheDocument()
   })
 
-  it('repertório sem data não mostra data', async () => {
+  it('link antigo de plateia abre no modo letra, e repertório sem data não mostra data', async () => {
     stubAudienceServer(200, { setlist: { name: 'Ensaio', eventDate: null, items: [] } })
-    renderAppAt('/plateia/ensaio')
+    const router = renderAppAt('/plateia/ensaio')
     expect(await screen.findByRole('heading', { name: 'Ensaio' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/letra/ensaio')
     expect(screen.queryByText('sem data')).not.toBeInTheDocument()
   })
 })

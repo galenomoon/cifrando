@@ -5,7 +5,7 @@ import { fetchAudienceSetlist } from '../../services/audience-api'
 import { formatEventDate } from '../../utils/format-event-date'
 import { AudienceSong } from './_components/audience-song'
 
-export function PlateiaPage() {
+export function LetraPage() {
   const { token = '' } = useParams()
   const state = usePublicResource(token, fetchAudienceSetlist)
 
