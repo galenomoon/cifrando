@@ -11,7 +11,7 @@ import { convertLibrarySongToViewerSong } from '../../utils/to-viewer-song'
 export function MusicaPage() {
   const { songId = '' } = useParams()
   const song = useLiveQuery(async () => (await findSongById(songId)) ?? null, [songId])
-  useRegisterTab(song?.title ?? null)
+  useRegisterTab(song === null ? null : (song?.title ?? 'Música'))
   useRecordHistory(song ? { key: song.id, kind: 'song', path: `/musica/${song.id}`, sourceUrl: song.sourceUrl, title: song.title, artist: song.artist } : null)
   if (song === undefined) return null
   if (song === null) {

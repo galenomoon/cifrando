@@ -20,7 +20,7 @@ export function RepertorioPage() {
   const navigate = useNavigate()
   const detail = useSetlistDetail(setlistId)
   const [isReordering, setIsReordering] = useState(false)
-  useRegisterTab(detail?.setlist.name ?? null)
+  useRegisterTab(detail === null ? null : (detail?.setlist.name ?? 'Repertório'))
   if (detail === undefined) return null
   if (detail === null) return <EmptyState title="Repertório não encontrado" description="Ele pode ter sido apagado neste aparelho." />
   const { setlist, items, songCount } = detail

@@ -24,7 +24,7 @@ export function RepertorioMusicaPage() {
   const { setlistId = '', itemId = '' } = useParams()
   const navigate = useNavigate()
   const setlistSong = useLiveQuery(() => readSetlistSong(setlistId, itemId), [setlistId, itemId])
-  useRegisterTab(setlistSong ? `${setlistSong.song.title} · ${setlistSong.setlist.name}` : null, `repertorio-musica:${setlistId}`)
+  useRegisterTab(setlistSong === null ? null : setlistSong ? `${setlistSong.song.title} · ${setlistSong.setlist.name}` : 'Repertório', `repertorio-musica:${setlistId}`)
   const song = setlistSong?.song
   useRecordHistory(song ? { key: song.id, kind: 'song', path: `/repertorios/${setlistId}/musica/${itemId}`, sourceUrl: song.sourceUrl, title: song.title, artist: song.artist } : null)
   usePageKeyNavigation(buildItemPath(setlistId, setlistSong?.previous?.itemId), buildItemPath(setlistId, setlistSong?.next?.itemId))
