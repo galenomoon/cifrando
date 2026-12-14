@@ -1,3 +1,4 @@
+import type { SongVisibility } from './library-visibility'
 export type SongOrigin = 'import' | 'own' | 'fork'
 export type ColumnMode = 'one' | 'two' | 'auto'
 export type SyncEntity = 'song' | 'preference' | 'setlist' | 'setlistItem'
@@ -20,6 +21,7 @@ export type SyncSong = {
   content: string | null
   forkOfId: string | null
   isPublic: boolean
+  visibility: SongVisibility
   mediaLinks: string[]
   savedAt: number
   updatedAt: number
@@ -120,7 +122,7 @@ export function isIncomingNewer(incomingUpdatedAt: number, currentUpdatedAt: num
   return incomingUpdatedAt >= currentUpdatedAt
 }
 
-export function stripImportedContent(song: SyncSong): SyncSong {
+export function stripImportedContent<Song extends Pick<SyncSong, 'origin' | 'content'>>(song: Song): Song {
   if (song.origin !== 'import') return song
   return { ...song, content: null }
 }

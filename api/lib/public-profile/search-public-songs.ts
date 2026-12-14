@@ -35,7 +35,7 @@ export async function searchPublicSongs(tokens: string[]): Promise<PublicSongSea
       FROM "LibrarySong" song
       JOIN "User" author ON author.id = song."userId"
       LEFT JOIN "UserAvatar" avatar ON avatar."userId" = author.id
-      WHERE song.origin = 'own' AND song."isPublic" AND song."deletedAt" IS NULL
+      WHERE song.origin = 'own' AND song.visibility = 'public' AND song."deletedAt" IS NULL
     ),
     token_matches AS (
       SELECT

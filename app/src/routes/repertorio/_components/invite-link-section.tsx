@@ -4,6 +4,7 @@ import { ICON_STROKE_WIDTH } from '../../../constants/navigation-items'
 import { buildInviteUrl, createInviteLink, revokeInviteLinks } from '../../../services/setlist-sharing-api'
 import type { MemberRole } from '../../../services/setlist-sharing-api'
 import { runSharingAction } from '../../../utils/run-sharing-action'
+import { writeToClipboard } from '../../../utils/write-to-clipboard'
 import { RolePicker } from './role-picker'
 
 type InviteLinkSectionProps = {
@@ -11,8 +12,7 @@ type InviteLinkSectionProps = {
 }
 
 async function copyInviteLink(setlistId: string, role: MemberRole) {
-  const link = buildInviteUrl(await createInviteLink(setlistId, role))
-  await navigator.clipboard?.writeText(link).catch(() => undefined)
+  await writeToClipboard(buildInviteUrl(await createInviteLink(setlistId, role)))
 }
 
 export function InviteLinkSection({ setlistId }: InviteLinkSectionProps) {

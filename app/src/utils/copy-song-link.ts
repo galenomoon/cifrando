@@ -1,8 +1,9 @@
 import { buildShareableUrl } from '../services/api-origin'
 import { showToast } from '../stores/toast-store'
+import { writeToClipboard } from './write-to-clipboard'
 
-export async function copyPublicSongLink(songId: string, message = 'Link público copiado') {
+export async function copySongLink(songId: string, message = 'Link copiado') {
   const link = buildShareableUrl(`/p/${songId}`)
-  await navigator.clipboard?.writeText(link).catch(() => undefined)
+  await writeToClipboard(link)
   showToast(message)
 }

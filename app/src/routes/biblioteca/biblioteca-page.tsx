@@ -53,7 +53,7 @@ export function BibliotecaPage() {
             songId={song.id}
             title={song.title}
             subtitle={`${song.artist} · ${describeSongOrigin(song.origin)}`}
-            isPublic={song.isPublic}
+            visibility={song.visibility}
           />
         ))}
       </div>

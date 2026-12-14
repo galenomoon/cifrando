@@ -25,7 +25,7 @@ describe('Indicador de sincronização', () => {
     const button = await screen.findByRole('button', { name: 'Só neste aparelho' })
     expect(readDotClassName()).toContain('bg-text-faint')
     await userEvent.click(button)
-    expect(readAccountDialogRequest()).toEqual({ reason: null, onSignedIn: null })
+    expect(readAccountDialogRequest()).toEqual({ reason: null, onSignedIn: null, initialMode: 'sign-in' })
   })
 
   it('com conta mostra o estado da sincronização com a cor certa', async () => {

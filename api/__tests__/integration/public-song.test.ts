@@ -14,7 +14,7 @@ describeWithDatabase('músicas públicas', () => {
 
   it('composição própria pública abre sem login, com autor', async () => {
     const token = await registerUser('ana')
-    await runSync(token, null, { songs: [buildSong({ id: 'minha', origin: 'own', sourceUrl: null, content: 'G  C\nminha letra', isPublic: true, mediaLinks: ['https://youtu.be/dQw4w9WgXcQ'] })] })
+    await runSync(token, null, { songs: [buildSong({ id: 'minha', origin: 'own', sourceUrl: null, content: 'G  C\nminha letra', visibility: 'public', mediaLinks: ['https://youtu.be/dQw4w9WgXcQ'] })] })
     const response = await requestPublicSong('minha')
     expect(response.status).toBe(200)
     expect((await response.json()).song).toMatchObject({ title: 'Aquarela', content: 'G  C\nminha letra', authorUsername: 'ana', mediaLinks: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'] })
@@ -22,17 +22,17 @@ describeWithDatabase('músicas públicas', () => {
 
   it('versão de cifra do Cifra Club nunca fica pública, mesmo se o aparelho pedir', async () => {
     const token = await registerUser('ana')
-    await runSync(token, null, { songs: [buildSong({ id: 'versao', origin: 'fork', sourceUrl: null, content: 'texto do cifra club', isPublic: true })] })
-    expect((await prisma.librarySong.findUniqueOrThrow({ where: { id: 'versao' } })).isPublic).toBe(false)
+    await runSync(token, null, { songs: [buildSong({ id: 'versao', origin: 'fork', sourceUrl: null, content: 'texto do cifra club', visibility: 'public' })] })
+    expect((await prisma.librarySong.findUniqueOrThrow({ where: { id: 'versao' } })).visibility).toBe('private')
     expect((await requestPublicSong('versao')).status).toBe(404)
   })
 
-  it('privada ou apagada não abre', async () => {
+  it('privada pede para entrar e apagada não existe', async () => {
     const token = await registerUser('ana')
-    await runSync(token, null, { songs: [buildSong({ id: 'privada', origin: 'own', sourceUrl: null, isPublic: false })] })
-    await runSync(token, null, { songs: [buildSong({ id: 'apagada', origin: 'own', sourceUrl: null, isPublic: true })] })
+    await runSync(token, null, { songs: [buildSong({ id: 'privada', origin: 'own', sourceUrl: null, visibility: 'private' })] })
+    await runSync(token, null, { songs: [buildSong({ id: 'apagada', origin: 'own', sourceUrl: null, visibility: 'public' })] })
     await runSync(token, null, { deletions: [{ entity: 'song', id: 'apagada', deletedAt: 9000 }] })
-    expect((await requestPublicSong('privada')).status).toBe(404)
+    expect((await requestPublicSong('privada')).status).toBe(401)
     expect((await requestPublicSong('apagada')).status).toBe(404)
   })
 })

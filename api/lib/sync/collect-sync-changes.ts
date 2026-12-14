@@ -1,4 +1,4 @@
-import { createEmptySyncChanges } from '@cifrando/core'
+import { createEmptySyncChanges, isSongVisibility } from '@cifrando/core'
 import type { ColumnMode, SetlistRole, SongOrigin, SyncChanges, SyncSetlistItem, SyncSetlistMember, SyncSong } from '@cifrando/core'
 import type { LibrarySong } from '@/app/generated/prisma/client'
 import { prisma } from '../prisma'
@@ -20,7 +20,8 @@ function convertSong(song: LibrarySong): SyncSong {
     originalKey: song.originalKey,
     content: song.origin === 'import' ? null : song.content,
     forkOfId: song.forkOfId,
-    isPublic: song.isPublic,
+    isPublic: song.visibility === 'public',
+    visibility: isSongVisibility(song.visibility) ? song.visibility : 'private',
     mediaLinks: song.mediaLinks,
     savedAt: song.savedAt.getTime(),
     updatedAt: song.updatedAt.getTime(),

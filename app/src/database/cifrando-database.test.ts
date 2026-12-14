@@ -63,8 +63,8 @@ describe('migrações do banco local', () => {
       { id: 'item-com-autor', setlistId: 'com-papel', songId: 'versionada', position: 'a', addedById: 'ana' },
     ])
     const upgraded = await upgradeToCurrentVersion(legacy)
-    expect(await upgraded.songs.get('antiga')).toMatchObject({ dirty: 1, forkOfId: null, needsContent: 0, isPublic: false, updatedAt: expect.any(Number) })
-    expect(await upgraded.songs.get('versionada')).toMatchObject({ dirty: 1, updatedAt: 5, forkOfId: 'antiga', isPublic: true })
+    expect(await upgraded.songs.get('antiga')).toMatchObject({ dirty: 1, forkOfId: null, needsContent: 0, visibility: 'private', updatedAt: expect.any(Number) })
+    expect(await upgraded.songs.get('versionada')).toMatchObject({ dirty: 1, updatedAt: 5, forkOfId: 'antiga', visibility: 'public' })
     expect(await upgraded.preferences.get('antiga')).toMatchObject({ columns: 'one', dirty: 1 })
     expect(await upgraded.preferences.get('versionada')).toMatchObject({ columns: 'two', updatedAt: 3 })
     expect(await upgraded.setlists.get('sem-papel')).toMatchObject({ role: 'owner', members: [], dirty: 1 })

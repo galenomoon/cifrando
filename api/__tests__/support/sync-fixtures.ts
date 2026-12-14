@@ -27,6 +27,7 @@ export function buildSong(overrides: Partial<SyncSong> = {}): SyncSong {
     artist: 'Toquinho',
     originalKey: 'G',
     content: 'G  D\nnuma folha',
+    visibility: 'private',
     mediaLinks: [],
     forkOfId: null,
     isPublic: false,

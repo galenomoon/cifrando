@@ -1,4 +1,5 @@
 import { canPublishSong } from '@cifrando/core'
+import type { SongVisibility } from '@cifrando/core'
 import { readMonotonicTime } from '../utils/read-monotonic-time'
 import { database } from './cifrando-database'
 import type { LibrarySong } from './library-song'
@@ -25,7 +26,7 @@ export function createFork(originalSongId: string): Promise<LibrarySong> {
       sourceUrl: null,
       origin: 'fork',
       forkOfId: original.id,
-      isPublic: false,
+      visibility: 'private',
       needsContent: 0,
       savedAt: now,
       updatedAt: now,
@@ -52,7 +53,7 @@ function buildComposition(artistName: string): LibrarySong {
     content: NEW_COMPOSITION_CONTENT,
     origin: 'own',
     forkOfId: null,
-    isPublic: false,
+    visibility: 'private',
     mediaLinks: [],
     needsContent: 0,
     savedAt: now,
@@ -90,10 +91,10 @@ export async function setSongMediaLinks(songId: string, mediaLinks: string[]) {
   await database.songs.update(songId, { mediaLinks, updatedAt: readMonotonicTime(), dirty: 1 })
 }
 
-export async function setSongPublic(songId: string, isPublic: boolean) {
+export async function setSongVisibility(songId: string, visibility: SongVisibility) {
   const song = await database.songs.get(songId)
   if (!song || !canPublishSong(song.origin)) return
-  await database.songs.update(songId, { isPublic, updatedAt: readMonotonicTime(), dirty: 1 })
+  await database.songs.update(songId, { visibility, updatedAt: readMonotonicTime(), dirty: 1 })
 }
 
 export function listSongVersions(songId: string) {

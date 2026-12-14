@@ -1,3 +1,4 @@
+import type { SongVisibility } from '@cifrando/core'
 import { Link } from 'react-router'
 import { updateSongDraft } from '../database/studio-repository'
 import { useIsRenamingInline } from '../hooks/use-inline-rename'
@@ -11,12 +12,12 @@ type SongListItemProps = {
   songId: string
   title: string
   subtitle: string
-  isPublic: boolean
+  visibility: SongVisibility
 }
 
 const ROW_CLASS_NAME = 'flex min-h-[58px] items-center gap-3 border-b border-border px-1.5 py-2 [-webkit-touch-callout:none] select-none'
 
-export function SongListItem({ songId, title, subtitle, isPublic }: SongListItemProps) {
+export function SongListItem({ songId, title, subtitle, visibility }: SongListItemProps) {
   const inlineRenameKey = `list-song:${songId}`
   const songMenuTrigger = useSongMenuTrigger(songId, { key: inlineRenameKey, hasMobileDialog: true })
   const isRenaming = useIsRenamingInline(inlineRenameKey)
@@ -32,7 +33,7 @@ export function SongListItem({ songId, title, subtitle, isPublic }: SongListItem
         {!isRenaming && <span className={titleClassName}>{title}</span>}
         <span className="block truncate text-[12.5px] text-text-faint">{subtitle}</span>
       </span>
-      <SongVisibilityIcon isPublic={isPublic} />
+      <SongVisibilityIcon visibility={visibility} />
     </>
   )
   if (isRenaming) return <div className={ROW_CLASS_NAME}>{details}</div>

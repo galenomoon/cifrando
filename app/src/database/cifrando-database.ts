@@ -100,6 +100,17 @@ export function createCifrandoDatabase(name = 'cifrando'): CifrandoDatabase {
         })
       }
     })
+  database
+    .version(9)
+    .stores({})
+    .upgrade(async transaction => {
+      for (const tableName of ['songs', 'sharedSongs']) {
+        await transaction.table(tableName).toCollection().modify(song => {
+          song.visibility = song.visibility ?? (song.isPublic ? 'public' : 'private')
+          delete song.isPublic
+        })
+      }
+    })
   return database
 }
 

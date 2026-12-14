@@ -1,5 +1,5 @@
 import { ArrowLeft, RotateCcw } from 'lucide-react'
-import { resolveAutomaticKey } from '@cifrando/core'
+import { canPublishSong, resolveAutomaticKey } from '@cifrando/core'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -15,7 +15,7 @@ import { findUnsavedComposition, snapshotSongVersion } from '../../database/stud
 import { useDebouncedSongDraft } from '../../hooks/use-debounced-song-draft'
 import { useRegisterTab } from '../../hooks/use-register-tab'
 import { KeyField } from './_components/key-field'
-import { PublicToggle } from './_components/public-toggle'
+import { SharingButton } from './_components/sharing-button'
 import { VersionsDialog } from './_components/versions-dialog'
 
 type MobilePane = 'edit' | 'read'
@@ -84,7 +84,7 @@ export function EstudioPage() {
         </div>
         {isUnsaved && <span className="text-[12px] text-text-faint">Rascunho: entra na biblioteca quando você editar</span>}
         {!isUnsaved && <span className="text-[12px] text-text-faint">Salvo neste aparelho</span>}
-        {!isUnsaved && song.origin === 'own' && <PublicToggle songId={song.id} isPublic={song.isPublic} />}
+        {!isUnsaved && canPublishSong(song.origin) && <SharingButton song={song} />}
         {!isUnsaved && (
           <button type="button" onClick={() => setIsShowingVersions(true)} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] text-text-muted hover:bg-surface-hover hover:text-text">
             <RotateCcw size={15} strokeWidth={ICON_STROKE_WIDTH} />

@@ -39,7 +39,7 @@ describe('Menu da música (botão direito / toque longo)', () => {
     await waitFor(async () => expect(await findSongById(song.id)).toBeUndefined())
   })
 
-  it('torna pública só uma composição própria', async () => {
+  it('só composição própria oferece compartilhar, e lá escolhe quem pode ver', async () => {
     await saveSession({ token: 't', user: { id: 'ana', email: 'ana@exemplo.com', username: 'ana', artistName: 'Ana Lima' } })
     const composition = await createComposition('Ana Lima')
     await database.songs.update(composition.id, { title: 'Minha canção' })
@@ -47,14 +47,17 @@ describe('Menu da música (botão direito / toque longo)', () => {
     renderAppAt('/')
 
     const importedMenu = await openMenuOn('Aquarela')
-    expect(within(importedMenu).queryByRole('menuitem', { name: 'Tornar pública' })).not.toBeInTheDocument()
+    expect(within(importedMenu).queryByRole('menuitem', { name: 'Compartilhar' })).not.toBeInTheDocument()
     expect(within(importedMenu).getByRole('menuitem', { name: 'Criar minha versão' })).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
 
     const ownMenu = await openMenuOn('Minha canção')
-    await userEvent.click(within(ownMenu).getByRole('menuitem', { name: 'Tornar pública' }))
-    await waitFor(async () => expect((await findSongById(composition.id))?.isPublic).toBe(true))
-    expect(await screen.findByText('Agora é pública · link copiado')).toBeInTheDocument()
+    await userEvent.click(within(ownMenu).getByRole('menuitem', { name: 'Compartilhar' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Compartilhar' }))
+    expect(dialog.getByRole('radio', { name: /^Privada/ })).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(dialog.getByRole('radio', { name: /^Pública/ }))
+    await waitFor(async () => expect((await findSongById(composition.id))?.visibility).toBe('public'))
+    await waitFor(() => expect(within(screen.getByRole('dialog', { name: 'Compartilhar' })).getByRole('radio', { name: /^Pública/ })).toHaveAttribute('aria-checked', 'true'))
   })
 
   it('não oferece Abrir quando a música já está aberta', async () => {

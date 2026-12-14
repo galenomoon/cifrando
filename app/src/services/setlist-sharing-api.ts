@@ -1,6 +1,6 @@
-import { readSession } from '../database/meta-repository'
 import { buildShareableUrl } from './api-origin'
 import { requestApi } from './request-api'
+import { requestSharingApi } from './request-sharing-api'
 import { SharingRequestError } from './sharing-request-error'
 
 export type MemberRole = 'editor' | 'viewer'
@@ -18,17 +18,6 @@ export type UserSuggestion = {
   username: string
   artistName: string
   avatarUrl: string | null
-}
-
-const SIGNED_OUT_MESSAGE = 'Entre na sua conta para compartilhar repertórios'
-
-async function requestSharingApi(path: string, method: string, body?: unknown) {
-  const session = await readSession()
-  if (!session) throw new SharingRequestError(SIGNED_OUT_MESSAGE)
-  const response = await requestApi(path, { method, body, token: session.token })
-  if (response.ok) return response
-  const errorBody = await response.json().catch(() => ({}))
-  throw new SharingRequestError(errorBody.error ?? 'Não deu para completar agora. Tente de novo em instantes.')
 }
 
 export async function createInviteLink(setlistId: string, role: MemberRole) {
