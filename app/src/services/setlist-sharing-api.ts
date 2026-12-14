@@ -64,7 +64,7 @@ export function buildInviteUrl(token: string) {
 
 export async function createAudienceLink(setlistId: string) {
   const response = await requestSharingApi(`/api/setlists/${setlistId}/audience`, 'POST')
-  return buildShareableUrl(`/plateia/${(await response.json()).token}`)
+  return buildShareableUrl(`/letra/${(await response.json()).token}`)
 }
 
 export async function disableAudienceLink(setlistId: string) {
