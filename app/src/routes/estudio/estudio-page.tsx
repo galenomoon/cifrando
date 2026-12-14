@@ -1,4 +1,5 @@
 import { ArrowLeft, RotateCcw } from 'lucide-react'
+import { resolveAutomaticKey } from '@cifrando/core'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -13,6 +14,7 @@ import { findSongById } from '../../database/songs-repository'
 import { findUnsavedComposition, snapshotSongVersion } from '../../database/studio-repository'
 import { useDebouncedSongDraft } from '../../hooks/use-debounced-song-draft'
 import { useRegisterTab } from '../../hooks/use-register-tab'
+import { KeyField } from './_components/key-field'
 import { PublicToggle } from './_components/public-toggle'
 import { VersionsDialog } from './_components/versions-dialog'
 
@@ -29,6 +31,7 @@ export function EstudioPage() {
   const { songId = '' } = useParams()
   const song = useLiveQuery(async () => (await findSongById(songId)) ?? findUnsavedComposition(songId) ?? null, [songId])
   const [draftContent, setDraftContent] = useState<string | null>(null)
+  const [draftKey, setDraftKey] = useState<string | null>(null)
   const [editorGeneration, setEditorGeneration] = useState(0)
   const [mobilePane, setMobilePane] = useState<MobilePane>('edit')
   const [isShowingVersions, setIsShowingVersions] = useState(false)
@@ -43,11 +46,20 @@ export function EstudioPage() {
   if (song === undefined) return null
   if (song === null) return <EmptyState title="Música não encontrada" description="Ela pode ter sido removida da biblioteca." />
   const content = draftContent ?? song.content
+  const originalKey = draftKey ?? song.originalKey
   const isUnsaved = findUnsavedComposition(song.id) !== undefined
 
   function changeContent(nextContent: string) {
     setDraftContent(nextContent)
-    scheduleDraft({ content: nextContent })
+    const automaticKey = resolveAutomaticKey(originalKey, content, nextContent)
+    if (automaticKey === null) return scheduleDraft({ content: nextContent })
+    setDraftKey(automaticKey)
+    scheduleDraft({ content: nextContent, originalKey: automaticKey })
+  }
+
+  function changeKey(nextKey: string) {
+    setDraftKey(nextKey)
+    scheduleDraft({ originalKey: nextKey })
   }
 
   function reloadAfterRestore(restoredContent: string) {
@@ -67,10 +79,7 @@ export function EstudioPage() {
           <span className="flex items-center gap-2 text-[12.5px] text-text-faint">
             <input aria-label="Artista" defaultValue={song.artist} onChange={event => scheduleDraft({ artist: event.target.value })} className={`${FIELD_CLASS_NAME} w-40`} />
             <span>·</span>
-            <label className="flex items-center gap-1">
-              tom
-              <input aria-label="Tom original" defaultValue={song.originalKey} onChange={event => scheduleDraft({ originalKey: event.target.value.trim() })} className={`${FIELD_CLASS_NAME} w-12 font-mono`} />
-            </label>
+            <KeyField value={originalKey} content={content} className={FIELD_CLASS_NAME} onChange={changeKey} />
           </span>
         </div>
         {isUnsaved && <span className="text-[12px] text-text-faint">Rascunho: entra na biblioteca quando você editar</span>}

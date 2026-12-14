@@ -48,7 +48,7 @@ function buildComposition(artistName: string): LibrarySong {
     sourceUrl: null,
     title: 'Sem título',
     artist: artistName,
-    originalKey: 'C',
+    originalKey: '',
     content: NEW_COMPOSITION_CONTENT,
     origin: 'own',
     forkOfId: null,
