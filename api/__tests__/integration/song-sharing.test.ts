@@ -49,7 +49,7 @@ describeWithDatabase('compartilhar uma música', () => {
     expect((await openSong(brunoToken)).status).toBe(200)
     expect((await openSong(caioToken)).status).toBe(404)
     const viewers = await (await listSongViewers(buildAuthorizedRequest(`${SONG_PATH}/viewers`, anaToken), songParams)).json()
-    expect(viewers).toEqual({ viewers: [{ userId: expect.any(String), username: 'bruno', artistName: 'bruno', avatarUrl: null }] })
+    expect(viewers).toEqual({ viewers: [{ userId: expect.any(String), username: 'bruno', artistName: 'bruno', avatarUrl: null, role: 'viewer' }] })
     const brunoId = viewers.viewers[0].userId
     await removeSongViewer(buildAuthorizedRequest(`${SONG_PATH}/viewers/${brunoId}`, anaToken, 'DELETE'), { params: Promise.resolve({ songId: 'minha', userId: brunoId }) })
     expect((await openSong(brunoToken)).status).toBe(404)

@@ -14,7 +14,7 @@ describe('resumo dos repertórios', () => {
 
   it('conta as músicas na ordem do repertório, incluindo as de outros membros', async () => {
     const setlist = await createSetlist('Show')
-    await database.sharedSongs.put({ id: 'da-bia', sourceUrl: null, title: 'Da Bia', artist: 'Bia', originalKey: 'C', content: 'C', origin: 'own', forkOfId: null, visibility: 'private', mediaLinks: [], needsContent: 0, savedAt: 1, updatedAt: 1, dirty: 0 })
+    await database.sharedSongs.put({ id: 'da-bia', sourceUrl: null, title: 'Da Bia', artist: 'Bia', originalKey: 'C', content: 'C', origin: 'own', forkOfId: null, visibility: 'private', mediaLinks: [], authorUsername: null, needsContent: 0, savedAt: 1, updatedAt: 1, dirty: 0 })
     await database.setlistItems.bulkPut([
       buildItem('a', setlist.id, 'c', 'sumiu'),
       buildItem('b', setlist.id, 'a', 'da-bia'),

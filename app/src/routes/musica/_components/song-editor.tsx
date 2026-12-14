@@ -1,5 +1,5 @@
 import { BookOpen, RotateCcw } from 'lucide-react'
-import { canPublishSong, resolveAutomaticKey, suggestSheetContinuation } from '@cifrando/core'
+import { canManageSongSharing, resolveAutomaticKey, suggestSheetContinuation } from '@cifrando/core'
 import { useEffect, useRef, useState } from 'react'
 import { ChordKeyboard } from '../../../components/studio/chord-keyboard'
 import { ChordSheetEditor } from '../../../components/studio/chord-sheet-editor'
@@ -34,7 +34,7 @@ export function SongEditor({ song, onRead }: SongEditorProps) {
   const areSuggestionsEnabled = useSheetSuggestions()
 
   useEffect(() => {
-    snapshotSongVersion(songId, 'session')
+    snapshotSongVersion(songId, 'session').catch(() => undefined)
   }, [songId])
 
   const content = draftContent ?? song.content
@@ -84,7 +84,7 @@ export function SongEditor({ song, onRead }: SongEditorProps) {
         {isUnsaved && <span className="text-[12px] text-text-faint">Rascunho: entra na biblioteca quando você editar</span>}
         {!isUnsaved && <span className="text-[12px] text-text-faint">Salvo neste aparelho</span>}
         <SuggestionsToggle />
-        {!isUnsaved && canPublishSong(song.origin) && <SharingButton song={song} />}
+        {!isUnsaved && canManageSongSharing(song) && <SharingButton song={song} />}
         {!isUnsaved && (
           <button type="button" onClick={() => setIsShowingVersions(true)} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] text-text-muted hover:bg-surface-hover hover:text-text">
             <RotateCcw size={15} strokeWidth={ICON_STROKE_WIDTH} />
@@ -92,6 +92,11 @@ export function SongEditor({ song, onRead }: SongEditorProps) {
           </button>
         )}
       </header>
+      {song.authorUsername && (
+        <p className="px-4 pt-2.5 text-[12.5px] text-text-faint md:px-10">
+          Cifra de @{song.authorUsername}. Você também pode editar, e as mudanças chegam para quem escreveu.
+        </p>
+      )}
       {song.forkOfId && (
         <p className="px-4 pt-2.5 text-[12.5px] text-text-faint md:px-10">
           Sua versão. A original do Cifra Club continua igual na biblioteca.

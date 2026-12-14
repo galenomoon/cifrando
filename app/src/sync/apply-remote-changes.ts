@@ -18,7 +18,7 @@ function convertRemoteSong(remote: SyncSong, local: LibrarySong | undefined): Li
   const remoteContent = remote.origin === 'import' ? null : remote.content
   const content = remoteContent ?? local?.content ?? ''
   const { isPublic: _isPublic, ...remoteFields } = remote
-  return { ...remoteFields, content, visibility: resolveSongVisibility(remote), mediaLinks: remote.mediaLinks ?? [], needsContent: content ? 0 : 1, dirty: 0 }
+  return { ...remoteFields, content, visibility: resolveSongVisibility(remote), mediaLinks: remote.mediaLinks ?? [], authorUsername: remote.authorUsername ?? null, needsContent: content ? 0 : 1, dirty: 0 }
 }
 
 async function preserveLosingLocalText(local: LibrarySong | undefined, remote: SyncSong) {

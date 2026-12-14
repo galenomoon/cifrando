@@ -8,22 +8,26 @@ import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 
 const ANA = { id: 'ana', email: 'ana@exemplo.com', username: 'ana', artistName: 'Ana Lima' }
-const BRUNO = { userId: 'bruno', username: 'bruno', artistName: 'Bruno Reis', avatarUrl: null }
+const BRUNO = { userId: 'bruno', username: 'bruno', artistName: 'Bruno Reis', avatarUrl: null, role: 'viewer' as const }
 
 function respondJson(body: unknown, status = 200) {
   return Promise.resolve({ ok: status < 400, status, json: async () => body })
 }
 
 function stubSharingServer() {
-  let viewers: (typeof BRUNO)[] = []
+  let viewers: { userId: string; username: string; artistName: string; avatarUrl: null; role: string }[] = []
   const fetchMock = vi.fn((url: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET'
+    if (url.includes('/viewers/') && method === 'PATCH') {
+      viewers = viewers.map(viewer => ({ ...viewer, role: JSON.parse(String(init.body)).role }))
+      return respondJson({ role: 'editor' })
+    }
     if (url.includes('/viewers/') && method === 'DELETE') {
       viewers = []
       return respondJson(null, 204)
     }
     if (url.endsWith('/viewers') && method === 'POST') {
-      viewers = [BRUNO]
+      viewers = [{ ...BRUNO, role: JSON.parse(String(init.body)).role }]
       return respondJson({ userId: 'bruno' }, 201)
     }
     if (url.endsWith('/viewers')) return respondJson({ viewers })
@@ -70,6 +74,8 @@ describe('Compartilhar uma música', () => {
     expect(await screen.findByText('@bruno já pode ver')).toBeInTheDocument()
     const viewerList = within(await people.findByRole('list', { name: 'Quem pode ver' }))
     expect(viewerList.getByText('Bruno Reis')).toBeInTheDocument()
+    await userEvent.click(within(viewerList.getByRole('radiogroup', { name: 'O que Bruno Reis pode fazer' })).getByRole('radio', { name: 'Pode editar' }))
+    expect(await screen.findByText('Bruno Reis agora pode editar')).toBeInTheDocument()
     await userEvent.click(viewerList.getByRole('button', { name: 'Tirar o acesso de Bruno Reis' }))
     await waitFor(() => expect(people.queryByRole('list', { name: 'Quem pode ver' })).not.toBeInTheDocument())
     await userEvent.click(people.getByRole('button', { name: 'Copiar link de convite' }))
@@ -81,11 +87,18 @@ describe('Compartilhar uma música', () => {
     expect(writeText).toHaveBeenLastCalledWith(`${window.location.origin}/p/${songId}`)
   })
 
-  it('não listada não mostra a seção de pessoas', async () => {
-    stubSharingServer()
+  it('convida já podendo editar, mesmo numa música não listada', async () => {
+    const fetchMock = stubSharingServer()
     await saveSession({ token: 't', user: ANA })
     await openSharingDialog('unlisted')
-    expect(screen.queryByRole('region', { name: 'Pessoas com acesso' })).not.toBeInTheDocument()
+    const people = within(await screen.findByRole('region', { name: 'Pessoas com acesso' }))
+    await userEvent.click(within(people.getByRole('radiogroup', { name: 'O que quem você convidar pode fazer' })).getByRole('radio', { name: 'Pode editar' }))
+    await userEvent.type(people.getByRole('textbox', { name: 'Convidar por @usuário' }), 'bru')
+    await userEvent.click(await people.findByRole('button', { name: /Bruno Reis/ }))
+    expect(await screen.findByText('@bruno já pode editar')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/viewers'), expect.objectContaining({ body: JSON.stringify({ username: 'bruno', role: 'editor' }) }))
+    await userEvent.click(within(await people.findByRole('radiogroup', { name: 'O que Bruno Reis pode fazer' })).getByRole('radio', { name: 'Pode ver' }))
+    expect(await screen.findByText('Bruno Reis agora pode só ver')).toBeInTheDocument()
   })
 
   it('explica quando não dá para ver as pessoas e quando o convite falha', async () => {
@@ -114,8 +127,10 @@ describe('Compartilhar uma música', () => {
     fireEvent.click(await people.findByRole('button', { name: /Caio Luz/ }))
     expect(await screen.findByText('Não existe ninguém com o usuário @caio')).toBeInTheDocument()
     expect(field).toHaveValue('ca')
-    await userEvent.click(people.getByRole('button', { name: 'Tirar o acesso de Bruno Reis' }))
+    await userEvent.click(within(people.getByRole('radiogroup', { name: 'O que Bruno Reis pode fazer' })).getByRole('radio', { name: 'Pode editar' }))
     expect(await screen.findByText('Só quem escreveu a música pode convidar pessoas')).toBeInTheDocument()
+    await userEvent.click(people.getByRole('button', { name: 'Tirar o acesso de Bruno Reis' }))
+    await waitFor(() => expect(screen.getAllByText('Só quem escreveu a música pode convidar pessoas').length).toBeGreaterThan(0))
     expect(people.getByRole('list', { name: 'Quem pode ver' })).toBeInTheDocument()
   })
 

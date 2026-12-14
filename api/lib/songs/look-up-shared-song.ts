@@ -17,7 +17,7 @@ const SHARED_SONG_SELECT = {
 
 async function isInvitedViewer(songId: string, viewerUserId: string | null) {
   if (!viewerUserId) return false
-  return (await prisma.songViewer.count({ where: { songId, userId: viewerUserId } })) > 0
+  return (await prisma.songViewer.count({ where: { songId, userId: viewerUserId, removedAt: null } })) > 0
 }
 
 export async function lookUpSharedSong(songId: string, viewerUserId: string | null) {

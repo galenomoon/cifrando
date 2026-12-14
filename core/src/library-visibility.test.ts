@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canOpenSharedSong, filterLibrarySongsByVisibility, isLibraryVisibilityFilter, isListedSong, isSongVisibility, resolveSongVisibility } from './library-visibility'
+import { canManageSongSharing, canOpenSharedSong, filterLibrarySongsByVisibility, isLibraryVisibilityFilter, isListedSong, isSongCollaboratorRole, isSongVisibility, resolveSongVisibility } from './library-visibility'
 
 const SONGS = [
   { id: 'publicada', visibility: 'public' as const },
@@ -27,15 +27,24 @@ describe('visibilidade das músicas', () => {
     expect(canOpenSharedSong({ visibility: 'private', isAuthor: false, isInvited: true })).toBe(true)
   })
 
+  it('só quem escreveu uma composição própria compartilha; coautor não', () => {
+    expect(canManageSongSharing({ origin: 'own', authorUsername: null })).toBe(true)
+    expect(canManageSongSharing({ origin: 'own' })).toBe(true)
+    expect(canManageSongSharing({ origin: 'own', authorUsername: 'ana' })).toBe(false)
+    expect(canManageSongSharing({ origin: 'fork', authorUsername: null })).toBe(false)
+  })
+
   it('só a pública aparece na busca e no perfil', () => {
     expect(isListedSong('public')).toBe(true)
     expect(isListedSong('unlisted')).toBe(false)
     expect(isListedSong('private')).toBe(false)
   })
 
-  it('reconhece só as visibilidades conhecidas', () => {
+  it('reconhece só as visibilidades e os níveis de convidado conhecidos', () => {
     expect(isSongVisibility('unlisted')).toBe(true)
     expect(isSongVisibility('secreta')).toBe(false)
+    expect(isSongCollaboratorRole('editor')).toBe(true)
+    expect(isSongCollaboratorRole('dono')).toBe(false)
   })
 })
 

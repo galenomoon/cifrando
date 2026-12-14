@@ -1,12 +1,15 @@
+import type { SongCollaboratorRole } from '@cifrando/core'
 import { Link2 } from 'lucide-react'
 import { useState } from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
+import { SONG_COLLABORATOR_ROLE_OPTIONS } from '../../constants/song-collaborator-roles'
 import { useSongViewers } from '../../hooks/use-song-viewers'
 import { useUserSuggestions } from '../../hooks/use-user-suggestions'
-import { addSongViewer, createSongInviteLink, removeSongViewer, revokeSongInviteLinks } from '../../services/song-sharing-api'
+import { addSongViewer, changeSongViewerRole, createSongInviteLink, removeSongViewer, revokeSongInviteLinks } from '../../services/song-sharing-api'
 import { runSharingAction } from '../../utils/run-sharing-action'
 import { writeToClipboard } from '../../utils/write-to-clipboard'
 import { MemberAvatar } from '../member-avatar'
+import { SegmentedControl } from '../segmented-control'
 import { SongViewerRow } from './song-viewer-row'
 
 type SongPeopleSectionProps = {
@@ -19,15 +22,20 @@ async function copySongInviteLink(songId: string) {
 
 export function SongPeopleSection({ songId }: SongPeopleSectionProps) {
   const [query, setQuery] = useState('')
+  const [inviteRole, setInviteRole] = useState<SongCollaboratorRole>('viewer')
   const { state, reloadViewers } = useSongViewers(songId)
   const viewers = state.status === 'ready' ? state.viewers : []
   const suggestions = useUserSuggestions(query).filter(user => !viewers.some(viewer => viewer.userId === user.userId))
 
   async function inviteUser(username: string) {
-    const wasAdded = await runSharingAction(() => addSongViewer(songId, username), `@${username} já pode ver`)
+    const wasAdded = await runSharingAction(() => addSongViewer(songId, username, inviteRole), `@${username} já pode ${inviteRole === 'editor' ? 'editar' : 'ver'}`)
     if (!wasAdded) return
     setQuery('')
     reloadViewers()
+  }
+
+  async function changeRole(userId: string, artistName: string, role: SongCollaboratorRole) {
+    if (await runSharingAction(() => changeSongViewerRole(songId, userId, role), `${artistName} agora pode ${role === 'editor' ? 'editar' : 'só ver'}`)) reloadViewers()
   }
 
   async function removeViewer(userId: string, artistName: string) {
@@ -37,9 +45,12 @@ export function SongPeopleSection({ songId }: SongPeopleSectionProps) {
   if (state.status === 'failed') return <p className="mt-4 text-[13px] text-text-muted">{state.message}</p>
   return (
     <section aria-label="Pessoas com acesso" className="mt-5 border-t border-border pt-4">
-      <label htmlFor="convite-musica-usuario" className="mb-2 block text-[12px] font-medium text-text-faint">
-        Convidar por @usuário
-      </label>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <label htmlFor="convite-musica-usuario" className="text-[12px] font-medium text-text-faint">
+          Convidar por @usuário
+        </label>
+        <SegmentedControl label="O que quem você convidar pode fazer" options={SONG_COLLABORATOR_ROLE_OPTIONS} value={inviteRole} onChange={setInviteRole} />
+      </div>
       <input
         id="convite-musica-usuario"
         value={query}
@@ -66,7 +77,12 @@ export function SongPeopleSection({ songId }: SongPeopleSectionProps) {
       {viewers.length > 0 && (
         <ul aria-label="Quem pode ver" className="mt-3 flex flex-col">
           {viewers.map(viewer => (
-            <SongViewerRow key={viewer.userId} viewer={viewer} onRemove={() => removeViewer(viewer.userId, viewer.artistName)} />
+            <SongViewerRow
+              key={viewer.userId}
+              viewer={viewer}
+              onRoleChange={role => changeRole(viewer.userId, viewer.artistName, role)}
+              onRemove={() => removeViewer(viewer.userId, viewer.artistName)}
+            />
           ))}
         </ul>
       )}

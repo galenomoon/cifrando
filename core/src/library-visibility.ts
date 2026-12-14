@@ -51,3 +51,15 @@ export function filterLibrarySongsByVisibility<Song extends SongWithVisibility>(
   if (filter === 'all') return songs
   return songs.filter(song => song.visibility === filter)
 }
+
+export const SONG_COLLABORATOR_ROLES = ['viewer', 'editor'] as const
+
+export type SongCollaboratorRole = (typeof SONG_COLLABORATOR_ROLES)[number]
+
+export function isSongCollaboratorRole(value: unknown): value is SongCollaboratorRole {
+  return (SONG_COLLABORATOR_ROLES as readonly unknown[]).includes(value)
+}
+
+export function canManageSongSharing(song: { origin: SongOrigin; authorUsername?: string | null }): boolean {
+  return canPublishSong(song.origin) && !song.authorUsername
+}

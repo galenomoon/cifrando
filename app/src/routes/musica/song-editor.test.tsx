@@ -9,6 +9,11 @@ import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 import { seedSong } from '../../test/seed-setlist'
 
+async function openSongMoreButton() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Ler' }))
+  return screen.findByRole('button', { name: 'Mais ações da música' })
+}
+
 const ANA = { id: 'ana', email: 'ana@exemplo.com', username: 'ana', artistName: 'Ana Lima' }
 
 function stubOfflineServer() {
@@ -239,6 +244,20 @@ describe('Estúdio', () => {
     expect(await screen.findByRole('textbox', { name: 'Texto da cifra' })).toBeInTheDocument()
   })
 
+  it('cifra de outra pessoa que você coedita avisa de quem é e não oferece compartilhar', async () => {
+    stubOfflineServer()
+    await saveSession({ token: 't', user: ANA })
+    const composition = await createComposition('Bruno Reis')
+    await database.songs.update(composition.id, { title: 'Feat', authorUsername: 'bruno' })
+    renderAppAt(`/musica/${composition.id}?editar`)
+    expect(await screen.findByText('Cifra de @bruno. Você também pode editar, e as mudanças chegam para quem escreveu.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Compartilhar/ })).not.toBeInTheDocument()
+    await userEvent.click(await openSongMoreButton())
+    const menu = within(await screen.findByRole('menu'))
+    expect(menu.getByRole('menuitem', { name: 'Renomear' })).toBeInTheDocument()
+    expect(menu.queryByRole('menuitem', { name: 'Compartilhar' })).not.toBeInTheDocument()
+  })
+
   it('cifra do Cifra Club com endereço de edição abre para ler', async () => {
     const original = await seedSong('Aquarela')
     renderAppAt(`/musica/${original.id}?editar`)
@@ -247,7 +266,9 @@ describe('Estúdio', () => {
   })
 
   it('música que não existe mais avisa', async () => {
-    renderAppAt('/estudio/sumiu')
+    const router = renderAppAt('/estudio/sumiu')
     expect(await screen.findByText('Música não encontrada')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/musica/sumiu')
+    expect(await screen.findByText('Nada salvo ainda.')).toBeInTheDocument()
   })
 })

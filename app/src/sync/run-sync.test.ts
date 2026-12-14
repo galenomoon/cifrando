@@ -106,7 +106,7 @@ describe('runSync', () => {
     await saveSession(SESSION)
     await database.songs.add({
       id: 'minha', sourceUrl: null, title: 'Minha', artist: 'Ana', originalKey: 'C', content: 'texto local', origin: 'own',
-      forkOfId: null, visibility: 'private', mediaLinks: [], needsContent: 0, savedAt: 1, updatedAt: 10, dirty: 1,
+      forkOfId: null, visibility: 'private', mediaLinks: [], authorUsername: null, needsContent: 0, savedAt: 1, updatedAt: 10, dirty: 1,
     })
     installFakeSyncServer({ respondWith: { songs: [buildRemoteSong('minha', { origin: 'own', sourceUrl: null, content: 'texto remoto', updatedAt: 20 })] } })
     await runSync()

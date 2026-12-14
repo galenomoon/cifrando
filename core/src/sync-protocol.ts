@@ -23,6 +23,7 @@ export type SyncSong = {
   isPublic: boolean
   visibility: SongVisibility
   mediaLinks: string[]
+  authorUsername?: string | null
   savedAt: number
   updatedAt: number
 }
