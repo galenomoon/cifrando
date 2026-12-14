@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useSyncExternalStore } from 'react'
-import { countPendingChanges } from '../database/meta-repository'
+import { countPendingChanges } from '../sync/count-pending-changes'
 import { readSyncStatus, subscribeToSyncStatus } from '../sync/sync-status-store'
 
 export function useSyncStatus() {

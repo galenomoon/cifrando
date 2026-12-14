@@ -1,6 +1,7 @@
 import type { LoginInput, RegistrationInput } from '@cifrando/core'
 import { database } from '../database/cifrando-database'
-import { clearSession, countPendingChanges, readSession, saveSession } from '../database/meta-repository'
+import { clearSession, readSession, saveSession } from '../database/meta-repository'
+import { countPendingChanges } from '../sync/count-pending-changes'
 import { forgetOpenTabs } from '../stores/open-tabs-store'
 import { runSync } from '../sync/run-sync'
 import { requestSync } from '../sync/sync-scheduler'

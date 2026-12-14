@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { database } from '../database/cifrando-database'
 import { openAccountDialog, readAccountDialogRequest } from '../stores/account-dialog-store'
 import { resetDatabase } from '../test/reset-database'
 import { AccountPanel } from './account-panel'
@@ -72,5 +73,14 @@ describe('Painel da conta', () => {
     renderPanel()
     await userEvent.click(screen.getByRole('button', { name: 'Sair deste aparelho' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Ainda há 3 alterações sem enviar.')
+  })
+
+  it('mostra a fila de envio só para consulta', async () => {
+    await database.setlists.put({ id: 'show', name: 'Bar do Zé', eventDate: null, notes: '', createdAt: 1, updatedAt: 5, role: 'owner', members: [], dirty: 1 })
+    renderPanel()
+    const queue = await screen.findByRole('region', { name: 'Fila de envio' })
+    expect(queue).toHaveTextContent('Bar do Zé')
+    expect(queue).toHaveTextContent('Repertório')
+    expect(queue.querySelector('button')).toBeNull()
   })
 })
