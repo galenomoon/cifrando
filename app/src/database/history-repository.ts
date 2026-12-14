@@ -12,8 +12,10 @@ export async function recordHistoryEntry(entry: Omit<HistoryEntry, 'openedAt'>) 
 
 export async function listHistory(limit = HISTORY_LIMIT) {
   const entries = await database.history.orderBy('openedAt').reverse().limit(limit * 2).toArray()
-  const savedSourceUrls = new Set((await database.songs.toArray()).map(song => song.sourceUrl).filter(Boolean))
-  return entries.filter(entry => entry.kind !== 'cifra-club' || !savedSourceUrls.has(entry.sourceUrl)).slice(0, limit)
+  const songs = await database.songs.toArray()
+  const savedSourceUrls = new Set(songs.map(song => song.sourceUrl).filter(Boolean))
+  const savedSongIds = new Set([...songs.map(song => song.id), ...((await database.sharedSongs.toCollection().primaryKeys()) as string[])])
+  return entries.filter(entry => (entry.kind === 'cifra-club' ? !savedSourceUrls.has(entry.sourceUrl) : savedSongIds.has(entry.key))).slice(0, limit)
 }
 
 export function clearHistory() {
