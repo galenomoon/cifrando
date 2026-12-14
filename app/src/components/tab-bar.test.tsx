@@ -9,6 +9,10 @@ import { renderAppAt } from '../test/render-app-at'
 import { resetDatabase } from '../test/reset-database'
 import { seedShow } from '../test/seed-setlist'
 
+async function expectActiveTab(tabs: HTMLElement, path: string) {
+  await waitFor(() => expect(within(tabs).getByRole('link', { name: path })).toHaveAttribute('aria-current', 'page'))
+}
+
 describe('Abas', () => {
   it('navegar dentro do show reaproveita a mesma aba', async () => {
     await resetDatabase()
@@ -87,23 +91,24 @@ describe('Abas', () => {
 
   it('Cmd+número, Ctrl+Tab e Cmd+Alt+setas trocam de aba', async () => {
     const router = renderAppAt('/')
-    await screen.findByRole('navigation', { name: 'Abas abertas' }, { timeout: 5000 })
+    const tabs = await screen.findByRole('navigation', { name: 'Abas abertas' }, { timeout: 5000 })
     await userEvent.keyboard('{Control>}{Tab}{/Control}')
     expect(router.state.location.pathname).toBe('/')
     for (const path of ['/historico', '/ajustes', '/repertorios']) openTab({ key: path, path, title: path })
     await userEvent.keyboard('{Meta>}1{/Meta}')
-    await expect.poll(() => router.state.location.pathname).toBe('/historico')
+    await expectActiveTab(tabs, '/historico')
     await userEvent.keyboard('{Meta>}9{/Meta}')
-    await expect.poll(() => router.state.location.pathname).toBe('/repertorios')
+    await expectActiveTab(tabs, '/repertorios')
     await userEvent.keyboard('{Control>}{Tab}{/Control}')
-    await expect.poll(() => router.state.location.pathname).toBe('/historico')
+    await expectActiveTab(tabs, '/historico')
     await userEvent.keyboard('{Meta>}{Alt>}{ArrowRight}{/Alt}{/Meta}')
-    await expect.poll(() => router.state.location.pathname).toBe('/ajustes')
+    await expectActiveTab(tabs, '/ajustes')
     await userEvent.keyboard('{Meta>}5{/Meta}')
     expect(router.state.location.pathname).toBe('/ajustes')
     await router.navigate('/')
+    await waitFor(() => expect(within(tabs).queryByRole('link', { current: 'page' })).toBeNull())
     await userEvent.keyboard('{Control>}{Shift>}{Tab}{/Shift}{/Control}')
-    await expect.poll(() => router.state.location.pathname).toBe('/repertorios')
+    await expectActiveTab(tabs, '/repertorios')
   })
 
   it('o + e o Cmd+T criam uma cifra nova numa aba', async () => {

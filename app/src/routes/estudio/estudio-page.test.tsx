@@ -131,7 +131,7 @@ describe('Estúdio', () => {
     renderAppAt(`/estudio/${composition.id}`)
     const key = await screen.findByRole('textbox', { name: 'Tom original' })
     expect(key).toHaveValue('')
-    await userEvent.click(screen.getByRole('textbox', { name: 'Texto da cifra' }))
+    await userEvent.click(await screen.findByRole('textbox', { name: 'Texto da cifra' }))
     await userEvent.keyboard('G  D  Em  C{Enter}letra{Enter}G  D  C  G')
     await waitFor(() => expect(key).toHaveValue('G'))
     expect(screen.getByText('pelos acordes')).toBeInTheDocument()
@@ -169,7 +169,7 @@ describe('Estúdio', () => {
     const rows = within(dialog).getAllByRole('listitem')
     await userEvent.click(within(rows.at(-1)!).getByRole('button', { name: 'Restaurar' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Versões' })).not.toBeInTheDocument())
-    expect(screen.getByRole('textbox', { name: 'Texto da cifra' })).toHaveTextContent('[Refrão]')
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Texto da cifra' })).toHaveTextContent('[Refrão]'))
     await expect.poll(async () => (await database.songs.get(composition.id))?.content).toBe('\n[Refrão]\nAm  F')
   })
 
