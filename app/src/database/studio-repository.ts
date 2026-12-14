@@ -39,9 +39,11 @@ export function createFork(originalSongId: string): Promise<LibrarySong> {
   })
 }
 
-export async function createComposition(artistName: string): Promise<LibrarySong> {
+const unsavedCompositions = new Map<string, LibrarySong>()
+
+function buildComposition(artistName: string): LibrarySong {
   const now = readMonotonicTime()
-  const composition: LibrarySong = {
+  return {
     id: crypto.randomUUID(),
     sourceUrl: null,
     title: 'Sem título',
@@ -56,12 +58,31 @@ export async function createComposition(artistName: string): Promise<LibrarySong
     updatedAt: now,
     dirty: 1,
   }
+}
+
+export async function createComposition(artistName: string): Promise<LibrarySong> {
+  const composition = buildComposition(artistName)
   await database.songs.add(composition)
   return composition
 }
 
+export function startUnsavedComposition(artistName: string): LibrarySong {
+  const composition = buildComposition(artistName)
+  unsavedCompositions.set(composition.id, composition)
+  return composition
+}
+
+export function findUnsavedComposition(songId: string) {
+  return unsavedCompositions.get(songId)
+}
+
 export async function updateSongDraft(songId: string, changes: SongDraftChanges) {
-  await database.songs.update(songId, { ...changes, updatedAt: readMonotonicTime(), dirty: 1 })
+  const now = readMonotonicTime()
+  const updatedCount = await database.songs.update(songId, { ...changes, updatedAt: now, dirty: 1 })
+  const unsavedComposition = unsavedCompositions.get(songId)
+  if (updatedCount > 0 || !unsavedComposition) return
+  unsavedCompositions.delete(songId)
+  await database.songs.add({ ...unsavedComposition, ...changes, savedAt: now, updatedAt: now })
 }
 
 export async function setSongPublic(songId: string, isPublic: boolean) {

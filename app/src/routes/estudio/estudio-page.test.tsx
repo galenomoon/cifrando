@@ -73,14 +73,20 @@ describe('Estúdio', () => {
     expect(screen.getByRole('textbox', { name: 'Texto da cifra' })).toHaveTextContent('Am7')
   })
 
-  it('nova composição com conta abre o editor e pode ficar pública', async () => {
+  it('nova composição só entra na biblioteca depois da primeira alteração', async () => {
     stubOfflineServer()
     await saveSession({ token: 't', user: ANA })
     const router = renderAppAt('/')
     await userEvent.click((await screen.findAllByRole('button', { name: 'Nova composição' }))[0])
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/estudio\//))
     const songId = router.state.location.pathname.split('/').at(-1)!
-    expect(await database.songs.get(songId)).toMatchObject({ origin: 'own', artist: 'Ana Lima' })
+    expect(await screen.findByText('Rascunho: entra na biblioteca quando você editar')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Privada' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Versões' })).not.toBeInTheDocument()
+    expect(await database.songs.get(songId)).toBeUndefined()
+    await userEvent.type(screen.getByRole('textbox', { name: 'Título' }), ' novo')
+    await expect.poll(async () => (await database.songs.get(songId))?.title).toBe('Sem título novo')
+    expect(await database.songs.get(songId)).toMatchObject({ origin: 'own', artist: 'Ana Lima', content: expect.stringContaining('[Verso]') })
     await userEvent.click(await screen.findByRole('button', { name: 'Privada' }))
     await expect.poll(async () => (await database.songs.get(songId))?.isPublic).toBe(true)
   })
