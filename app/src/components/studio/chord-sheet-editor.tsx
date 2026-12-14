@@ -8,6 +8,8 @@ import type { DecorationSet, ViewUpdate } from '@codemirror/view'
 import { useEffect, useImperativeHandle, useRef } from 'react'
 import type { Ref } from 'react'
 import { completeSectionSnippet } from './complete-section-snippet'
+import { ghostSuggestions } from './ghost-suggestion'
+import type { SuggestContinuation } from './ghost-suggestion'
 
 export type ChordSheetEditorHandle = {
   insertText: (text: string) => void
@@ -16,6 +18,7 @@ export type ChordSheetEditorHandle = {
 type ChordSheetEditorProps = {
   initialContent: string
   onChange: (content: string) => void
+  suggestContinuation: SuggestContinuation
   editorRef?: Ref<ChordSheetEditorHandle>
 }
 
@@ -65,6 +68,16 @@ const editorTheme = EditorView.theme({
   '.cm-section-line': { color: 'var(--color-text-faint)', fontWeight: '700' },
   '.cm-tab-line': { color: 'var(--color-text-muted)' },
   '.cm-comment-line': { color: 'var(--color-text-faint)', fontStyle: 'italic' },
+  '.cm-ghost-suggestion': { color: 'var(--color-text-faint)', opacity: '0.75', cursor: 'pointer', fontWeight: 'normal' },
+  '.cm-ghost-hint': {
+    marginLeft: '8px',
+    padding: '0 5px',
+    border: '1px solid var(--color-border)',
+    borderRadius: '4px',
+    fontFamily: 'var(--font-sans)',
+    fontSize: '10.5px',
+    verticalAlign: '2px',
+  },
   '.cm-tooltip.cm-tooltip-autocomplete': {
     backgroundColor: 'var(--color-surface-secondary)',
     border: '1px solid var(--color-border)',
@@ -77,14 +90,16 @@ const editorTheme = EditorView.theme({
   '.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--color-surface-hover)', color: 'var(--color-accent)' },
 })
 
-export function ChordSheetEditor({ initialContent, onChange, editorRef }: ChordSheetEditorProps) {
+export function ChordSheetEditor({ initialContent, onChange, suggestContinuation, editorRef }: ChordSheetEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const onChangeRef = useRef(onChange)
+  const suggestContinuationRef = useRef(suggestContinuation)
   const initialContentRef = useRef(initialContent)
 
   useEffect(() => {
     onChangeRef.current = onChange
+    suggestContinuationRef.current = suggestContinuation
   })
 
   useEffect(() => {
@@ -97,6 +112,7 @@ export function ChordSheetEditor({ initialContent, onChange, editorRef }: ChordS
           keymap.of([...defaultKeymap, ...historyKeymap]),
           lineHighlighter,
           autocompletion({ override: [completeSectionSnippet], icons: false }),
+          ghostSuggestions(() => suggestContinuationRef.current),
           EditorView.lineWrapping,
           editorTheme,
           EditorView.contentAttributes.of({ 'aria-label': 'Texto da cifra', spellcheck: 'false', autocapitalize: 'off' }),

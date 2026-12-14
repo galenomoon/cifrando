@@ -1,5 +1,5 @@
 import { ArrowLeft, RotateCcw } from 'lucide-react'
-import { canPublishSong, resolveAutomaticKey } from '@cifrando/core'
+import { canPublishSong, resolveAutomaticKey, suggestSheetContinuation } from '@cifrando/core'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -13,6 +13,7 @@ import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { findSongById } from '../../database/songs-repository'
 import { findUnsavedComposition, snapshotSongVersion } from '../../database/studio-repository'
 import { useDebouncedSongDraft } from '../../hooks/use-debounced-song-draft'
+import { useLibraryChordModel } from '../../hooks/use-library-chord-model'
 import { useRegisterTab } from '../../hooks/use-register-tab'
 import { KeyField } from './_components/key-field'
 import { SharingButton } from './_components/sharing-button'
@@ -37,6 +38,7 @@ export function EstudioPage() {
   const [isShowingVersions, setIsShowingVersions] = useState(false)
   const editorRef = useRef<ChordSheetEditorHandle>(null)
   const scheduleDraft = useDebouncedSongDraft(songId)
+  const chordModel = useLibraryChordModel()
   useRegisterTab(song ? `${song.title} · editando` : null)
 
   useEffect(() => {
@@ -102,7 +104,13 @@ export function EstudioPage() {
       )}
       <div className="flex-1 px-4 md:px-10">
         <section aria-label="Editor" className={`min-w-0 ${mobilePane === 'read' ? 'hidden md:block' : ''}`}>
-          <ChordSheetEditor key={editorGeneration} initialContent={content} onChange={changeContent} editorRef={editorRef} />
+          <ChordSheetEditor
+            key={editorGeneration}
+            initialContent={content}
+            onChange={changeContent}
+            suggestContinuation={(sheet, cursorOffset) => suggestSheetContinuation({ content: sheet, cursorOffset, key: originalKey, model: chordModel })}
+            editorRef={editorRef}
+          />
         </section>
         {mobilePane === 'read' && (
           <section aria-label="Prévia" className="min-w-0 md:hidden">

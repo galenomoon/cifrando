@@ -1,8 +1,6 @@
-import { CHORD_TOKEN_RE } from './chord-token'
-import { classifyLine } from './classify-line'
+import { listChordSequence } from './chord-sequence'
+import type { ParsedChord } from './chord-sequence'
 import { transposeKey } from './key'
-import { simplifyChord } from './simplify-chord'
-import { findNoteIndex } from './transpose'
 
 type ChordDegree = { interval: number; isMinor: boolean; weight: number }
 
@@ -32,26 +30,7 @@ const EDGE_TONIC_BONUS = 2
 const SECOND_CANDIDATE_RATIO = 0.85
 const MINIMUM_FITTING_RATIO = 0.6
 
-type ParsedChord = { root: number; isMinor: boolean }
-
 type KeyCandidate = { tonic: number; isMinor: boolean; score: number }
-
-function parseChord(chord: string): ParsedChord | null {
-  const simplified = simplifyChord(chord)
-  const isMinor = simplified.endsWith('m')
-  const root = findNoteIndex(isMinor ? simplified.slice(0, -1) : simplified)
-  if (root === -1) return null
-  return { root, isMinor }
-}
-
-function listChordSequence(content: string): ParsedChord[] {
-  return content
-    .split(/\r?\n/)
-    .filter(line => classifyLine(line) === 'chord')
-    .flatMap(line => line.trim().split(/\s+/))
-    .filter(token => CHORD_TOKEN_RE.test(token))
-    .flatMap(token => parseChord(token) ?? [])
-}
 
 function isTonicOf(chord: ParsedChord | undefined, tonic: number, isMinor: boolean) {
   return chord?.root === tonic && chord.isMinor === isMinor
