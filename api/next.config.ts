@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   turbopack: {},
   transpilePackages: ["@cifrando/core"],
+  outputFileTracingIncludes: {
+    "/p/*": ["./public/index.html"],
+  },
   async rewrites() {
     return {
       beforeFiles: [],
