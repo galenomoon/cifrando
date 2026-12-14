@@ -124,6 +124,26 @@ describe('Estúdio', () => {
     await expect.poll(async () => (await database.songs.get(composition.id))?.title).toBe('Maré')
   })
 
+  it('sem tom escolhido, o tom acompanha os acordes e sugere uma alternativa', async () => {
+    stubOfflineServer()
+    const composition = await createComposition('Ana Lima')
+    await database.songs.update(composition.id, { originalKey: '', content: '' })
+    renderAppAt(`/estudio/${composition.id}`)
+    const key = await screen.findByRole('textbox', { name: 'Tom original' })
+    expect(key).toHaveValue('')
+    await userEvent.click(screen.getByRole('textbox', { name: 'Texto da cifra' }))
+    await userEvent.keyboard('G  D  Em  C{Enter}letra{Enter}G  D  C  G')
+    await waitFor(() => expect(key).toHaveValue('G'))
+    expect(screen.getByText('pelos acordes')).toBeInTheDocument()
+    await expect.poll(async () => (await database.songs.get(composition.id))?.originalKey).toBe('G')
+    await userEvent.keyboard('{Control>}a{/Control}C  Am  C  Am')
+    await userEvent.click(await screen.findByRole('button', { name: /^Usar o tom / }))
+    await expect.poll(async () => (await database.songs.get(composition.id))?.originalKey).toMatch(/^(C|Am)$/)
+    expect(screen.queryByText('pelos acordes')).not.toBeInTheDocument()
+    await userEvent.keyboard('{Control>}a{/Control}D  A  Bm  G')
+    expect(key).not.toHaveValue('D')
+  })
+
   it('composição pública oferece copiar o link', async () => {
     stubOfflineServer()
     const writeText = vi.fn().mockResolvedValue(undefined)
