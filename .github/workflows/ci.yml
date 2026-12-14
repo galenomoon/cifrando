@@ -157,8 +157,8 @@ jobs:
   mac-app:
     name: App para Mac
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, macOS, ARM64, cifrando-mac]
     env:
       VITE_API_ORIGIN: ${{ vars.API_ORIGIN }}
       APP_VERSION_NAME: 1.0.${{ github.run_number }}
