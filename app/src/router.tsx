@@ -8,7 +8,7 @@ import { CifraClubPage } from './routes/cifra-club/cifra-club-page'
 import { HistoricoPage } from './routes/historico/historico-page'
 import { ConvitePage } from './routes/convite/convite-page'
 import { ConviteMusicaPage } from './routes/convite-musica/convite-musica-page'
-import { LazyEstudioPage } from './routes/estudio/lazy-estudio-page'
+import { EstudioPage } from './routes/estudio/estudio-page'
 import { MusicaPage } from './routes/musica/musica-page'
 import { PalcoPage } from './routes/palco/palco-page'
 import { PerfilPage } from './routes/perfil/perfil-page'
@@ -31,7 +31,7 @@ export const routes: RouteObject[] = [
       { path: 'ajustes', element: <AjustesPage /> },
       { path: 'musica/:songId', element: <MusicaPage /> },
       { path: 'cifra-club/:artistSlug/:songSlug', element: <CifraClubPage /> },
-      { path: 'estudio/:songId', element: <LazyEstudioPage /> },
+      { path: 'estudio/:songId', element: <EstudioPage /> },
       { path: 'p/:songId', element: <PublicaPage /> },
       { path: 'u/:username', element: <PerfilPage /> },
       { path: 'convite/:token', element: <ConvitePage /> },

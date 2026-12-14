@@ -2,6 +2,7 @@ export type OpenTab = {
   key: string
   path: string
   title: string
+  search?: string
 }
 
 const STORAGE_KEY = 'cifrando:open-tabs'
@@ -41,9 +42,14 @@ export function readOpenTabs() {
 
 export function openTab(tab: OpenTab) {
   const existingTab = openTabs.find(candidate => candidate.key === tab.key)
-  if (existingTab?.title === tab.title && existingTab.path === tab.path) return
+  if (existingTab?.title === tab.title && existingTab.path === tab.path && existingTab.search === tab.search) return
   if (existingTab) return replaceTabs(openTabs.map(candidate => (candidate.key === tab.key ? tab : candidate)))
   replaceTabs([...openTabs, tab].slice(-MAXIMUM_TABS))
+}
+
+export function replaceTab(previousKey: string, nextTab: OpenTab) {
+  if (!openTabs.some(tab => tab.key === previousKey)) return openTab(nextTab)
+  replaceTabs(openTabs.filter(tab => tab.key !== nextTab.key).map(tab => (tab.key === previousKey ? nextTab : tab)))
 }
 
 export function closeTab(key: string): string | null {
@@ -53,7 +59,7 @@ export function closeTab(key: string): string | null {
   const remainingTabs = openTabs.filter(tab => tab.key !== key)
   replaceTabs(remainingTabs)
   const neighborTab = remainingTabs[Math.min(closedIndex, remainingTabs.length - 1)]
-  return neighborTab?.path ?? null
+  return neighborTab ? `${neighborTab.path}${neighborTab.search ?? ''}` : null
 }
 
 export function reopenLastClosedTab(): OpenTab | null {
