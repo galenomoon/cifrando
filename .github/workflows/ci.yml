@@ -305,14 +305,15 @@ jobs:
             echo "::warning::Sem WINDOWS_RELEASES_DEPLOY_KEY: .exe não publicado em galenomoon/cifrando-windows-releases"
             exit 0
           fi
-          key_path="$RUNNER_TEMP/windows_releases_key"
+          temp_dir=$(cygpath -u "$RUNNER_TEMP")
+          key_path="$temp_dir/windows_releases_key"
           printf '%s\n' "$WINDOWS_RELEASES_DEPLOY_KEY" > "$key_path"
           chmod 600 "$key_path"
           export GIT_SSH_COMMAND="ssh -i $key_path -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-          outgoing="$RUNNER_TEMP/outgoing-windows"
+          outgoing="$temp_dir/outgoing-windows"
           git clone -q --depth 1 --branch main git@github.com:galenomoon/cifrando-windows-releases.git "$outgoing"
-          cp "$RUNNER_TEMP/cifrando.exe" "$outgoing/cifrando.exe"
-          cp "$RUNNER_TEMP/latest.json" "$outgoing/latest.json"
+          cp "$temp_dir/cifrando.exe" "$outgoing/cifrando.exe"
+          cp "$temp_dir/latest.json" "$outgoing/latest.json"
           cp app/assets/icon-only.png "$outgoing/icon.png"
           printf '%s\n' "$GITHUB_RUN_NUMBER" > "$outgoing/BUILD"
           cd "$outgoing"
