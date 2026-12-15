@@ -129,7 +129,7 @@ jobs:
           cp "$RUNNER_TEMP/app-release.apk" "$apk"
           gh release create "build-${GITHUB_RUN_NUMBER}" "$apk" \
             --title "Cifrando 1.0.${GITHUB_RUN_NUMBER}" \
-            --notes "APK gerado do commit ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)" \
+            --notes "APK gerado do commit ${GITHUB_SHA::7}: $(git log -1 --pretty=%s). Outras plataformas: https://cifrando.vercel.app/baixar" \
             --latest
       - name: Publicar no repositório público de releases
         env:
