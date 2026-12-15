@@ -11,6 +11,7 @@ import { useTabShortcuts } from '../hooks/use-tab-shortcuts'
 import { AccountDialogHost } from './account-dialog-host'
 import { BottomTabs } from './bottom-tabs'
 import { FloatingWindowBar } from './floating-window-bar'
+import { IosInstallBanner } from './ios-install-banner'
 import { PullToRefreshIndicator } from './pull-to-refresh-indicator'
 import { Ribbon } from './ribbon'
 import { Sidebar } from './sidebar'
@@ -52,6 +53,7 @@ export function AppShell() {
       {openSong && isInspectorVisible ? <SongInspector song={openSong} /> : <div className="hidden md:block" />}
       <StatusBar />
       {!isFloating && <BottomTabs />}
+      <IosInstallBanner />
       <ToastViewport />
       <AccountDialogHost />
       <SongMenuHost />
