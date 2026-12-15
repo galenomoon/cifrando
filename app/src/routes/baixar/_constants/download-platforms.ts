@@ -25,6 +25,14 @@ export const DOWNLOAD_PLATFORMS: DownloadPlatform[] = [
     Icon: FaAndroid,
   },
   {
+    name: 'Navegador',
+    requirement: 'Qualquer aparelho',
+    actionLabel: 'Abrir agora',
+    href: '/',
+    installHint: 'Funciona offline e dá para instalar pela opção “Instalar app” do navegador.',
+    Icon: Globe,
+  },
+  {
     name: 'Mac',
     requirement: 'Apple Silicon, macOS 12+',
     actionLabel: 'Baixar .dmg',
@@ -39,13 +47,5 @@ export const DOWNLOAD_PLATFORMS: DownloadPlatform[] = [
     href: `${GITHUB_RELEASES}/cifrando-windows-releases/releases/latest/download/cifrando.exe`,
     installHint: 'Se aparecer “O Windows protegeu o computador”: Mais informações → Executar assim mesmo.',
     Icon: FaWindows,
-  },
-  {
-    name: 'Navegador',
-    requirement: 'Qualquer aparelho',
-    actionLabel: 'Abrir agora',
-    href: '/',
-    installHint: 'Funciona offline e dá para instalar pela opção “Instalar app” do navegador.',
-    Icon: Globe,
   },
 ]

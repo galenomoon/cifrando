@@ -1,10 +1,14 @@
 import { ChordSheetPreview } from './_components/chord-sheet-preview'
 import { DownloadCard } from './_components/download-card'
 import { FeatureCard } from './_components/feature-card'
+import { IosInstallCard } from './_components/ios-install-card'
+import { isIosBrowser } from '../../utils/is-ios-browser'
 import { APP_FEATURES } from './_constants/app-features'
 import { DOWNLOAD_PLATFORMS } from './_constants/download-platforms'
 
 export function BaixarPage() {
+  const isIos = isIosBrowser()
+  const [androidPlatform, ...otherPlatforms] = DOWNLOAD_PLATFORMS
   return (
     <div className="h-full overflow-y-auto bg-surface">
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-5 py-12 md:px-10 md:py-20">
@@ -21,10 +25,10 @@ export function BaixarPage() {
               Tudo que você procura no Cifra Club, mais rápido e sem anúncios. Monte o set, transponha, escreva as suas e toque mesmo sem internet.
             </p>
             <a
-              href="#baixar"
+              href={isIos ? '#iphone' : '#baixar'}
               className="flex h-11 w-fit items-center rounded-lg bg-interactive px-5 text-[14px] font-semibold text-on-interactive hover:brightness-110"
             >
-              Baixar grátis
+              {isIos ? 'Instalar no iPhone' : 'Baixar grátis'}
             </a>
           </div>
           <ChordSheetPreview />
@@ -48,8 +52,10 @@ export function BaixarPage() {
             </h2>
             <p className="mt-2 text-[15px] text-text-muted">Sempre a versão mais nova. Login só é preciso para sincronizar e compartilhar.</p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {DOWNLOAD_PLATFORMS.map(platform => (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:[&>*:nth-child(-n+3)]:col-span-2 lg:[&>*:nth-child(n+4)]:col-span-3">
+            <DownloadCard platform={androidPlatform} />
+            <IosInstallCard />
+            {otherPlatforms.map(platform => (
               <DownloadCard key={platform.name} platform={platform} />
             ))}
           </div>

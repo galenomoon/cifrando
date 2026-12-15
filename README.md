@@ -1,6 +1,8 @@
 # Cifrando
 
-Cifras, repertórios e palco, offline. PWA e APK Android.
+Cifras, repertórios e palco, offline. Android, Mac, Windows e navegador.
+
+**Baixar e ver o que o app faz:** https://cifrando.vercel.app/baixar
 
 ```bash
 npm install
