@@ -1,8 +1,11 @@
 mod midi_sync;
 
+#[cfg(target_os = "macos")]
 use tauri::menu::{Menu, PredefinedMenuItem, Submenu};
+#[cfg(target_os = "macos")]
 use tauri::{AppHandle, Runtime};
 
+#[cfg(target_os = "macos")]
 fn build_menu_without_close_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let app_menu = Submenu::with_items(
         app,
@@ -45,10 +48,12 @@ fn build_menu_without_close_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Res
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init())
-        .menu(build_menu_without_close_window)
+        .plugin(tauri_plugin_process::init());
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(build_menu_without_close_window);
+    builder
         .setup(|app| {
             midi_sync::start_listening_for_midi_sync(app.handle().clone());
             Ok(())

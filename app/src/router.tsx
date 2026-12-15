@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router'
 import { AppShell } from './components/app-shell'
 import { RouteErrorPage } from './components/route-error-page'
 import { AjustesPage } from './routes/ajustes/ajustes-page'
+import { BaixarPage } from './routes/baixar/baixar-page'
 import { BibliotecaPage } from './routes/biblioteca/biblioteca-page'
 import { BuscarPage } from './routes/buscar/buscar-page'
 import { CifraClubPage } from './routes/cifra-club/cifra-club-page'
@@ -45,6 +46,7 @@ export const routes: RouteObject[] = [
   { path: '/palco/:setlistId/:itemIndex', element: <PalcoPage /> },
   { path: '/letra/:token', element: <LetraPage /> },
   { path: '/plateia/:token', element: <OldAudienceLinkRedirect /> },
+  { path: '/baixar', element: <BaixarPage /> },
   { path: '*', element: <RouteErrorPage /> },
 ]
 

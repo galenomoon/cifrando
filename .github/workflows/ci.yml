@@ -236,3 +236,87 @@ jobs:
           git add -A
           git -c user.name="cifrando-ci" -c user.email="ci@cifrando.invalid" commit -qm "build ${GITHUB_RUN_NUMBER}"
           git push -q --force origin incoming
+
+  windows-app:
+    name: App para Windows
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      VITE_API_ORIGIN: ${{ vars.API_ORIGIN }}
+      APP_VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - run: npm ci
+      - name: Numerar a versão do app
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "app/src-tauri/tauri.conf.json";
+            const config = JSON.parse(fs.readFileSync(path, "utf8"));
+            config.version = `1.0.${process.env.GITHUB_RUN_NUMBER}`;
+            fs.writeFileSync(path, JSON.stringify(config, null, 2));
+          '
+      - name: Gerar o instalador (.exe)
+        working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx tauri build
+      - name: Separar o instalador e gerar o manifesto de atualização (latest.json)
+        run: |
+          installer=$(ls app/src-tauri/target/release/bundle/nsis/*-setup.exe | head -1)
+          test -s "$installer.sig" || (echo "Instalador sem assinatura de atualização: confira os secrets TAURI_SIGNING_PRIVATE_KEY" && exit 1)
+          cp "$installer" "$RUNNER_TEMP/cifrando.exe"
+          RELEASE_URL="https://github.com/galenomoon/cifrando-windows-releases/releases/download/build-${GITHUB_RUN_NUMBER}/cifrando.exe" \
+          SIGNATURE="$(cat "$installer.sig")" \
+          node -e '
+            const manifest = {
+              version: `1.0.${process.env.GITHUB_RUN_NUMBER}`,
+              notes: `Cifrando 1.0.${process.env.GITHUB_RUN_NUMBER}`,
+              pub_date: new Date().toISOString(),
+              platforms: { "windows-x86_64": { signature: process.env.SIGNATURE, url: process.env.RELEASE_URL } },
+            };
+            require("fs").writeFileSync(`${process.env.RUNNER_TEMP}/latest.json`, JSON.stringify(manifest, null, 2));
+          '
+      - name: Abrir o app e falhar se crashar
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath "app/src-tauri/target/release/cifrando-desktop.exe" -PassThru
+          Start-Sleep -Seconds 20
+          if ($app.HasExited) { Write-Error "o app fechou sozinho (código $($app.ExitCode))"; exit 1 }
+          Stop-Process -Id $app.Id
+      - name: Publicar no repositório público de releases do Windows
+        env:
+          WINDOWS_RELEASES_DEPLOY_KEY: ${{ secrets.WINDOWS_RELEASES_DEPLOY_KEY }}
+        run: |
+          if [ -z "$WINDOWS_RELEASES_DEPLOY_KEY" ]; then
+            echo "::warning::Sem WINDOWS_RELEASES_DEPLOY_KEY: .exe não publicado em galenomoon/cifrando-windows-releases"
+            exit 0
+          fi
+          key_path="$RUNNER_TEMP/windows_releases_key"
+          printf '%s\n' "$WINDOWS_RELEASES_DEPLOY_KEY" > "$key_path"
+          chmod 600 "$key_path"
+          export GIT_SSH_COMMAND="ssh -i $key_path -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          outgoing="$RUNNER_TEMP/outgoing-windows"
+          git clone -q --depth 1 --branch main git@github.com:galenomoon/cifrando-windows-releases.git "$outgoing"
+          cp "$RUNNER_TEMP/cifrando.exe" "$outgoing/cifrando.exe"
+          cp "$RUNNER_TEMP/latest.json" "$outgoing/latest.json"
+          cp app/assets/icon-only.png "$outgoing/icon.png"
+          printf '%s\n' "$GITHUB_RUN_NUMBER" > "$outgoing/BUILD"
+          cd "$outgoing"
+          git checkout -q --orphan incoming
+          git add -A
+          git -c user.name="cifrando-ci" -c user.email="ci@cifrando.invalid" commit -qm "build ${GITHUB_RUN_NUMBER}"
+          git push -q --force origin incoming

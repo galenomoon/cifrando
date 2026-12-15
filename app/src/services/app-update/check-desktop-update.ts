@@ -2,7 +2,7 @@ import { relaunch } from '@tauri-apps/plugin-process'
 import { check } from '@tauri-apps/plugin-updater'
 import type { AppUpdate } from './app-update'
 
-export async function checkMacUpdate(): Promise<AppUpdate | null> {
+export async function checkDesktopUpdate(): Promise<AppUpdate | null> {
   const update = await check()
   if (!update) return null
   return {
