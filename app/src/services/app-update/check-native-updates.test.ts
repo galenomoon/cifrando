@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { checkAndroidUpdate } from './check-android-update'
-import { checkMacUpdate } from './check-mac-update'
+import { checkDesktopUpdate } from './check-desktop-update'
 
 type ProgressStatus = { bytes: number; contentLength: number; lengthComputable: boolean }
 
@@ -80,12 +80,12 @@ describe('Atualização no Android', () => {
   })
 })
 
-describe('Atualização no Mac', () => {
+describe('Atualização no desktop (Mac e Windows)', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('não oferece nada quando não há versão nova', async () => {
     plugins.macCheck.mockResolvedValue(null)
-    expect(await checkMacUpdate()).toBeNull()
+    expect(await checkDesktopUpdate()).toBeNull()
   })
 
   it('informa o progresso pelo tamanho total e reabre o app', async () => {
@@ -98,7 +98,7 @@ describe('Atualização no Mac', () => {
         onEvent({ event: 'Finished' })
       },
     })
-    const update = await checkMacUpdate()
+    const update = await checkDesktopUpdate()
     const onProgress = vi.fn()
     await update!.install(onProgress)
     expect(update!.version).toBe('1.0.60')
@@ -115,7 +115,7 @@ describe('Atualização no Mac', () => {
       },
     })
     const onProgress = vi.fn()
-    await (await checkMacUpdate())!.install(onProgress)
+    await (await checkDesktopUpdate())!.install(onProgress)
     expect(onProgress).toHaveBeenCalledWith(null)
   })
 })

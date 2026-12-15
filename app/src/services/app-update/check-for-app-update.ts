@@ -7,6 +7,6 @@ export function canUpdateInsideApp() {
 }
 
 export async function checkForAppUpdate(): Promise<AppUpdate | null> {
-  if (isDesktopShell()) return (await import('./check-mac-update')).checkMacUpdate()
+  if (isDesktopShell()) return (await import('./check-desktop-update')).checkDesktopUpdate()
   return (await import('./check-android-update')).checkAndroidUpdate()
 }
