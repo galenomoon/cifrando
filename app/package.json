@@ -11,7 +11,8 @@
     "test": "vitest run --coverage",
     "typecheck": "tsc -b --noEmit",
     "android:prepare": "node scripts/prepare-android.mjs",
-    "brand:render": "node scripts/render-brand-assets.mjs"
+    "brand:render": "node scripts/render-brand-assets.mjs",
+    "brand:link-preview": "node scripts/render-link-preview-banner.mjs"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^8.0.1",

@@ -1,5 +1,6 @@
 import { describeSongExcerpt } from '@cifrando/core'
 import { buildAvatarPath } from '@/lib/avatar-path'
+import type { LinkPreview } from './inject-link-preview'
 
 const FALLBACK_IMAGE_PATH = '/pwa-512x512.png'
 
@@ -16,13 +17,16 @@ function describeAuthorship({ originalKey, user }: PublicSongForPreview) {
   return `por ${user.artistName} · Tom ${originalKey}`
 }
 
-export function describePublicSongPreview(song: PublicSongForPreview, origin: string) {
+export function describePublicSongPreview(song: PublicSongForPreview, origin: string): LinkPreview {
   const excerpt = describeSongExcerpt(song.content ?? '')
   const authorship = describeAuthorship(song)
   return {
+    documentTitle: `${song.title} · Cifrando`,
     title: song.title,
     description: excerpt ? `${authorship} — ${excerpt}` : authorship,
-    imageUrl: `${origin}${buildAvatarPath(song.user) ?? FALLBACK_IMAGE_PATH}`,
     pageUrl: `${origin}/p/${encodeURIComponent(song.id)}`,
+    contentType: 'music.song',
+    image: { url: `${origin}${buildAvatarPath(song.user) ?? FALLBACK_IMAGE_PATH}`, alt: `Foto de ${song.user.artistName}`, size: null },
+    structuredData: null,
   }
 }

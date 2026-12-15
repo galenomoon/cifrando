@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@cifrando/core"],
   outputFileTracingIncludes: {
     "/p/*": ["./public/index.html"],
+    "/baixar": ["./public/index.html"],
   },
   async rewrites() {
     return {
