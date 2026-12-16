@@ -36,6 +36,7 @@ export type SyncPreference = {
   columns: ColumnMode
   simplify: boolean
   scrollSpeed: number
+  tempo: number
   updatedAt: number
 }
 

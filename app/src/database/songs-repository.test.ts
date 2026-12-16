@@ -66,6 +66,7 @@ describe('preferences repository', () => {
       columns: 'one',
       simplify: false,
       scrollSpeed: 1,
+      tempo: 0,
       updatedAt: 0,
       dirty: 0,
     })

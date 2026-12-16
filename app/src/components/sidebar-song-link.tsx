@@ -23,7 +23,7 @@ function composeSidebarSongLinkClassName({ isActive }: { isActive: boolean }) {
 
 export function SidebarSongLink({ songId, title, visibility, isOwnVersion }: SidebarSongLinkProps) {
   const inlineRenameKey = `sidebar-song:${songId}`
-  const songMenuTrigger = useSongMenuTrigger(songId, { key: inlineRenameKey, hasMobileDialog: false })
+  const songMenuTrigger = useSongMenuTrigger(songId, { inlineRename: { key: inlineRenameKey, hasMobileDialog: false } })
   const isRenaming = useIsRenamingInline(inlineRenameKey)
   if (isRenaming) {
     return (

@@ -11,6 +11,7 @@ export type SongPreference = {
   columns: ColumnMode
   simplify: boolean
   scrollSpeed: number
+  tempo: number
   updatedAt: number
   dirty: DirtyFlag
 }

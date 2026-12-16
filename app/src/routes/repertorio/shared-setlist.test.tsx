@@ -25,13 +25,16 @@ describe('Repertório compartilhado', () => {
   it('quem só lê vê o repertório sem controles de edição', async () => {
     stubSharingApi({})
     await seedSharedSetlist('viewer')
+    await database.setlistItems.add({ id: 'pausa', setlistId: 'sarau', position: 'W', kind: 'break', songId: null, label: 'Bis', note: '', transposeOverride: null, addedById: 'ana', updatedAt: 1, dirty: 0 })
     renderAppAt('/repertorios/sarau')
     expect(await screen.findByText('Você pode ler e tocar este repertório. Quem edita: Ana.')).toBeInTheDocument()
+    expect(await screen.findByRole('textbox', { name: 'Nome da divisória' })).toHaveAttribute('readonly')
     expect(screen.queryByRole('button', { name: 'Música' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Mover/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Tirar/ })).not.toBeInTheDocument()
     expect(screen.getByRole('status', { name: 'Tom neste show' })).toHaveTextContent('E*')
-    expect(screen.getByText('adicionada por Ana')).toBeInTheDocument()
+    expect(screen.getByText(/ · por Ana$/)).toBeInTheDocument()
+    expect(screen.queryByText(/Segure uma música para anotar/)).not.toBeInTheDocument()
     expect(screen.getByText('Ana na voz')).toBeInTheDocument()
   })
 

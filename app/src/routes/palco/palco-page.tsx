@@ -10,6 +10,7 @@ import { StageSetlistOverlay } from './_components/stage-setlist-overlay'
 import { StageSettingsMenu } from './_components/stage-settings-menu'
 import { StageSlide } from './_components/stage-slide'
 import { useStageKeyboard } from './_hooks/use-stage-keyboard'
+import { useIdleReveal } from './_hooks/use-idle-reveal'
 import { useStagePointer } from './_hooks/use-stage-pointer'
 
 type OpenPanel = 'list' | 'settings' | null
@@ -59,11 +60,13 @@ export function PalcoPage() {
   useStageKeyboard(stepStage, exitStage)
 
   const currentEntry = stage?.entries[currentIndex]
+  const { isRevealed: isFooterRevealed, toggleReveal: toggleFooter } = useIdleReveal(openPanel !== null, currentIndex)
   const pointerHandlers = useStagePointer({
     isBreak: currentEntry?.kind === 'break',
     hasOpenPanel: openPanel !== null,
     onStep: stepStage,
     onClosePanels: () => setOpenPanel(null),
+    onCenterTap: toggleFooter,
   })
 
   if (stage === undefined) return <div className="h-full bg-stage" />
@@ -100,17 +103,21 @@ export function PalcoPage() {
           ))}
         </div>
       </div>
-      <StageFooter
-        entries={stage.entries}
-        currentIndex={currentIndex}
-        songNumber={songNumbers.get(currentEntry.id) ?? null}
-        songTotal={songNumbers.size}
-        onOpenList={() => setOpenPanel(openPanel === 'list' ? null : 'list')}
-        onOpenSettings={() => setOpenPanel(openPanel === 'settings' ? null : 'settings')}
-        canAutoScroll={currentEntry.kind === 'song' && currentNeedsScroll}
-        isAutoScrolling={isAutoScrolling}
-        onToggleAutoScroll={() => setIsAutoScrolling(current => !current)}
-      />
+      <div data-testid="stage-footer" data-revealed={isFooterRevealed} className={`grid transition-[grid-template-rows] duration-200 ${isFooterRevealed ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <div className="min-h-0 overflow-hidden">
+          <StageFooter
+            entries={stage.entries}
+            currentIndex={currentIndex}
+            songNumber={songNumbers.get(currentEntry.id) ?? null}
+            songTotal={songNumbers.size}
+            onOpenList={() => setOpenPanel(openPanel === 'list' ? null : 'list')}
+            onOpenSettings={() => setOpenPanel(openPanel === 'settings' ? null : 'settings')}
+            canAutoScroll={currentEntry.kind === 'song' && currentNeedsScroll}
+            isAutoScrolling={isAutoScrolling}
+            onToggleAutoScroll={() => setIsAutoScrolling(current => !current)}
+          />
+        </div>
+      </div>
       {openPanel === 'settings' && <StageSettingsMenu entry={currentEntry} canEditShowKey={canEditSetlist(stage.setlist.role)} fontBias={fontBias} onFontBiasChange={setFontBias} onExit={exitStage} />}
       {openPanel === 'list' && (
         <StageSetlistOverlay

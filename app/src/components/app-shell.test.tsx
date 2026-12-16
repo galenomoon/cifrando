@@ -54,7 +54,7 @@ describe('AppShell', () => {
 
   it('leva da busca falsa da Biblioteca para Buscar', async () => {
     const router = renderAppAt('/')
-    await userEvent.click(screen.getByRole('link', { name: 'Buscar música ou artista' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Buscar na biblioteca e no Cifra Club' }))
     expect(router.state.location.pathname).toBe('/buscar')
   })
 })

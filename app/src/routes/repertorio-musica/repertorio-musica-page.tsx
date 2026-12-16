@@ -47,6 +47,7 @@ export function RepertorioMusicaPage() {
     <SongViewer
       song={convertSetlistSongToViewerSong(setlistSong.song, setlistSong.item.id)}
       contextBar={<SetlistContextBar setlistSong={setlistSong} />}
+      librarySongId={setlistSong.song.id}
       actions={
         <>
           <SaveSharedSongButton song={setlistSong.song} />

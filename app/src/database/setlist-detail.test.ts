@@ -13,7 +13,7 @@ describe('detalhe do repertório', () => {
 
   it('numera só as músicas, usa o tom salvo de cada uma e marca as que sumiram', async () => {
     const { setlist, songs } = await seedShow()
-    await database.preferences.put({ songId: songs[0].id, transposeOffset: 2, capo: 0, fontSize: 15, columns: 'one', simplify: false, scrollSpeed: 1, updatedAt: 1, dirty: 0 })
+    await database.preferences.put({ songId: songs[0].id, transposeOffset: 2, capo: 0, fontSize: 15, columns: 'one', simplify: false, scrollSpeed: 1, tempo: 0, updatedAt: 1, dirty: 0 })
     await database.songs.delete(songs[2].id)
     const detail = await readSetlistDetail(setlist.id)
     expect(detail?.songCount).toBe(3)

@@ -1,24 +1,28 @@
-import type { LucideIcon } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { Link, matchPath, useLocation } from 'react-router'
 import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
+import type { NavigationItem } from '../constants/navigation-items'
 
 type BottomTabProps = {
-  path: string
-  label: string
-  icon: LucideIcon
+  item: NavigationItem
 }
 
-function composeBottomTabClassName({ isActive }: { isActive: boolean }) {
-  const base = 'group flex h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px]'
-  if (isActive) return `${base} text-text`
-  return `${base} text-text-faint`
+function isTabActive(item: NavigationItem, pathname: string) {
+  if (matchPath({ path: item.path, end: item.path === '/' }, pathname)) return true
+  return (item.relatedPaths ?? []).some(relatedPath => pathname.startsWith(relatedPath))
 }
 
-export function BottomTab({ path, label, icon: Icon }: BottomTabProps) {
+export function BottomTab({ item }: BottomTabProps) {
+  const { pathname } = useLocation()
+  const isActive = isTabActive(item, pathname)
+  const { icon: Icon } = item
   return (
-    <NavLink to={path} end={path === '/'} className={composeBottomTabClassName}>
-      <Icon size={20} strokeWidth={ICON_STROKE_WIDTH} className="group-aria-[current=page]:text-accent" />
-      {label}
-    </NavLink>
+    <Link
+      to={item.path}
+      aria-current={isActive ? 'page' : undefined}
+      className={`flex h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] ${isActive ? 'text-text' : 'text-text-faint'}`}
+    >
+      <Icon size={20} strokeWidth={ICON_STROKE_WIDTH} className={isActive ? 'text-accent' : ''} />
+      {item.label}
+    </Link>
   )
 }

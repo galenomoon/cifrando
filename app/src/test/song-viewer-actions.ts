@@ -14,3 +14,9 @@ export async function openSongMoreMenu() {
   await userEvent.click(await screen.findByRole('button', { name: 'Mais ações da música' }))
   return within(await screen.findByRole('menu'))
 }
+
+export async function openShowKeySheet(index = 0) {
+  const keyButtons = await screen.findAllByRole('button', { name: /^Tom neste show:/ })
+  await userEvent.click(keyButtons[index])
+  return within(await screen.findByRole('dialog', { name: 'Tom neste show' }))
+}

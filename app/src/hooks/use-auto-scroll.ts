@@ -1,10 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { RefObject } from 'react'
+import { findScrollContainer } from '../utils/find-scroll-container'
 import { useScrollAnimation } from './use-scroll-animation'
-
-function findScrollContainer(element: HTMLElement | null) {
-  return element?.closest<HTMLElement>('[data-scroll-container]') ?? null
-}
 
 export function useAutoScroll(anchorRef: RefObject<HTMLElement | null>, speed: number) {
   const [isScrolling, setIsScrolling] = useState(false)

@@ -38,7 +38,7 @@ describe('Viewer de música salva', () => {
     await userEvent.click(settings.getByRole('button', { name: 'Capo uma casa acima' }))
     await userEvent.click(settings.getByRole('button', { name: 'Capo uma casa acima' }))
     await userEvent.keyboard('{Escape}')
-    expect(await screen.findByText('Capo na 2ª casa: formas de F, soando em G.')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Ajustes da cifra' })).toHaveTextContent('G · capo 2')
     expect(within(readSheet()).getByRole('button', { name: 'Gm' })).toBeInTheDocument()
   })
 

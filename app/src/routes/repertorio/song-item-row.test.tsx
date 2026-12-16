@@ -27,16 +27,15 @@ describe('Música no repertório', () => {
     renderAppAt(`/repertorios/${setlist.id}`)
     const list = await screen.findByRole('list')
     expect(await within(list).findByRole('link', { name: 'Música removida' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Organizar' }))
     expect(screen.getByRole('button', { name: 'Tirar Música removida do repertório' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mais ações de Música removida' })).not.toBeInTheDocument()
   })
 
   it('destaca a música enquanto ela é arrastada pelo teclado', async () => {
     stackListRowsVertically()
     const { setlist } = await seedShow()
     renderAppAt(`/repertorios/${setlist.id}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Organizar' }))
-    const handle = screen.getByRole('button', { name: 'Mover Primeira' })
+    const handle = await screen.findByRole('button', { name: 'Mover Primeira' })
     handle.focus()
     await userEvent.keyboard(' ')
     await waitFor(() => expect(handle.closest('li')).toHaveClass('shadow-lg'))

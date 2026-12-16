@@ -1,12 +1,16 @@
 import { Ellipsis } from 'lucide-react'
-import { ICON_STROKE_WIDTH } from '../constants/navigation-items'
-import { openSongMenu } from '../stores/song-menu-store'
+import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
+import { openSongMenu } from '../../stores/song-menu-store'
+import type { ReadingTarget } from '../../stores/song-menu-store'
 
-type SongMoreButtonProps = {
-  songId: string
+type ViewerMoreButtonProps = {
+  librarySongId: string
+  reading: ReadingTarget
 }
 
-export function SongMoreButton({ songId }: SongMoreButtonProps) {
+const MENU_WIDTH = 240
+
+export function ViewerMoreButton({ librarySongId, reading }: ViewerMoreButtonProps) {
   return (
     <button
       type="button"
@@ -15,7 +19,7 @@ export function SongMoreButton({ songId }: SongMoreButtonProps) {
       aria-haspopup="menu"
       onClick={event => {
         const rect = event.currentTarget.getBoundingClientRect()
-        openSongMenu({ songId, x: rect.right - 240, y: rect.bottom + 4 })
+        openSongMenu({ songId: librarySongId, x: rect.right - MENU_WIDTH, y: rect.bottom + 4, reading })
       }}
       className="grid size-9 shrink-0 place-items-center rounded-lg text-text-muted hover:bg-surface-hover hover:text-text"
     >

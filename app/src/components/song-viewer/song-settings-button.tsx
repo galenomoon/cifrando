@@ -1,3 +1,4 @@
+import { NO_TEMPO } from '@cifrando/core'
 import { SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
@@ -12,9 +13,11 @@ type SongSettingsButtonProps = {
 }
 
 function describeSettingsSummary(settings: SongSettings) {
-  const keyLabel = settings.playback.playingKey || formatSemitoneOffset(settings.transposeOffset)
-  if (settings.preference.capo > 0) return `${keyLabel} · capo ${settings.preference.capo}`
-  return keyLabel
+  const { preference, playback, transposeOffset } = settings
+  const keyLabel = playback.playingKey || formatSemitoneOffset(transposeOffset)
+  const capoLabel = preference.capo > 0 ? `capo ${preference.capo}` : ''
+  const tempoLabel = preference.tempo !== NO_TEMPO ? `${preference.tempo} bpm` : ''
+  return [keyLabel, capoLabel, tempoLabel].filter(Boolean).join(' · ')
 }
 
 export function SongSettingsButton({ originalKey, settings }: SongSettingsButtonProps) {
@@ -31,7 +34,7 @@ export function SongSettingsButton({ originalKey, settings }: SongSettingsButton
       >
         <SlidersHorizontal size={15} strokeWidth={ICON_STROKE_WIDTH} />
         <span className="hidden sm:inline">Ajustes</span>
-        <span className="font-mono text-[12.5px] font-bold text-accent">{describeSettingsSummary(settings)}</span>
+        <span className="truncate font-mono text-[12.5px] font-bold text-accent">{describeSettingsSummary(settings)}</span>
       </button>
       {isOpen && (
         <SheetDialog title="Ajustes da cifra" description="Valem para esta música, em todos os seus aparelhos." onClose={() => setIsOpen(false)}>

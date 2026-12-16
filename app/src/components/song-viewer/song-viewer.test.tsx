@@ -1,8 +1,8 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { readPreference, updatePreference } from '../../database/preferences-repository'
-import { openSongSettings } from '../../test/song-viewer-actions'
+import { openSongMoreMenu, openSongSettings } from '../../test/song-viewer-actions'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 import { seedSong } from '../../test/seed-setlist'
@@ -38,15 +38,41 @@ describe('Viewer da música', () => {
 
   it('no celular, abre as notas da música numa folha', async () => {
     await openSongAt()
-    await userEvent.click(screen.getByRole('button', { name: 'Notas da música' }))
+    await userEvent.click((await openSongMoreMenu()).getByRole('menuitem', { name: 'Notas' }))
     const sheet = await screen.findByRole('dialog', { name: 'Notas' })
     expect(await within(sheet).findByRole('textbox', { name: 'Notas da música' })).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: 'Notas' })).not.toBeInTheDocument()
   })
 
+  it('no celular, a barra de ajustes some ao rolar para baixo e volta ao rolar para cima', async () => {
+    await openSongAt()
+    const container = document.querySelector<HTMLElement>('[data-scroll-container]') as HTMLElement
+    const toolbar = screen.getByTestId('song-toolbar')
+    container.scrollTop = 400
+    fireEvent.scroll(container)
+    await waitFor(() => expect(toolbar).toHaveClass('max-md:-translate-y-full'))
+    container.scrollTop = 396
+    fireEvent.scroll(container)
+    expect(toolbar).toHaveClass('max-md:-translate-y-full')
+    container.scrollTop = 300
+    fireEvent.scroll(container)
+    await waitFor(() => expect(toolbar).not.toHaveClass('max-md:-translate-y-full'))
+  })
+
+  it('o painel de detalhes liga e desliga pelo menu da música', async () => {
+    await openSongAt()
+    await userEvent.click((await openSongMoreMenu()).getByRole('menuitemcheckbox', { name: 'Painel de detalhes' }))
+    expect(localStorage.getItem('cifrando:inspector-visible')).toBe('false')
+    expect((await openSongMoreMenu()).getByRole('menuitemcheckbox', { name: 'Painel de detalhes' })).toHaveAttribute('aria-checked', 'false')
+    await userEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Painel de detalhes' }))
+    expect(localStorage.getItem('cifrando:inspector-visible')).toBe('true')
+  })
+
   it('a velocidade da rolagem para nos limites', async () => {
     const song = await openSongAt()
+    expect(screen.queryByRole('group', { name: 'Vel.' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Rolagem' }))
     const speed = screen.getByRole('group', { name: 'Vel.' })
     await userEvent.click(within(speed).getByRole('button', { name: 'Rolar mais devagar' }))
     await userEvent.click(within(speed).getByRole('button', { name: 'Rolar mais devagar' }))
@@ -54,6 +80,8 @@ describe('Viewer da música', () => {
     for (let step = 0; step < 5; step += 1) await userEvent.click(within(speed).getByRole('button', { name: 'Rolar mais rápido' }))
     expect(await within(speed).findByText('2.5×')).toBeInTheDocument()
     expect(await readPreference(song.id)).toMatchObject({ scrollSpeed: 2.5 })
+    await userEvent.click(screen.getByRole('button', { name: 'Rolagem' }))
+    expect(screen.queryByRole('group', { name: 'Vel.' })).not.toBeInTheDocument()
   })
 
   it('as seções viram atalhos que levam até elas', async () => {
@@ -78,8 +106,7 @@ describe('Viewer da música', () => {
     const song = await seedSong('Sem tom', '', 'G  C\nletra')
     await updatePreference(song.id, { capo: 1, transposeOffset: -1 })
     renderAppAt(`/musica/${song.id}`)
-    expect(await screen.findByText('Capo na 1ª casa: formas de —, soando em —.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Ajustes da cifra' })).toHaveTextContent('-1 · capo 1')
+    expect(await screen.findByRole('button', { name: 'Ajustes da cifra' })).toHaveTextContent('-1 · capo 1')
     const settings = await openSongSettings()
     expect(settings.queryByText(/^Original:/)).not.toBeInTheDocument()
     expect(settings.getByText('Formas de —')).toBeInTheDocument()

@@ -180,6 +180,7 @@ model SongPreference {
   columns         String    @default("auto")
   simplify        Boolean   @default(false)
   scrollSpeed     Float     @default(1)
+  tempo           Int       @default(0)
   updatedAt       DateTime
   deletedAt       DateTime?
   serverUpdatedAt DateTime  @default(now()) @updatedAt

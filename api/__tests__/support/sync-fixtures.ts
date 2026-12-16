@@ -38,7 +38,7 @@ export function buildSong(overrides: Partial<SyncSong> = {}): SyncSong {
 }
 
 export function buildPreference(overrides: Partial<SyncPreference> = {}): SyncPreference {
-  return { songId: 'song-1', transposeOffset: 2, capo: 0, fontSize: 15, columns: 'auto', simplify: false, scrollSpeed: 1, updatedAt: 1000, ...overrides }
+  return { songId: 'song-1', transposeOffset: 2, capo: 0, fontSize: 15, columns: 'auto', simplify: false, scrollSpeed: 1, tempo: 0, updatedAt: 1000, ...overrides }
 }
 
 export function buildSetlist(overrides: Partial<SyncSetlist> = {}): SyncSetlist {

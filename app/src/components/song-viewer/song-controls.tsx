@@ -7,6 +7,7 @@ import { SegmentedControl } from '../segmented-control'
 import { SettingRow } from '../setting-row'
 import { StepperControl } from '../stepper-control'
 import { ToggleChip } from '../toggle-chip'
+import { TempoControl } from './tempo-control'
 
 type SongControlsProps = {
   originalKey: string
@@ -42,6 +43,7 @@ export function SongControls({ originalKey, settings }: SongControlsProps) {
           onIncrease={() => changePreference(current => ({ capo: clampToRange(current.capo + 1, CAPO_RANGE) }))}
         />
       </SettingRow>
+      <TempoControl settings={settings} />
       <SettingRow label="Tamanho da letra">
         <StepperControl
           label="Letra"

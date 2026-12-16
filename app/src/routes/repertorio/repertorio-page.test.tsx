@@ -1,10 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { listSetlistItems, listSetlists } from '../../database/setlists-repository'
 import { recordHistoryEntry } from '../../database/history-repository'
 import { AQUARELA_URL, mockCifraClubOffline, mockCifraClubOnline } from '../../test/mock-cifra-club'
-import { openSongMoreMenu } from '../../test/song-viewer-actions'
+import { openShowKeySheet, openSongMoreMenu } from '../../test/song-viewer-actions'
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 import { seedShow, seedSong } from '../../test/seed-setlist'
@@ -26,16 +26,25 @@ describe('Repertório', () => {
     const list = await screen.findByRole('list')
     expect(within(list).getByRole('link', { name: 'Primeira' })).toBeInTheDocument()
     expect(within(list).getByRole('textbox', { name: 'Nome da divisória' })).toHaveValue('Set 2')
-    expect(within(list).getAllByRole('group', { name: 'Tom neste show' })).toHaveLength(3)
+    expect(within(list).getAllByRole('button', { name: /^Tom neste show:/ })).toHaveLength(3)
+    expect(screen.getByText(/Segure uma música para anotar/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Entendi, esconder a dica' }))
+    expect(screen.queryByText(/Segure uma música para anotar/)).not.toBeInTheDocument()
+    expect(localStorage.getItem('cifrando:setlist-gesture-hint-dismissed')).toBe('true')
   })
 
   it('muda o tom só neste show', async () => {
     const { setlist } = await seedShow()
     renderAppAt(`/repertorios/${setlist.id}`)
-    const [firstStepper] = await screen.findAllByRole('group', { name: 'Tom neste show' })
-    await userEvent.click(within(firstStepper).getByRole('button', { name: 'Subir o tom neste show' }))
-    await expect.poll(() => within(firstStepper).getByRole('status').textContent).toBe('Ab*')
+    const sheet = await openShowKeySheet()
+    const stepper = sheet.getByRole('group', { name: 'Tom neste show' })
+    await userEvent.click(within(stepper).getByRole('button', { name: 'Subir o tom neste show' }))
+    await expect.poll(() => within(stepper).getByRole('status').textContent).toBe('Ab*')
     expect((await listSetlistItems(setlist.id))[0].transposeOverride).toBe(1)
+    await userEvent.click(sheet.getByRole('button', { name: 'Voltar ao tom da música' }))
+    await expect.poll(async () => (await listSetlistItems(setlist.id))[0].transposeOverride).toBeNull()
+    await userEvent.keyboard('{Escape}')
+    await expect.poll(() => screen.getAllByRole('button', { name: /^Tom neste show:/ })[0].textContent).toBe('G')
   })
 
   it('adiciona divisória e tira itens', async () => {
@@ -43,24 +52,18 @@ describe('Repertório', () => {
     renderAppAt(`/repertorios/${setlist.id}`)
     await userEvent.click(await screen.findByRole('button', { name: 'Divisória' }))
     await expect.poll(async () => (await listSetlistItems(setlist.id)).at(-1)?.label).toBe('Set 3')
-    expect(screen.queryByRole('button', { name: 'Tirar Primeira do repertório' })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Organizar' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Tirar Primeira do repertório' }))
+    fireEvent.contextMenu(screen.getByRole('link', { name: 'Primeira' }), { clientX: 40, clientY: 60 })
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Tirar do repertório' }))
     await expect.poll(async () => (await listSetlistItems(setlist.id)).length).toBe(4)
   })
 
-  it('só reordena no modo Organizar, e Concluir volta ao normal', async () => {
+  it('o número de cada música é a alça para reordenar, sem modo separado, e o ⋯ abre o menu', async () => {
     const { setlist } = await seedShow()
     renderAppAt(`/repertorios/${setlist.id}`)
-    await screen.findByRole('link', { name: 'Primeira' })
-    expect(screen.queryByRole('button', { name: 'Mover Primeira' })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Organizar' }))
-    expect(screen.queryByRole('link', { name: 'Primeira' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Mover Primeira' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Tirar Primeira do repertório' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Concluir' }))
     expect(await screen.findByRole('link', { name: 'Primeira' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Mover Primeira' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mover Primeira' })).toHaveTextContent('1')
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações de Primeira' }))
+    expect(await screen.findByRole('menuitem', { name: 'Adicionar nota do show' })).toBeInTheDocument()
   })
 
   it('adiciona pela busca no contexto do repertório', async () => {
@@ -133,10 +136,12 @@ describe('Repertório', () => {
   it('duplica e apaga', async () => {
     const { setlist } = await seedShow()
     const router = renderAppAt(`/repertorios/${setlist.id}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Duplicar' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Mais ações do repertório' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Duplicar' }))
     await waitFor(() => expect(router.state.location.pathname).not.toBe(`/repertorios/${setlist.id}`))
     expect(await screen.findByDisplayValue('Bar do Zé (cópia)')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Apagar repertório' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações do repertório' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Apagar repertório' }))
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Apagar' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/repertorios'))
     expect((await listSetlists()).map(item => item.name)).toEqual(['Bar do Zé'])

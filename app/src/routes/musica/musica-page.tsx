@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useParams } from 'react-router'
 import { EmptyState } from '../../components/empty-state'
-import { SongMoreButton } from '../../components/song-more-button'
 import { SongViewer } from '../../components/song-viewer/song-viewer'
 import { findSongById } from '../../database/songs-repository'
 import { findUnsavedComposition } from '../../database/studio-repository'
@@ -28,12 +27,8 @@ export function MusicaPage() {
   return (
     <SongViewer
       song={convertLibrarySongToViewerSong(song)}
-      actions={
-        <>
-          <EditModeButton onEdit={startEditing} />
-          <SongMoreButton songId={song.id} />
-        </>
-      }
+      librarySongId={song.id}
+      actions={<EditModeButton onEdit={startEditing} />}
     />
   )
 }
