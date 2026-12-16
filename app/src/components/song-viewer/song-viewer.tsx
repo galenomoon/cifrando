@@ -15,6 +15,7 @@ import { ListenButton } from './listen-button'
 import { MediaPlayerPanel } from './media-player-panel'
 import { ScrollSpeedControl } from './scroll-speed-control'
 import { SectionChips } from './section-chips'
+import { SongBackButton } from './song-back-button'
 import { SongSettingsButton } from './song-settings-button'
 import { SongSheet } from './song-sheet'
 import { ViewerMoreButton } from './viewer-more-button'
@@ -25,6 +26,7 @@ type SongViewerProps = {
   actions: ReactNode
   contextBar?: ReactNode
   librarySongId?: string
+  backPath?: string
 }
 
 type SelectedChord = {
@@ -32,7 +34,7 @@ type SelectedChord = {
   anchorRect: DOMRect
 }
 
-export function SongViewer({ song, actions, contextBar, librarySongId = '' }: SongViewerProps) {
+export function SongViewer({ song, actions, contextBar, librarySongId = '', backPath = '/' }: SongViewerProps) {
   const viewerRef = useRef<HTMLDivElement>(null)
   const [selectedChord, setSelectedChord] = useState<SelectedChord | null>(null)
   const [isPlayerOpen, setIsPlayerOpen] = useState(false)
@@ -53,6 +55,7 @@ export function SongViewer({ song, actions, contextBar, librarySongId = '' }: So
     <div ref={viewerRef}>
       <PageContainer isWide hasBottomSpace={false}>
         <header className="flex items-start gap-2 pt-4 pb-2 md:pt-8">
+          <SongBackButton fallbackPath={backPath} />
           <div className="min-w-0 flex-1">
             <h1 className="text-[22px] leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] md:text-[28px]">{song.title}</h1>
             <p className="mt-1 truncate text-[13px] text-text-faint">

@@ -52,7 +52,7 @@ export function AppShell() {
       </main>
       {openSong && isInspectorVisible ? <SongInspector song={openSong} /> : <div className="hidden md:block" />}
       <StatusBar />
-      {!isFloating && <BottomTabs />}
+      {!isFloating && !openSong && <BottomTabs />}
       <IosInstallBanner />
       <ToastViewport />
       <AccountDialogHost />
