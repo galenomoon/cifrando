@@ -1,28 +1,29 @@
 import { computeSecondsPerBeat, isAccentedBeat, isLastCountInBeat, shouldScheduleBeat } from '@cifrando/core'
-import type { MetronomeMode } from '@cifrando/core'
+import type { BeatsPerBar, MetronomeMode } from '@cifrando/core'
 import { useEffect, useRef, useState } from 'react'
 import { playMetronomeClick } from '../utils/play-metronome-click'
 import type { ClickSound } from '../utils/play-metronome-click'
 
-const BEATS_PER_BAR = 4
 const SCHEDULE_AHEAD_SECONDS = 0.1
 const SCHEDULER_INTERVAL_MILLISECONDS = 25
 const FIRST_BEAT_DELAY_SECONDS = 0.05
 
-function pickClickSound(mode: MetronomeMode, beatIndex: number): ClickSound {
+function pickClickSound(mode: MetronomeMode, beatIndex: number, beatsPerBar: BeatsPerBar): ClickSound {
   if (mode === 'countIn') return 'stick'
-  if (isAccentedBeat(beatIndex, BEATS_PER_BAR)) return 'accent'
+  if (isAccentedBeat(beatIndex, beatsPerBar)) return 'accent'
   return 'beat'
 }
 
-export function useMetronome(tempo: number) {
+export function useMetronome(tempo: number, beatsPerBar: BeatsPerBar) {
   const [activeMode, setActiveMode] = useState<MetronomeMode | null>(null)
   const [currentBeat, setCurrentBeat] = useState<number | null>(null)
   const tempoRef = useRef(tempo)
+  const beatsPerBarRef = useRef(beatsPerBar)
 
   useEffect(() => {
     tempoRef.current = tempo
-  }, [tempo])
+    beatsPerBarRef.current = beatsPerBar
+  }, [tempo, beatsPerBar])
 
   useEffect(() => {
     if (!activeMode) return
@@ -41,12 +42,13 @@ export function useMetronome(tempo: number) {
     }
 
     function scheduleUpcomingBeats() {
-      while (shouldScheduleBeat(mode, beatIndex, BEATS_PER_BAR) && nextBeatTime < audioContext.currentTime + SCHEDULE_AHEAD_SECONDS) {
-        const scheduledBeat = beatIndex % BEATS_PER_BAR
+      while (shouldScheduleBeat(mode, beatIndex, beatsPerBarRef.current) && nextBeatTime < audioContext.currentTime + SCHEDULE_AHEAD_SECONDS) {
+        const beatsInBar = beatsPerBarRef.current
+        const scheduledBeat = beatIndex % beatsInBar
         const secondsPerBeat = computeSecondsPerBeat(tempoRef.current)
-        playMetronomeClick(audioContext, nextBeatTime, pickClickSound(mode, beatIndex))
+        playMetronomeClick(audioContext, nextBeatTime, pickClickSound(mode, beatIndex, beatsInBar))
         runAt(nextBeatTime, () => setCurrentBeat(scheduledBeat))
-        if (isLastCountInBeat(mode, beatIndex, BEATS_PER_BAR)) runAt(nextBeatTime + secondsPerBeat, () => setActiveMode(null))
+        if (isLastCountInBeat(mode, beatIndex, beatsInBar)) runAt(nextBeatTime + secondsPerBeat, () => setActiveMode(null))
         nextBeatTime += secondsPerBeat
         beatIndex += 1
       }

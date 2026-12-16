@@ -3,6 +3,14 @@ export const STARTING_TEMPO = 100
 export const TEMPO_RANGE = { min: 30, max: 300 }
 export const TAP_RESET_GAP_MILLISECONDS = 2000
 export const TAP_SAMPLE_SIZE = 8
+export const BEATS_PER_BAR_OPTIONS = [2, 3, 4] as const
+export const DEFAULT_BEATS_PER_BAR: BeatsPerBar = 4
+
+export type BeatsPerBar = (typeof BEATS_PER_BAR_OPTIONS)[number]
+
+export function formatTimeSignature(beatsPerBar: BeatsPerBar): string {
+  return `${beatsPerBar}/4`
+}
 
 export function clampTempo(beatsPerMinute: number): number {
   return Math.min(TEMPO_RANGE.max, Math.max(TEMPO_RANGE.min, Math.round(beatsPerMinute)))

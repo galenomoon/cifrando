@@ -32,6 +32,7 @@ const preferenceSchema = z.object({
   simplify: z.boolean(),
   scrollSpeed: z.number().min(0.1).max(10),
   tempo: z.number().int().min(0).max(300).optional(),
+  beatsPerBar: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
   updatedAt: timestamp,
 })
 

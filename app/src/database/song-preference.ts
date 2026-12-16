@@ -1,4 +1,4 @@
-import type { ColumnMode } from '@cifrando/core'
+import type { BeatsPerBar, ColumnMode } from '@cifrando/core'
 import type { DirtyFlag } from './library-song'
 
 export type { ColumnMode }
@@ -12,6 +12,7 @@ export type SongPreference = {
   simplify: boolean
   scrollSpeed: number
   tempo: number
+  beatsPerBar: BeatsPerBar
   updatedAt: number
   dirty: DirtyFlag
 }

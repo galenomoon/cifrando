@@ -1,3 +1,4 @@
+import type { BeatsPerBar } from './tempo'
 import type { SongVisibility } from './library-visibility'
 export type SongOrigin = 'import' | 'own' | 'fork'
 export type ColumnMode = 'one' | 'two' | 'auto'
@@ -37,6 +38,7 @@ export type SyncPreference = {
   simplify: boolean
   scrollSpeed: number
   tempo: number
+  beatsPerBar: BeatsPerBar
   updatedAt: number
 }
 

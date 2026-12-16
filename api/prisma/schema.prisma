@@ -181,6 +181,7 @@ model SongPreference {
   simplify        Boolean   @default(false)
   scrollSpeed     Float     @default(1)
   tempo           Int       @default(0)
+  beatsPerBar     Int       @default(4)
   updatedAt       DateTime
   deletedAt       DateTime?
   serverUpdatedAt DateTime  @default(now()) @updatedAt

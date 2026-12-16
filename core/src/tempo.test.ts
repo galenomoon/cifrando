@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NO_TEMPO, STARTING_TEMPO, TAP_SAMPLE_SIZE, clampTempo, computeSecondsPerBeat, computeTapTempo, isAccentedBeat, isLastCountInBeat, registerTap, shouldScheduleBeat, stepTempo } from './tempo'
+import { BEATS_PER_BAR_OPTIONS, NO_TEMPO, STARTING_TEMPO, TAP_SAMPLE_SIZE, clampTempo, computeSecondsPerBeat, computeTapTempo, formatTimeSignature, isAccentedBeat, isLastCountInBeat, registerTap, shouldScheduleBeat, stepTempo } from './tempo'
 
 describe('clampTempo', () => {
   it('arredonda e mantém entre 30 e 300 bpm', () => {
@@ -74,5 +74,11 @@ describe('modos do metrônomo', () => {
   it('o metrônomo contínuo nunca para sozinho', () => {
     expect(shouldScheduleBeat('continuous', 400, 4)).toBe(true)
     expect(isLastCountInBeat('continuous', 3, 4)).toBe(false)
+  })
+})
+
+describe('formatTimeSignature', () => {
+  it('escreve o compasso em quartos', () => {
+    expect(BEATS_PER_BAR_OPTIONS.map(formatTimeSignature)).toEqual(['2/4', '3/4', '4/4'])
   })
 })

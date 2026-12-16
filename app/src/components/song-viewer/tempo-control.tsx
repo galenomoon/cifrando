@@ -14,9 +14,9 @@ type TempoControlProps = {
 
 export function TempoControl({ settings }: TempoControlProps) {
   const { preference, changePreference } = settings
-  const { tempo } = preference
+  const { tempo, beatsPerBar } = preference
   const tapsRef = useRef<number[]>([])
-  const { activeMode, currentBeat, toggleMode } = useMetronome(tempo)
+  const { activeMode, currentBeat, toggleMode } = useMetronome(tempo, beatsPerBar)
   const isCounting = activeMode === 'countIn'
   const isPlaying = activeMode === 'continuous'
   const hasTempo = tempo !== NO_TEMPO
@@ -51,8 +51,8 @@ export function TempoControl({ settings }: TempoControlProps) {
         </button>
         <MetronomeModeButton
           icon={Drum}
-          label={isCounting ? 'Parar a contagem' : 'Contar 4 tempos para começar'}
-          title="Contagem: 4 batidas de baqueta e para"
+          label={isCounting ? 'Parar a contagem' : `Contar ${beatsPerBar} tempos para começar`}
+          title={`Contagem: ${beatsPerBar} batidas de baqueta e para`}
           isActive={isCounting}
           currentBeat={currentBeat}
           isDisabled={!hasTempo}

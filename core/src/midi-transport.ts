@@ -1,3 +1,4 @@
+import { DEFAULT_BEATS_PER_BAR } from './tempo'
 export type MidiTransport = {
   isPlaying: boolean
   clockTicks: number
@@ -5,7 +6,6 @@ export type MidiTransport = {
 
 export const MIDI_CLOCKS_PER_QUARTER_NOTE = 24
 const MIDI_CLOCKS_PER_SIXTEENTH_NOTE = MIDI_CLOCKS_PER_QUARTER_NOTE / 4
-const DEFAULT_BEATS_PER_BAR = 4
 
 const SONG_POSITION_POINTER = 0xf2
 const TIMING_CLOCK = 0xf8

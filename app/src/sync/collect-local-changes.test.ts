@@ -4,7 +4,7 @@ import { resetDatabase } from '../test/reset-database'
 import { seedSong } from '../test/seed-setlist'
 import { collectLocalChanges } from './collect-local-changes'
 
-const PREFERENCE = { transposeOffset: 1, capo: 0, fontSize: 15, columns: 'one' as const, simplify: false, scrollSpeed: 1, tempo: 0, updatedAt: 5, dirty: 1 as const }
+const PREFERENCE = { transposeOffset: 1, capo: 0, fontSize: 15, columns: 'one' as const, simplify: false, scrollSpeed: 1, tempo: 0, beatsPerBar: 4 as const, updatedAt: 5, dirty: 1 as const }
 const SETLIST = { name: 'Show', eventDate: null, notes: '', createdAt: 1, updatedAt: 5, members: [], dirty: 1 as const }
 const ITEM = { position: 'a', kind: 'song' as const, songId: null, label: '', note: '', transposeOverride: null, addedById: null, updatedAt: 5, dirty: 1 as const }
 
