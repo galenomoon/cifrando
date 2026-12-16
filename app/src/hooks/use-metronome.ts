@@ -1,14 +1,22 @@
-import { computeSecondsPerBeat, isAccentedBeat } from '@cifrando/core'
+import { computeSecondsPerBeat, isAccentedBeat, isLastCountInBeat, shouldScheduleBeat } from '@cifrando/core'
+import type { MetronomeMode } from '@cifrando/core'
 import { useEffect, useRef, useState } from 'react'
 import { playMetronomeClick } from '../utils/play-metronome-click'
+import type { ClickSound } from '../utils/play-metronome-click'
 
 const BEATS_PER_BAR = 4
 const SCHEDULE_AHEAD_SECONDS = 0.1
 const SCHEDULER_INTERVAL_MILLISECONDS = 25
 const FIRST_BEAT_DELAY_SECONDS = 0.05
 
+function pickClickSound(mode: MetronomeMode, beatIndex: number): ClickSound {
+  if (mode === 'countIn') return 'stick'
+  if (isAccentedBeat(beatIndex, BEATS_PER_BAR)) return 'accent'
+  return 'beat'
+}
+
 export function useMetronome(tempo: number) {
-  const [isPlaying, setIsPlaying] = useState(false)
+  const [activeMode, setActiveMode] = useState<MetronomeMode | null>(null)
   const [currentBeat, setCurrentBeat] = useState<number | null>(null)
   const tempoRef = useRef(tempo)
 
@@ -17,22 +25,29 @@ export function useMetronome(tempo: number) {
   }, [tempo])
 
   useEffect(() => {
-    if (!isPlaying) return
+    if (!activeMode) return
+    const mode = activeMode
     const audioContext = new AudioContext()
-    const pendingBeatTimers = new Set<number>()
+    const pendingTimers = new Set<number>()
     let nextBeatTime = audioContext.currentTime + FIRST_BEAT_DELAY_SECONDS
     let beatIndex = 0
 
+    function runAt(beatTime: number, action: () => void) {
+      const timer = window.setTimeout(() => {
+        pendingTimers.delete(timer)
+        action()
+      }, (beatTime - audioContext.currentTime) * 1000)
+      pendingTimers.add(timer)
+    }
+
     function scheduleUpcomingBeats() {
-      while (nextBeatTime < audioContext.currentTime + SCHEDULE_AHEAD_SECONDS) {
+      while (shouldScheduleBeat(mode, beatIndex, BEATS_PER_BAR) && nextBeatTime < audioContext.currentTime + SCHEDULE_AHEAD_SECONDS) {
         const scheduledBeat = beatIndex % BEATS_PER_BAR
-        playMetronomeClick(audioContext, nextBeatTime, isAccentedBeat(beatIndex, BEATS_PER_BAR))
-        const timer = window.setTimeout(() => {
-          pendingBeatTimers.delete(timer)
-          setCurrentBeat(scheduledBeat)
-        }, (nextBeatTime - audioContext.currentTime) * 1000)
-        pendingBeatTimers.add(timer)
-        nextBeatTime += computeSecondsPerBeat(tempoRef.current)
+        const secondsPerBeat = computeSecondsPerBeat(tempoRef.current)
+        playMetronomeClick(audioContext, nextBeatTime, pickClickSound(mode, beatIndex))
+        runAt(nextBeatTime, () => setCurrentBeat(scheduledBeat))
+        if (isLastCountInBeat(mode, beatIndex, BEATS_PER_BAR)) runAt(nextBeatTime + secondsPerBeat, () => setActiveMode(null))
+        nextBeatTime += secondsPerBeat
         beatIndex += 1
       }
     }
@@ -41,11 +56,15 @@ export function useMetronome(tempo: number) {
     const schedulerId = window.setInterval(scheduleUpcomingBeats, SCHEDULER_INTERVAL_MILLISECONDS)
     return () => {
       window.clearInterval(schedulerId)
-      pendingBeatTimers.forEach(timer => window.clearTimeout(timer))
+      pendingTimers.forEach(timer => window.clearTimeout(timer))
       setCurrentBeat(null)
       void audioContext.close()
     }
-  }, [isPlaying])
+  }, [activeMode])
 
-  return { isPlaying, currentBeat, beatsPerBar: BEATS_PER_BAR, toggleMetronome: () => setIsPlaying(wasPlaying => !wasPlaying) }
+  function toggleMode(mode: MetronomeMode) {
+    setActiveMode(currentMode => (currentMode === mode ? null : mode))
+  }
+
+  return { activeMode, currentBeat, toggleMode }
 }

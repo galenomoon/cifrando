@@ -32,3 +32,14 @@ export function computeSecondsPerBeat(beatsPerMinute: number): number {
 export function isAccentedBeat(beatIndex: number, beatsPerBar: number): boolean {
   return beatIndex % beatsPerBar === 0
 }
+
+export type MetronomeMode = 'countIn' | 'continuous'
+
+export function shouldScheduleBeat(mode: MetronomeMode, beatIndex: number, beatsPerBar: number): boolean {
+  if (mode === 'continuous') return true
+  return beatIndex < beatsPerBar
+}
+
+export function isLastCountInBeat(mode: MetronomeMode, beatIndex: number, beatsPerBar: number): boolean {
+  return mode === 'countIn' && beatIndex === beatsPerBar - 1
+}
