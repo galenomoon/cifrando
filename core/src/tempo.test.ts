@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NO_TEMPO, STARTING_TEMPO, TAP_SAMPLE_SIZE, clampTempo, computeSecondsPerBeat, computeTapTempo, isAccentedBeat, registerTap, stepTempo } from './tempo'
+import { NO_TEMPO, STARTING_TEMPO, TAP_SAMPLE_SIZE, clampTempo, computeSecondsPerBeat, computeTapTempo, isAccentedBeat, isLastCountInBeat, registerTap, shouldScheduleBeat, stepTempo } from './tempo'
 
 describe('clampTempo', () => {
   it('arredonda e mantém entre 30 e 300 bpm', () => {
@@ -60,5 +60,19 @@ describe('isAccentedBeat', () => {
     expect(isAccentedBeat(0, 4)).toBe(true)
     expect(isAccentedBeat(3, 4)).toBe(false)
     expect(isAccentedBeat(4, 4)).toBe(true)
+  })
+})
+
+describe('modos do metrônomo', () => {
+  it('a contagem toca um compasso e para', () => {
+    expect(shouldScheduleBeat('countIn', 3, 4)).toBe(true)
+    expect(shouldScheduleBeat('countIn', 4, 4)).toBe(false)
+    expect(isLastCountInBeat('countIn', 3, 4)).toBe(true)
+    expect(isLastCountInBeat('countIn', 2, 4)).toBe(false)
+  })
+
+  it('o metrônomo contínuo nunca para sozinho', () => {
+    expect(shouldScheduleBeat('continuous', 400, 4)).toBe(true)
+    expect(isLastCountInBeat('continuous', 3, 4)).toBe(false)
   })
 })

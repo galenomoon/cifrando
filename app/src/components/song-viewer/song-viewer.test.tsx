@@ -72,6 +72,9 @@ describe('Viewer da música', () => {
   it('a velocidade da rolagem para nos limites', async () => {
     const song = await openSongAt()
     expect(screen.queryByRole('group', { name: 'Vel.' })).not.toBeInTheDocument()
+    const container = document.querySelector('[data-scroll-container]') as HTMLElement
+    Object.defineProperty(container, 'scrollHeight', { configurable: true, value: 100_000 })
+    Object.defineProperty(container, 'clientHeight', { configurable: true, value: 500 })
     await userEvent.click(screen.getByRole('button', { name: 'Rolagem' }))
     const speed = screen.getByRole('group', { name: 'Vel.' })
     await userEvent.click(within(speed).getByRole('button', { name: 'Rolar mais devagar' }))

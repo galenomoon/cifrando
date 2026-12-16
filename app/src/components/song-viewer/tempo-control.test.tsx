@@ -64,6 +64,7 @@ describe('Andamento e metrônomo', () => {
     const { song, settings } = await openTempoSettings()
     expect(settings.getByRole('group', { name: 'Andamento' })).toHaveTextContent('—')
     expect(settings.getByRole('button', { name: 'Tocar o metrônomo' })).toBeDisabled()
+    expect(settings.getByRole('button', { name: 'Contar 4 tempos para começar' })).toBeDisabled()
 
     const tapButton = settings.getByRole('button', { name: 'Bater no ritmo para medir o andamento' })
     for (const time of [1000, 1500, 2000]) {
@@ -98,6 +99,18 @@ describe('Andamento e metrônomo', () => {
     await userEvent.click(stopButton)
     expect(closeAudioContext).toHaveBeenCalledTimes(1)
     expect(settings.getByRole('button', { name: 'Tocar o metrônomo' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('a contagem dá 4 batidas de baqueta e para sozinha', async () => {
+    const { settings } = await openTempoSettings(120)
+    await userEvent.click(settings.getByRole('button', { name: 'Contar 4 tempos para começar' }))
+    expect(settings.getByRole('button', { name: 'Parar a contagem' })).toHaveAttribute('aria-pressed', 'true')
+    audioCurrentTime = 2
+    await expect.poll(() => settings.getByRole('button', { name: 'Contar 4 tempos para começar' }).getAttribute('aria-pressed')).toBe('false')
+    expect(scheduledClicks).toHaveLength(4)
+    expect(new Set(scheduledClicks.map(click => click.frequency)).size).toBe(1)
+    expect(scheduledClicks[0].frequency).toBeGreaterThan(2000)
+    expect(closeAudioContext).toHaveBeenCalledTimes(1)
   })
 
   it('parar antes da primeira batida cancela a batida agendada', async () => {
