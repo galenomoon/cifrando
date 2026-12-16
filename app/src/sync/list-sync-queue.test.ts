@@ -6,7 +6,7 @@ import { seedSong } from '../test/seed-setlist'
 import { countPendingChanges } from './count-pending-changes'
 import { listSyncQueue } from './list-sync-queue'
 
-const PREFERENCE = { transposeOffset: 1, capo: 0, fontSize: 15, columns: 'one' as const, simplify: false, scrollSpeed: 1, tempo: 0, dirty: 1 as const }
+const PREFERENCE = { transposeOffset: 1, capo: 0, fontSize: 15, columns: 'one' as const, simplify: false, scrollSpeed: 1, tempo: 0, beatsPerBar: 4 as const, dirty: 1 as const }
 
 describe('fila de envio', () => {
   beforeEach(resetDatabase)

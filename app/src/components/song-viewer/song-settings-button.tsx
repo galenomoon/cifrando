@@ -1,4 +1,4 @@
-import { NO_TEMPO } from '@cifrando/core'
+import { DEFAULT_BEATS_PER_BAR, NO_TEMPO, formatTimeSignature } from '@cifrando/core'
 import { SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
@@ -17,7 +17,8 @@ function describeSettingsSummary(settings: SongSettings) {
   const keyLabel = playback.playingKey || formatSemitoneOffset(transposeOffset)
   const capoLabel = preference.capo > 0 ? `capo ${preference.capo}` : ''
   const tempoLabel = preference.tempo !== NO_TEMPO ? `${preference.tempo} bpm` : ''
-  return [keyLabel, capoLabel, tempoLabel].filter(Boolean).join(' · ')
+  const timeSignatureLabel = preference.beatsPerBar !== DEFAULT_BEATS_PER_BAR ? formatTimeSignature(preference.beatsPerBar) : ''
+  return [keyLabel, capoLabel, tempoLabel, timeSignatureLabel].filter(Boolean).join(' · ')
 }
 
 export function SongSettingsButton({ originalKey, settings }: SongSettingsButtonProps) {

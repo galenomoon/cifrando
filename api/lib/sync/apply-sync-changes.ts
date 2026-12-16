@@ -71,6 +71,7 @@ async function applyPreferences(transaction: Transaction, userId: string, prefer
       simplify: preference.simplify,
       scrollSpeed: preference.scrollSpeed,
       ...(preference.tempo !== undefined && { tempo: preference.tempo }),
+      ...(preference.beatsPerBar !== undefined && { beatsPerBar: preference.beatsPerBar }),
       updatedAt: new Date(preference.updatedAt),
       deletedAt: null,
     }

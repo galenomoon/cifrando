@@ -1,5 +1,5 @@
 import { createEmptySyncChanges, isSongVisibility } from '@cifrando/core'
-import type { ColumnMode, SetlistRole, SongOrigin, SyncChanges, SyncSetlistItem, SyncSetlistMember, SyncSong } from '@cifrando/core'
+import type { BeatsPerBar, ColumnMode, SetlistRole, SongOrigin, SyncChanges, SyncSetlistItem, SyncSetlistMember, SyncSong } from '@cifrando/core'
 import type { LibrarySong } from '@/app/generated/prisma/client'
 import { prisma } from '../prisma'
 
@@ -112,6 +112,7 @@ export async function collectSyncChanges(userId: string, cursor: number | null):
       simplify: preference.simplify,
       scrollSpeed: preference.scrollSpeed,
       tempo: preference.tempo,
+      beatsPerBar: preference.beatsPerBar as BeatsPerBar,
       updatedAt: preference.updatedAt.getTime(),
     })
   }

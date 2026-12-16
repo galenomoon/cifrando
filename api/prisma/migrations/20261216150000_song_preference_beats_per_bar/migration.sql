@@ -1,0 +1,1 @@
+ALTER TABLE "SongPreference" ADD COLUMN "beatsPerBar" INTEGER NOT NULL DEFAULT 4;

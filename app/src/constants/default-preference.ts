@@ -1,4 +1,4 @@
-import { NO_TEMPO } from '@cifrando/core'
+import { DEFAULT_BEATS_PER_BAR, NO_TEMPO } from '@cifrando/core'
 import type { SongPreference } from '../database/song-preference'
 
 export const DEFAULT_PREFERENCE: Omit<SongPreference, 'songId' | 'updatedAt' | 'dirty'> = {
@@ -9,6 +9,7 @@ export const DEFAULT_PREFERENCE: Omit<SongPreference, 'songId' | 'updatedAt' | '
   simplify: false,
   scrollSpeed: 1,
   tempo: NO_TEMPO,
+  beatsPerBar: DEFAULT_BEATS_PER_BAR,
 }
 
 export const FONT_SIZE_RANGE = { min: 12, max: 26 }

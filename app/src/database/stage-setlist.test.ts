@@ -14,7 +14,7 @@ describe('repertório no palco', () => {
 
   it('junta as preferências de cada música, respeita o tom do show e pula músicas que sumiram', async () => {
     const { setlist, songs } = await seedShow()
-    await database.preferences.put({ songId: songs[0].id, transposeOffset: 2, capo: 3, fontSize: 20, columns: 'two', simplify: true, scrollSpeed: 1.5, tempo: 0, updatedAt: 1, dirty: 0 })
+    await database.preferences.put({ songId: songs[0].id, transposeOffset: 2, capo: 3, fontSize: 20, columns: 'two', simplify: true, scrollSpeed: 1.5, tempo: 0, beatsPerBar: 4, updatedAt: 1, dirty: 0 })
     const items = await listSetlistItems(setlist.id)
     await updateSetlistItem(items[1].id, { transposeOverride: -1 })
     await database.songs.delete(songs[2].id)

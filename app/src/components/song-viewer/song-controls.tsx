@@ -8,6 +8,7 @@ import { SettingRow } from '../setting-row'
 import { StepperControl } from '../stepper-control'
 import { ToggleChip } from '../toggle-chip'
 import { TempoControl } from './tempo-control'
+import { TimeSignatureControl } from './time-signature-control'
 
 type SongControlsProps = {
   originalKey: string
@@ -44,6 +45,7 @@ export function SongControls({ originalKey, settings }: SongControlsProps) {
         />
       </SettingRow>
       <TempoControl settings={settings} />
+      <TimeSignatureControl settings={settings} />
       <SettingRow label="Tamanho da letra">
         <StepperControl
           label="Letra"

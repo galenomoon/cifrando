@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readPreference, updatePreference } from '../../database/preferences-repository'
@@ -111,6 +111,35 @@ describe('Andamento e metrônomo', () => {
     expect(new Set(scheduledClicks.map(click => click.frequency)).size).toBe(1)
     expect(scheduledClicks[0].frequency).toBeGreaterThan(2000)
     expect(closeAudioContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('o compasso vem em 4/4, fica salvo na música e muda a contagem e o acento', async () => {
+    const { song, settings } = await openTempoSettings(120)
+    const timeSignature = settings.getByRole('radiogroup', { name: 'Compasso' })
+    expect(within(timeSignature).getByRole('radio', { name: '4/4' })).toHaveAttribute('aria-checked', 'true')
+
+    await userEvent.click(within(timeSignature).getByRole('radio', { name: '3/4' }))
+    await expect.poll(async () => (await readPreference(song.id)).beatsPerBar).toBe(3)
+    await userEvent.click(await settings.findByRole('button', { name: 'Contar 3 tempos para começar' }))
+    audioCurrentTime = 2
+    await expect.poll(() => settings.getByRole('button', { name: 'Contar 3 tempos para começar' }).getAttribute('aria-pressed')).toBe('false')
+    expect(scheduledClicks).toHaveLength(3)
+
+    scheduledClicks.length = 0
+    audioCurrentTime = 0
+    await userEvent.click(settings.getByRole('button', { name: 'Tocar o metrônomo' }))
+    audioCurrentTime = 1.6
+    await expect.poll(() => scheduledClicks.length).toBeGreaterThanOrEqual(4)
+    const [firstBeat, secondBeat, , nextBarFirstBeat] = scheduledClicks.map(click => click.frequency)
+    expect(nextBarFirstBeat).toBe(firstBeat)
+    expect(firstBeat).toBeGreaterThan(secondBeat)
+  })
+
+  it('o resumo dos ajustes mostra o compasso quando não é 4/4', async () => {
+    const song = await seedSong('Valsa', 'G', 'G  C\nUm, dois, três')
+    await updatePreference(song.id, { tempo: 90, beatsPerBar: 3 })
+    renderAppAt(`/musica/${song.id}`)
+    expect(await screen.findByRole('button', { name: 'Ajustes da cifra' })).toHaveTextContent('90 bpm · 3/4')
   })
 
   it('parar antes da primeira batida cancela a batida agendada', async () => {

@@ -8,7 +8,7 @@ import { applyRemoteChanges } from './apply-remote-changes'
 import { buildSyncSnapshot } from './sync-snapshot'
 
 const EMPTY_SNAPSHOT = buildSyncSnapshot(createEmptySyncChanges())
-const PREFERENCE = { transposeOffset: 0, capo: 0, fontSize: 15, columns: 'one' as const, simplify: false, scrollSpeed: 1, tempo: 0 }
+const PREFERENCE = { transposeOffset: 0, capo: 0, fontSize: 15, columns: 'one' as const, simplify: false, scrollSpeed: 1, tempo: 0, beatsPerBar: 4 as const }
 const SETLIST = { name: 'Show', eventDate: null, notes: '', createdAt: 1, role: 'owner' as const, members: [] }
 const ITEM = { setlistId: 'show', position: 'a', kind: 'song' as const, songId: 'musica', label: '', note: '', transposeOverride: null, addedById: null }
 
