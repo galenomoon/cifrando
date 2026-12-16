@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderAppAt } from '../test/render-app-at'
@@ -40,7 +40,7 @@ describe('Janela flutuante (app de Mac)', () => {
 
   it('flutua por cima dos outros apps e volta ao tamanho de antes', async () => {
     const song = await seedSong('Aquarela')
-    renderAppAt(`/musica/${song.id}`)
+    const router = renderAppAt(`/musica/${song.id}`)
     await userEvent.click((await openSongMoreMenu()).getByRole('menuitem', { name: 'Flutuar sobre outros apps' }))
     await screen.findByText('Flutuando por cima dos outros apps')
     expect(fakeWindow.setAlwaysOnTop).toHaveBeenCalledWith(true)
@@ -54,7 +54,8 @@ describe('Janela flutuante (app de Mac)', () => {
     await waitFor(() => expect(screen.queryByText('Flutuando por cima dos outros apps')).not.toBeInTheDocument())
     expect(fakeWindow.setAlwaysOnTop).toHaveBeenLastCalledWith(false)
     expect(fakeWindow.setSize).toHaveBeenLastCalledWith(SIZE_BEFORE_FLOATING)
-    expect(screen.getByRole('navigation', { name: 'Abas' })).toBeInTheDocument()
+    await act(() => router.navigate('/'))
+    expect(await screen.findByRole('navigation', { name: 'Abas' })).toBeInTheDocument()
   })
 
   it('não aparece fora do app de Mac', async () => {
