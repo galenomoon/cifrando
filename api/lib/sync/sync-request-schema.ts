@@ -31,6 +31,7 @@ const preferenceSchema = z.object({
   columns: z.enum(['one', 'two', 'auto']),
   simplify: z.boolean(),
   scrollSpeed: z.number().min(0.1).max(10),
+  tempo: z.number().int().min(0).max(300).optional(),
   updatedAt: timestamp,
 })
 

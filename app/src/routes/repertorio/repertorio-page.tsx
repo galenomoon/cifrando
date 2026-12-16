@@ -1,6 +1,5 @@
 import { canEditSetlist } from '@cifrando/core'
 import { Eye, Play } from 'lucide-react'
-import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useRegisterTab } from '../../hooks/use-register-tab'
 import { EmptyState } from '../../components/empty-state'
@@ -11,15 +10,15 @@ import { useSetlistDetail } from '../../hooks/use-setlist-detail'
 import { requestStageFullscreen } from '../../utils/enter-stage'
 import { formatSongCount } from '../../utils/format-song-count'
 import { PeopleButton } from './_components/people-button'
-import { ReorderBar } from './_components/reorder-bar'
+import { SetlistGestureHint } from './_components/setlist-gesture-hint'
 import { SetlistItems } from './_components/setlist-items'
+import { SetlistMoreButton } from './_components/setlist-more-button'
 import { SetlistTools } from './_components/setlist-tools'
 
 export function RepertorioPage() {
   const { setlistId = '' } = useParams()
   const navigate = useNavigate()
   const detail = useSetlistDetail(setlistId)
-  const [isReordering, setIsReordering] = useState(false)
   useRegisterTab(detail === null ? null : (detail?.setlist.name ?? 'Repertório'))
   if (detail === undefined) return null
   if (detail === null) return <EmptyState title="Repertório não encontrado" description="Ele pode ter sido apagado neste aparelho." />
@@ -57,6 +56,7 @@ export function RepertorioPage() {
           </div>
         </div>
         <PeopleButton setlist={setlist} />
+        {canEdit && <SetlistMoreButton setlistId={setlist.id} setlistName={setlist.name} />}
         <button
           type="button"
           disabled={songCount === 0}
@@ -67,7 +67,7 @@ export function RepertorioPage() {
           Tocar
         </button>
       </header>
-      {canEdit && <SetlistTools setlistId={setlist.id} setlistName={setlist.name} breakCount={items.filter(item => item.kind === 'break').length} />}
+      {canEdit && <SetlistTools setlistId={setlist.id} breakCount={items.filter(item => item.kind === 'break').length} />}
       {!canEdit && (
         <p className="mt-3.5 mb-1.5 flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-3 py-2.5 text-[12.5px] text-text-muted">
           <Eye size={15} strokeWidth={ICON_STROKE_WIDTH} />
@@ -75,8 +75,8 @@ export function RepertorioPage() {
         </p>
       )}
       {items.length === 0 && <EmptyState title="Repertório vazio" description="Toque em “+ Música” para buscar e adicionar. Cada toque adiciona no fim." />}
-      {canEdit && items.length > 1 && <ReorderBar isReordering={isReordering} onToggle={() => setIsReordering(current => !current)} />}
-      <SetlistItems items={items} members={setlist.members} canEdit={canEdit} isReordering={canEdit && isReordering} onPlayFrom={playFrom} />
+      {canEdit && songCount > 0 && <SetlistGestureHint />}
+      <SetlistItems items={items} members={setlist.members} canEdit={canEdit} onPlayFrom={playFrom} />
       {items.some(item => item.transposeOverride !== null) && (
         <p className="mt-3.5 text-[12.5px] leading-normal text-text-faint">* tom definido só para este repertório. A música continua no tom salvo nela.</p>
       )}

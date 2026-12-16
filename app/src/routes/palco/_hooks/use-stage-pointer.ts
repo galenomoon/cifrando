@@ -11,6 +11,7 @@ type StagePointerOptions = {
   hasOpenPanel: boolean
   onStep: (direction: 1 | -1) => void
   onClosePanels: () => void
+  onCenterTap: () => void
 }
 
 type PointerStart = {
@@ -26,7 +27,7 @@ function describeTap(start: PointerStart, bounds: DOMRect, isBreak: boolean): 1 
   return null
 }
 
-export function useStagePointer({ isBreak, hasOpenPanel, onStep, onClosePanels }: StagePointerOptions) {
+export function useStagePointer({ isBreak, hasOpenPanel, onStep, onClosePanels, onCenterTap }: StagePointerOptions) {
   const pointerStart = useRef<PointerStart | null>(null)
 
   function startPointer(event: PointerEvent<HTMLElement>) {
@@ -43,7 +44,8 @@ export function useStagePointer({ isBreak, hasOpenPanel, onStep, onClosePanels }
     if (Math.abs(deltaX) > SWIPE_DISTANCE && Math.abs(deltaX) > Math.abs(deltaY) * SWIPE_DOMINANCE) return onStep(deltaX < 0 ? 1 : -1)
     if (Math.abs(deltaX) > TAP_TOLERANCE || Math.abs(deltaY) > TAP_TOLERANCE) return
     const tapDirection = describeTap(start, event.currentTarget.getBoundingClientRect(), isBreak)
-    if (tapDirection) onStep(tapDirection)
+    if (tapDirection) return onStep(tapDirection)
+    onCenterTap()
   }
 
   return { onPointerDown: startPointer, onPointerUp: finishPointer }

@@ -1,32 +1,30 @@
-import { ArrowDownToLine, PanelRight, Pause } from 'lucide-react'
+import { ArrowDownToLine, Pause } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ICON_STROKE_WIDTH } from '../../constants/navigation-items'
 import { useAutoScroll } from '../../hooks/use-auto-scroll'
 import { useDisplayedContent } from '../../hooks/use-displayed-content'
 import { useFollowLogic } from '../../hooks/use-follow-logic'
+import { useHideOnScrollDown } from '../../hooks/use-hide-on-scroll-down'
 import { useSongSettings } from '../../hooks/use-song-settings'
-import { toggleInspectorVisibility } from '../../stores/inspector-visibility-store'
 import { describeSongOriginDetail } from '../../utils/describe-song-origin'
 import { readNotesSongId } from '../../utils/read-notes-song-id'
-import { FloatWindowButton } from '../float-window-button'
 import { PageContainer } from '../page-container'
 import { ToggleChip } from '../toggle-chip'
 import { ChordDiagramPopover } from './chord-diagram-popover'
 import { ListenButton } from './listen-button'
-import { LyricsModeButton } from './lyrics-mode-button'
 import { MediaPlayerPanel } from './media-player-panel'
-import { MobileNotesButton } from './mobile-notes-button'
 import { ScrollSpeedControl } from './scroll-speed-control'
 import { SectionChips } from './section-chips'
 import { SongSettingsButton } from './song-settings-button'
 import { SongSheet } from './song-sheet'
+import { ViewerMoreButton } from './viewer-more-button'
 import type { ViewerSong } from './viewer-song'
 
 type SongViewerProps = {
   song: ViewerSong
   actions: ReactNode
   contextBar?: ReactNode
+  librarySongId?: string
 }
 
 type SelectedChord = {
@@ -34,7 +32,7 @@ type SelectedChord = {
   anchorRect: DOMRect
 }
 
-export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
+export function SongViewer({ song, actions, contextBar, librarySongId = '' }: SongViewerProps) {
   const viewerRef = useRef<HTMLDivElement>(null)
   const [selectedChord, setSelectedChord] = useState<SelectedChord | null>(null)
   const [isPlayerOpen, setIsPlayerOpen] = useState(false)
@@ -42,6 +40,7 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
   const { isScrolling, toggleAutoScroll, setAutoScroll } = useAutoScroll(viewerRef, settings?.preference.scrollSpeed ?? 1)
   const displayedContent = useDisplayedContent(song.content)
   const activeBlockIndex = useFollowLogic(displayedContent, setAutoScroll)
+  const isToolbarHidden = useHideOnScrollDown(viewerRef)
   const closeChordPopover = useCallback(() => setSelectedChord(null), [])
   const selectChord = useCallback(
     (chord: string, element: HTMLElement) => setSelectedChord({ chord, anchorRect: element.getBoundingClientRect() }),
@@ -49,7 +48,6 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
   )
   if (!settings) return <div ref={viewerRef} />
   const { preference, playback } = settings
-  const notesSongId = readNotesSongId(song)
 
   return (
     <div ref={viewerRef}>
@@ -64,38 +62,22 @@ export function SongViewer({ song, actions, contextBar }: SongViewerProps) {
           <div className="flex shrink-0 items-center gap-1">
             {actions}
             {song.mediaLinks.length > 0 && <ListenButton isPlayerOpen={isPlayerOpen} onToggle={() => setIsPlayerOpen(isOpen => !isOpen)} />}
-            <FloatWindowButton />
-            {notesSongId && <MobileNotesButton songId={notesSongId} songTitle={song.title} />}
-            <button
-              type="button"
-              onClick={toggleInspectorVisibility}
-              aria-label="Mostrar ou esconder detalhes"
-              title="Detalhes"
-              className="hidden size-9 place-items-center rounded-lg text-text-muted hover:bg-surface-hover hover:text-text md:grid"
-            >
-              <PanelRight size={18} strokeWidth={ICON_STROKE_WIDTH} />
-            </button>
+            <ViewerMoreButton librarySongId={librarySongId} reading={{ title: song.title, notesSongId: readNotesSongId(song) }} />
           </div>
         </header>
       </PageContainer>
-      <div className="sticky top-0 z-10 border-b border-border bg-surface">
+      <div data-testid="song-toolbar" className={`sticky top-0 z-10 border-b border-border bg-surface transition-transform duration-200 ${isToolbarHidden ? 'max-md:-translate-y-full' : ''}`}>
         <div className="mx-auto w-full max-w-6xl px-4 md:px-10">
           {contextBar}
           <div className="flex items-center gap-1.5 py-2 md:max-w-xl">
             <SongSettingsButton originalKey={song.originalKey} settings={settings} />
-            <ToggleChip label="Rolagem" icon={isScrolling ? Pause : ArrowDownToLine} isActive={isScrolling} onToggle={toggleAutoScroll} className="flex-1" />
-            <ScrollSpeedControl settings={settings} />
-            <LyricsModeButton />
+            <ToggleChip label="Rolagem" icon={isScrolling ? Pause : ArrowDownToLine} isActive={isScrolling} onToggle={toggleAutoScroll} />
+            {isScrolling && <ScrollSpeedControl settings={settings} />}
           </div>
           <SectionChips content={displayedContent} />
         </div>
       </div>
       <PageContainer isWide>
-        {preference.capo > 0 && (
-          <p className="mt-3 text-[12.5px] text-text-faint">
-            Capo na {preference.capo}ª casa: formas de {playback.shapeKey || '—'}, soando em {playback.playingKey || '—'}.
-          </p>
-        )}
         <SongSheet
           content={displayedContent}
           renderOptions={{ semitones: playback.shapeSemitones, useFlats: playback.useFlats, simplify: preference.simplify }}

@@ -1,3 +1,4 @@
+import { NO_TEMPO } from '@cifrando/core'
 import type { SongPreference } from '../database/song-preference'
 
 export const DEFAULT_PREFERENCE: Omit<SongPreference, 'songId' | 'updatedAt' | 'dirty'> = {
@@ -7,6 +8,7 @@ export const DEFAULT_PREFERENCE: Omit<SongPreference, 'songId' | 'updatedAt' | '
   columns: 'one',
   simplify: false,
   scrollSpeed: 1,
+  tempo: NO_TEMPO,
 }
 
 export const FONT_SIZE_RANGE = { min: 12, max: 26 }

@@ -12,11 +12,10 @@ type SetlistItemsProps = {
   items: SetlistDetailItem[]
   members: SyncSetlistMember[]
   canEdit: boolean
-  isReordering: boolean
   onPlayFrom: (itemIndex: number) => void
 }
 
-export function SetlistItems({ items, members, canEdit, isReordering, onPlayFrom }: SetlistItemsProps) {
+export function SetlistItems({ items, members, canEdit, onPlayFrom }: SetlistItemsProps) {
   const firstNameByUserId = new Map(members.map(member => [member.userId, member.artistName.split(' ')[0]]))
   const isShared = members.length > 1
   const sensors = useSensors(
@@ -32,13 +31,13 @@ export function SetlistItems({ items, members, canEdit, isReordering, onPlayFrom
   }
 
   return (
-    <DndContext sensors={isReordering ? sensors : undefined} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragEnd={moveDroppedItem}>
+    <DndContext sensors={canEdit ? sensors : undefined} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragEnd={moveDroppedItem}>
       <SortableContext items={items.map(item => item.id)} strategy={verticalListSortingStrategy}>
-        <ol aria-label={isReordering ? 'Músicas do repertório, organizando' : 'Músicas do repertório'} className="mt-1.5 flex flex-col">
+        <ol aria-label="Músicas do repertório" className="mt-1.5 flex flex-col">
           {items.map((item, index) => {
-            if (item.kind === 'break') return <BreakItemRow key={item.id} item={item} canEdit={canEdit} isReordering={isReordering} />
+            if (item.kind === 'break') return <BreakItemRow key={item.id} item={item} canEdit={canEdit} />
             const addedByName = isShared && item.addedById ? (firstNameByUserId.get(item.addedById) ?? null) : null
-            return <SongItemRow key={item.id} item={item} canEdit={canEdit} isReordering={isReordering} addedByName={addedByName} onPlayFromHere={() => onPlayFrom(index)} />
+            return <SongItemRow key={item.id} item={item} canEdit={canEdit} addedByName={addedByName} onPlayFromHere={() => onPlayFrom(index)} />
           })}
         </ol>
       </SortableContext>

@@ -16,7 +16,6 @@ export function ScrollSpeedControl({ settings }: ScrollSpeedControlProps) {
   const { preference, changePreference } = settings
   return (
     <StepperControl
-      className="flex-1"
       label="Vel."
       value={`${preference.scrollSpeed}×`}
       decreaseLabel="Rolar mais devagar"

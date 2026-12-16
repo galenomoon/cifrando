@@ -1,4 +1,4 @@
-import { CircleMinus } from 'lucide-react'
+import { X } from 'lucide-react'
 import { ICON_STROKE_WIDTH } from '../../../constants/navigation-items'
 import { removeSetlistItem } from '../../../database/setlists-repository'
 
@@ -14,9 +14,9 @@ export function RemoveItemButton({ itemId, label }: RemoveItemButtonProps) {
       aria-label={label}
       title={label}
       onClick={() => removeSetlistItem(itemId)}
-      className="grid size-11 shrink-0 place-items-center rounded-lg text-danger hover:bg-surface-hover"
+      className="grid size-9 shrink-0 place-items-center rounded-lg text-text-faint hover:bg-surface-hover hover:text-danger"
     >
-      <CircleMinus size={20} strokeWidth={ICON_STROKE_WIDTH} />
+      <X size={16} strokeWidth={ICON_STROKE_WIDTH} />
     </button>
   )
 }

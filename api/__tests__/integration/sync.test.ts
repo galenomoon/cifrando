@@ -54,6 +54,16 @@ describeWithDatabase('sync', () => {
     expect(response.status).toBe(200)
   })
 
+  it('o andamento chega no outro aparelho e um aparelho antigo, que não envia andamento, não o apaga', async () => {
+    const token = await registerUser('ana')
+    await runSync(token, null, { preferences: [buildPreference({ tempo: 92, updatedAt: 2000 })] })
+    const preferenceFromOldDevice = buildPreference({ capo: 2, updatedAt: 3000 })
+    Reflect.deleteProperty(preferenceFromOldDevice, 'tempo')
+    await runSync(token, null, { preferences: [preferenceFromOldDevice] })
+    const otherDevice = await runSync(token, null)
+    expect(otherDevice.body.changes.preferences).toEqual([buildPreference({ tempo: 92, capo: 2, updatedAt: 3000 })])
+  })
+
   it('nunca guarda o texto de uma cifra do Cifra Club, mas guarda o de música própria', async () => {
     const token = await registerUser('ana')
     await runSync(token, null, { songs: [buildSong(), buildSong({ id: 'song-own', origin: 'own', sourceUrl: null, content: 'C  F\nminha letra' })] })

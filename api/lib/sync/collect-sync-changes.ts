@@ -111,6 +111,7 @@ export async function collectSyncChanges(userId: string, cursor: number | null):
       columns: preference.columns as ColumnMode,
       simplify: preference.simplify,
       scrollSpeed: preference.scrollSpeed,
+      tempo: preference.tempo,
       updatedAt: preference.updatedAt.getTime(),
     })
   }

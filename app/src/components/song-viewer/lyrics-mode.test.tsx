@@ -5,6 +5,7 @@ import { readLyricsMode, toggleLyricsMode } from '../../stores/lyrics-mode-store
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 import { seedShow, seedSong } from '../../test/seed-setlist'
+import { openSongMoreMenu } from '../../test/song-viewer-actions'
 
 function turnLyricsModeOff() {
   if (readLyricsMode()) toggleLyricsMode()
@@ -22,8 +23,9 @@ describe('Modo letra', () => {
     renderAppAt(`/musica/${song.id}`)
     const sheet = await screen.findByTestId('song-sheet')
     expect(within(sheet).getByRole('button', { name: 'G' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Modo letra' }))
-    expect(screen.getByRole('button', { name: 'Modo letra' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click((await openSongMoreMenu()).getByRole('menuitemcheckbox', { name: 'Modo letra' }))
+    expect((await openSongMoreMenu()).getByRole('menuitemcheckbox', { name: 'Modo letra' })).toHaveAttribute('aria-checked', 'true')
+    await userEvent.keyboard('{Escape}')
     expect(within(sheet).queryByRole('button', { name: 'G' })).not.toBeInTheDocument()
     expect(within(sheet).queryByText('(Em  C)')).not.toBeInTheDocument()
     expect(within(sheet).getByText('Verso')).toBeInTheDocument()

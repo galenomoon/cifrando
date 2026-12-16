@@ -151,7 +151,7 @@ describe('Pessoas no repertório', () => {
     ])
     renderAppAt('/repertorios/sarau')
     expect(await screen.findAllByRole('link', { name: 'Luar de Quintal' })).toHaveLength(3)
-    expect(screen.getAllByText(/^adicionada por/)).toEqual([screen.getByText('adicionada por Ana')])
+    expect(screen.getAllByText(/ · por /)).toEqual([screen.getByText(/ · por Ana$/)])
   })
 
   it('quem só lê vê o tom salvo na música quando o show não muda o tom', async () => {

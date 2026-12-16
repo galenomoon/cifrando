@@ -70,6 +70,7 @@ async function applyPreferences(transaction: Transaction, userId: string, prefer
       columns: preference.columns,
       simplify: preference.simplify,
       scrollSpeed: preference.scrollSpeed,
+      ...(preference.tempo !== undefined && { tempo: preference.tempo }),
       updatedAt: new Date(preference.updatedAt),
       deletedAt: null,
     }

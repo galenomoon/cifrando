@@ -5,6 +5,7 @@ import { addSongToSetlist, createSetlist, findSetlistById, listSetlistItems } fr
 import { renderAppAt } from '../../test/render-app-at'
 import { resetDatabase } from '../../test/reset-database'
 import { seedShow, seedSong } from '../../test/seed-setlist'
+import { openShowKeySheet } from '../../test/song-viewer-actions'
 
 const ROW_HEIGHT = 60
 
@@ -62,17 +63,17 @@ describe('Montagem do repertório', () => {
     renderAppAt(`/repertorios/${setlist.id}`)
     expect(await screen.findByText('Repertório vazio')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tocar' })).toBeDisabled()
-    expect(screen.queryByRole('button', { name: 'Organizar' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Segure uma música para anotar/)).not.toBeInTheDocument()
   })
 
   it('baixa o tom só neste show e explica o asterisco', async () => {
     const { setlist } = await seedShow()
     renderAppAt(`/repertorios/${setlist.id}`)
-    const [firstStepper] = await screen.findAllByRole('group', { name: 'Tom neste show' })
-    expect(within(firstStepper).getByRole('status')).toHaveAttribute('title', 'Tom salvo na música')
+    const firstStepper = (await openShowKeySheet()).getByRole('group', { name: 'Tom neste show' })
+    expect(within(firstStepper).getByRole('status')).toHaveTextContent(/^G$/)
     await userEvent.click(within(firstStepper).getByRole('button', { name: 'Baixar o tom neste show' }))
     await expect.poll(() => within(firstStepper).getByRole('status').textContent).toBe('F#*')
-    expect(within(firstStepper).getByRole('status')).toHaveAttribute('title', 'Tom definido para este show')
+    await userEvent.keyboard('{Escape}')
     expect(screen.getByText(/tom definido só para este repertório/)).toBeInTheDocument()
   })
 
@@ -81,20 +82,30 @@ describe('Montagem do repertório', () => {
     const song = await seedSong('Sem Tom', '')
     await addSongToSetlist(setlist.id, song.id)
     renderAppAt(`/repertorios/${setlist.id}`)
-    const stepper = await screen.findByRole('group', { name: 'Tom neste show' })
+    const stepper = (await openShowKeySheet()).getByRole('group', { name: 'Tom neste show' })
     expect(within(stepper).getByRole('status')).toHaveTextContent('0')
     await userEvent.click(within(stepper).getByRole('button', { name: 'Subir o tom neste show' }))
     await expect.poll(() => within(stepper).getByRole('status').textContent).toBe('+1*')
   })
 
-  it('anota uma música do show', async () => {
+  it('anota uma música do show pelo menu, sem campo de nota na lista', async () => {
     const { setlist } = await seedShow()
     renderAppAt(`/repertorios/${setlist.id}`)
-    const [firstNoteButton] = await screen.findAllByRole('button', { name: '+ nota' })
-    await userEvent.click(firstNoteButton)
+    const main = within(await screen.findByRole('main'))
+    const firstSongLink = await main.findByRole('link', { name: 'Primeira' })
+    expect(screen.queryByText('+ nota')).not.toBeInTheDocument()
+    fireEvent.contextMenu(firstSongLink, { clientX: 40, clientY: 60 })
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Adicionar nota do show' }))
     await userEvent.type(screen.getByRole('textbox', { name: 'Nota desta música no show' }), '  começa só voz  {Enter}')
     await expect.poll(async () => (await listSetlistItems(setlist.id))[0].note).toBe('começa só voz')
-    expect(await screen.findByRole('button', { name: 'começa só voz' })).toBeInTheDocument()
+    expect(await screen.findByText('começa só voz')).toBeInTheDocument()
+
+    fireEvent.contextMenu(firstSongLink, { clientX: 40, clientY: 60 })
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Editar nota do show' }))
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Nota desta música no show' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    await expect.poll(async () => (await listSetlistItems(setlist.id))[0].note).toBe('')
+    await waitFor(() => expect(screen.queryByText('começa só voz')).not.toBeInTheDocument())
   })
 
   it('renomeia a divisória e, sem nome, volta a "Intervalo"', async () => {
@@ -110,14 +121,11 @@ describe('Montagem do repertório', () => {
     await expect.poll(async () => (await listSetlistItems(setlist.id))[2].label).toBe('Intervalo')
   })
 
-  it('no modo Organizar, tira a divisória e a arrasta pelo teclado', async () => {
+  it('arrasta a divisória pelo teclado e a tira do repertório', async () => {
     stackListRowsVertically()
     const { setlist } = await seedShow()
     renderAppAt(`/repertorios/${setlist.id}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Organizar' }))
-    expect(screen.getByRole('list', { name: 'Músicas do repertório, organizando' })).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Nome da divisória' })).toHaveAttribute('readonly')
-    const handle = screen.getByRole('button', { name: 'Mover divisória Set 2' })
+    const handle = await screen.findByRole('button', { name: 'Mover divisória Set 2' })
     handle.focus()
     await userEvent.keyboard(' ')
     await waitFor(() => expect(handle.closest('li')).toHaveClass('shadow-lg'))

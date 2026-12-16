@@ -19,7 +19,7 @@ const ROW_CLASS_NAME = 'flex min-h-[58px] items-center gap-3 border-b border-bor
 
 export function SongListItem({ songId, title, subtitle, visibility }: SongListItemProps) {
   const inlineRenameKey = `list-song:${songId}`
-  const songMenuTrigger = useSongMenuTrigger(songId, { key: inlineRenameKey, hasMobileDialog: true })
+  const songMenuTrigger = useSongMenuTrigger(songId, { inlineRename: { key: inlineRenameKey, hasMobileDialog: true } })
   const isRenaming = useIsRenamingInline(inlineRenameKey)
   const titleClassName = 'block truncate text-[15px] font-medium'
   const details = (

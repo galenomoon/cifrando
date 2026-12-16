@@ -3,11 +3,26 @@ export type InlineRenameTarget = {
   hasMobileDialog: boolean
 }
 
-export type SongMenuRequest = {
+export type SetlistItemNoteTarget = {
+  itemId: string
+  note: string
+}
+
+export type ReadingTarget = {
+  title: string
+  notesSongId: string | null
+}
+
+export type SongMenuTargets = {
+  inlineRename?: InlineRenameTarget
+  setlistItem?: SetlistItemNoteTarget
+  reading?: ReadingTarget
+}
+
+export type SongMenuRequest = SongMenuTargets & {
   songId: string
   x: number
   y: number
-  inlineRename?: InlineRenameTarget
 }
 
 const listeners = new Set<() => void>()

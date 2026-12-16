@@ -12,6 +12,7 @@ import { useLibrarySongs } from '../../hooks/use-library-songs'
 import { describeSongOrigin } from '../../utils/describe-song-origin'
 import { formatSongCount } from '../../utils/format-song-count'
 import { LibrarySortControl } from './_components/library-sort-control'
+import { RecentSongs } from './_components/recent-songs'
 import { EMPTY_FILTER_MESSAGES, LIBRARY_VISIBILITY_OPTIONS } from './_constants/library-visibility-options'
 import { useVisibilityFilter } from './_hooks/use-visibility-filter'
 
@@ -27,8 +28,9 @@ export function BibliotecaPage() {
         className="my-1 mb-3 flex h-11 w-full items-center gap-2.5 rounded-xl bg-surface-hover px-3.5 text-[15px] text-text-faint"
       >
         <Search size={18} strokeWidth={ICON_STROKE_WIDTH} />
-        Buscar música ou artista
+        Buscar na biblioteca e no Cifra Club
       </Link>
+      <RecentSongs />
       {songs && songs.length > 1 && (
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           <SegmentedControl label="Filtrar por visibilidade" options={LIBRARY_VISIBILITY_OPTIONS} value={filter} onChange={changeFilter} />
